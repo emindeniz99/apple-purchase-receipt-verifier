@@ -87,6 +87,45 @@ wrapper compiles one pinned core module and defines one host function,
 `random-get`, which that module calls. Move to the next `Wasmtime`
 package when nuget.org has one.
 
+## The SDK pin and Dependabot (2026-12-01)
+
+`dotnet/global.json` pins SDK 11.0.100 with `rollForward: disable`, and
+every workflow step that restores under `dotnet/` installs it with
+`global-json-file`. Two failures led here.
+
+- **A floating SDK broke `main` from outside.** Each SDK build bundles its
+  own implicit `Microsoft.NET.ILLink.Tasks` version per target, and that
+  version is in the lock files. With `10.0.x` in the workflows, a monthly
+  SDK patch changed what restore asked for and locked mode failed with
+  NU1004 on lock files nobody had touched. The pin moves the SDK only in a
+  commit that rewrites the lock files with it.
+- **Dependabot's `nuget` entry never opened a pull request.** Its log of
+  2026-11-28 shows both causes. The updater had SDKs 8.0.424, 9.0.317 and
+  10.0.400 and found no `sdk` property in `global.json`, so it restored
+  with 10.0.400 and asked for ILLink 8.0.30 where the lock held 8.0.34.
+  And it runs on Actions, where `GITHUB_ACTIONS` is `true`, so
+  `Directory.Build.props` put its restore in locked mode: every restore
+  after it edited a version was refused (`xunit.v3 version has changed
+  from [4.0.2, ) to [4.0.3, )`), which is the restore that rewrites the
+  lock file. Now the updater installs the SDK `global.json` names, and
+  locked mode is off when `DEPENDABOT_JOB_ID` is set.
+
+Checked with SDK 11.0.100 on a tree with one package version edited:
+`GITHUB_ACTIONS=true dotnet restore` fails with NU1004, and the same
+command with `DEPENDABOT_JOB_ID` set restores and rewrites the two test
+projects' lock files. Not checked: a real Dependabot run, which happens
+only from `main`. Read the first `nuget` run's log after this merges.
+
+A new SDK arrives as a `dotnet-sdk` pull request that edits `global.json`
+alone, and its CI is red until the four restores in CONTRIBUTING.md's
+lockfile table are rerun with that SDK and pushed to the same branch.
+
+GitHub's own "Automatic Dependency Submission (NuGet)" run restores every
+project with whatever SDK the runner image carries and reads no
+`global.json` below the repository root. Once the image's 11.0 SDK is not
+the pinned one, its restores under `dotnet/` fail. That workflow is not
+ours to configure; before the pin the same mismatch failed it with NU1004.
+
 ## Platforms and the musl note
 
 - Wasmtime 50.0.1, like 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),

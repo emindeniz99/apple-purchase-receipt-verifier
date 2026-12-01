@@ -413,6 +413,13 @@ updates:
   # directory's lock in one pull request; a bump that rewrote only the
   # solution's locks would fail the locked restore of fuzz/ and bench/ in
   # CI, and leave CorpusRun's (run by hand) stale.
+  #
+  # Two things let the updater write those locks at all. It installs the
+  # exact SDK dotnet/global.json pins, so its implicit ILLink versions are
+  # the ones CI asks for. And Directory.Build.props leaves locked mode off
+  # when DEPENDABOT_JOB_ID is set: the updater runs on Actions, and locked
+  # mode there refused every restore after a version edit (NU1004), so until
+  # 2026-12 this entry never opened a pull request.
   - package-ecosystem: nuget
     directories:
       - /dotnet
@@ -429,6 +436,17 @@ updates:
         update-types: ["minor", "patch"]
       nuget:
         group-by: dependency-name
+  # The SDK pin in dotnet/global.json. Every job that restores installs
+  # that exact SDK, so nothing else moves it. This entry only edits
+  # global.json: each SDK build bundles other implicit ILLink versions, so
+  # its pull request fails locked restore until the lock files are rewritten
+  # with the new SDK on the same branch (CONTRIBUTING.md, "Lockfiles").
+  - package-ecosystem: dotnet-sdk
+    directory: /dotnet
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   # tools/ has its own lockfile for the CI tools (ajv, for the wire-schema
   # check); a bump there changes what CI validates answers with.
   - package-ecosystem: npm

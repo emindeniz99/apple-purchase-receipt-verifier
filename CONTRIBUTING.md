@@ -109,8 +109,9 @@ go -C go test ./...
 # Swift (6.3+; the manifest lives at the repository root)
 swift test -c release -Xswiftc -enable-testing --force-resolved-versions
 
-# .NET (SDK 11.0, with the 8.0 and 10.0 runtimes for the other two test
-# targets; from dotnet/, whose global.json selects the test runner)
+# .NET (the exact SDK dotnet/global.json pins, with the 8.0 and 10.0
+# runtimes for the other two test targets; from dotnet/, whose global.json
+# also selects the test runner)
 (cd dotnet && dotnet test -c Release)
 
 # PHP (8.2+; the suite runs against a real aprv binary)
@@ -315,12 +316,22 @@ when you change a manifest:
 | python | `python/uv.lock` | `uv lock` |
 | php | `php/composer.lock` | `composer update` (resolves at the 8.2 floor, see below) |
 | ruby | `ruby/Gemfile.lock`, `ruby/gemfiles/tools/Gemfile.lock`, `ruby/gemfiles/fuzz/Gemfile.lock` | `bundle lock` in `ruby/`, with `BUNDLE_GEMFILE` set to the bundle's `Gemfile` for the two under `gemfiles/` |
-| dotnet | `dotnet/**/packages.lock.json` | `dotnet restore --force-evaluate` under the newest SDK line `ci.yml` installs (11.0.x); an older band asks for a different implicit ILLink version and fails locked mode |
+| dotnet | `dotnet/**/packages.lock.json` | `dotnet restore --force-evaluate` in `dotnet/`, `dotnet/fuzz`, `dotnet/bench` and `dotnet/tools/CorpusRun`, under the exact SDK `dotnet/global.json` pins; any other SDK build asks for a different implicit ILLink version and fails locked mode |
 | swift | `Package.resolved`, `swift/bench/Package.resolved`, `swift/fuzz/Package.resolved` | `swift package update` |
 | go | `go/go.sum`, `go/tools/go.sum` | `go get` then `go mod tidy` in the module's directory |
 
 `php/composer.json` sets `config.platform.php` to 8.2.0, so a `composer
 update` on any machine resolves the graph the PHP 8.2 leg has to install.
+
+`dotnet/global.json` pins one exact .NET SDK (`rollForward: disable`), and
+every job that restores installs it from that file. The lock files record
+the implicit `Microsoft.NET.ILLink.Tasks` version that SDK build asks for,
+so the pin and the lock files move in one commit: change `sdk.version`,
+install that SDK, rerun the four restores above, commit both. Dependabot's
+`dotnet-sdk` entry opens the pull request for a new SDK and edits only
+`global.json`; its CI stays red until the lock files are pushed to the same
+branch. Its `nuget` entry needs no help: the updater installs the pinned SDK
+and writes the lock files itself.
 The Java builds pin exact versions in their poms and Maven has no lockfile
 format.
 
