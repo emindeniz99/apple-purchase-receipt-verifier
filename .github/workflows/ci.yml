@@ -176,6 +176,44 @@ jobs:
       - run: mvn -B test -Djackson.version=2.16.1
         working-directory: java
 
+  # The BouncyCastle floor: the pom pins 1.87 and declares 1.86 as the
+  # oldest bcprov, bcutil and bcpkix a consumer may resolve (java/README.md,
+  # "Dependency floors"), and Verifier.create refuses anything older. The
+  # suite runs once with the version property moved to 1.86, which moves
+  # the three jars together. The two releases differ where the library has
+  # to know: ReceiptCore sets the path builder's length limit by the
+  # provider's release, and a few tests assert by release, so this job is
+  # the only run of the 1.86 side of each. The classpath step fails the job
+  # if the override ever stops reaching the build, and
+  # BouncyCastleFloorTest compares the provider the tests load with the
+  # property Maven hands them, so a green run cannot be the pin run in
+  # disguise. One JDK on one OS: the floor is a library version, not a
+  # runtime.
+  java-bouncycastle-floor:
+    needs: changes
+    if: needs.changes.outputs.java == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Check the override reaches the classpath
+        working-directory: java
+        run: |
+          set -euo pipefail
+          mvn -B -q dependency:build-classpath -Dbouncycastle.version=1.86 -Dmdep.outputFile="$RUNNER_TEMP/cp.txt"
+          for jar in bcprov bcutil bcpkix; do
+            grep -F "${jar}-jdk18on-1.86.jar" "$RUNNER_TEMP/cp.txt"
+          done
+      - run: mvn -B test -Dbouncycastle.version=1.86
+        working-directory: java
+
   # The same suite on every other JDK vendor setup-java installs, defined
   # once in java-vendors.yml (which says why each vendor and line is there)
   # and called from here and from nightly.yml. A pull request runs two legs:
@@ -3832,7 +3870,8 @@ jobs:
   # fails until it does.
   ci-ok:
     needs:
-      [changes, java, java-runtime-8, java-jackson-floor, java-vendors,
+      [changes, java, java-runtime-8, java-jackson-floor,
+       java-bouncycastle-floor, java-vendors,
        java-distroless, node, node-runtimes, node-browsers,
        java-spring-boot, python, python-musl, swift, swift-macos,
        swift-ios, swift-apple, swift-crypto-floor, go, go-platforms,
