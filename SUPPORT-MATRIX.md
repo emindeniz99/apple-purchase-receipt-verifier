@@ -78,12 +78,17 @@ run built (`rust-wasm`), never one from an earlier run.
 
 | Line | Type | Status | Ends | CI |
 |---|---|---|---|---|
-| 8.0 | LTS | active | 2026-11-10 | `dotnet` (ubuntu, windows, macOS), `dotnet-checks` (smoke-nuget) |
-| 9.0 | STS | active | 2026-11-10 | `dotnet`, `dotnet-checks` (dotnet-trim) |
+| 8.0 | LTS, floor | ended | 2026-11-10 | `dotnet` (ubuntu, windows, macOS), `dotnet-checks` (smoke-nuget) |
+| 9.0 | STS, kept | ended | 2026-11-10 | `dotnet`, `dotnet-checks` (dotnet-trim) |
 | 10.0 | LTS | active | 2028-11-14 | `dotnet`, `dotnet-fuzz` |
 | netstandard2.0 | floor | n/a | while the library ships it | `dotnet-checks` (dotnet-mono) |
 
-.NET 11 ships in November 2026, the same day 8 and 9 end.
+8.0 is a floor (rule 2): `net8.0` is the newer of the library's two target
+frameworks, the asset a .NET 8 or later consumer loads. 9.0 is kept until
+.NET 11 takes its place: the test projects and the trim sample target
+`net9.0`, and retargeting them rewrites every `packages.lock.json`, which
+the .NET 11 SDK has to do (Due next). .NET 11 shipped on 2026-11-10, the
+day 8 and 9 ended.
 
 ### Node
 
@@ -185,8 +190,9 @@ Ruby 4.1 ships in December 2026. 0.7 raised the floor from 3.1 to 3.3 for
 | 8.3 | security | 2027-12-31 | `php` |
 | 8.4 | active | 2028-12-31 | `php` (also over HTTP), `php-symfony-process-8`, `php-checks` (php-static), `php-fuzz` |
 | 8.5 | active | 2029-12-31 | `php` |
+| 8.6 | active | 2030-12-31 | `php` |
 
-PHP 8.6 ships in November 2026. 0.7 raised the floor from 8.1 to 8.2 for
+PHP 8.6 shipped on 2026-11-19. 0.7 raised the floor from 8.1 to 8.2 for
 `readonly class` (rule 2), and 8.1, past EOL, left the matrix with it. The
 PHP jobs run against the static Linux `aprv` binary the same CI run built.
 
@@ -322,9 +328,8 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| October 2026 | Python 3.15 joins `python:` and `python-musl` | ci.yml `python` jobs |
-| November 2026 | .NET 11 joins `dotnet-version:` and the test projects' `TargetFrameworks` | ci.yml `dotnet` jobs, `dotnet/tests/*/*.csproj` |
-| November 2026 | PHP 8.6 joins `php:` | ci.yml `php` job |
+| December 2026 | .NET 11 joins `dotnet-version:` and replaces 9.0 in the test projects' `TargetFrameworks`; the trim sample moves off `net9.0` | ci.yml `dotnet` jobs, `dotnet/tests/*/*.csproj`, every `packages.lock.json` |
+| December 2026 | Spring Boot 4.2 (2026-11-30) joins `boot:` once it clears the seven-day cooldown, and 4.0 leaves at its end on 2026-12-31 | ci.yml `java-spring-boot`, `java-wasm-consumers` |
 | Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
