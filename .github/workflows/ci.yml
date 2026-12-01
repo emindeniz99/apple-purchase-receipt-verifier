@@ -2142,7 +2142,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo install cargo-deny --locked --version 0.21.0
+      - run: cargo install cargo-deny --locked --version 0.22.1
       # The whole workspace, the C ABI (ffi/) and the bindings included.
       - run: cargo deny check
         working-directory: rust
