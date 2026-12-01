@@ -556,17 +556,14 @@ a genuine Apple sandbox receipt (case
 Steps 7 to 9 run per (SignerInfo, certificate) pair. Step 6 has no
 round bound: each round accepts at least one certificate or ends the
 walk, so the ten-certificate cap of step 5 bounds its work. The path's
-length is the builder's in step 7: under the JDK's default
-`maxPathLength` of 5, BouncyCastle 1.86 returns a path of up to seven
-certificates below the anchor and refuses an eighth. BouncyCastle 1.87
-counts that limit in non-self-issued intermediates, so from 1.87 on
-`validateChain` sets it to 6 and the bound is seven again. A path of seven is
-accepted, because every certificate in it is signed under a pinned root
-and judged by PKIX at the instant like any other. The library adds no
-length bound of its own: one would refuse nothing an attacker without
-Apple's CA keys could make, and where several paths exist its verdict
-would follow BouncyCastle's `HashSet` order. The 6 it sets under 1.87 keeps
-the builder's bound where 1.86 has it and adds none.
+length has no bound in step 7 either: `validateChain` gives the builder
+no maximum (-1), so a path is as long as the cap admits. A long path is
+accepted because every certificate in it is signed under a pinned root
+and judged by PKIX at the instant like any other. A length bound would
+refuse nothing an attacker without Apple's CA keys could make, and where
+several paths exist its verdict would follow BouncyCastle's `HashSet`
+order. The JDK's default of 5 was such a bound until 2026-12-01, and
+BouncyCastle 1.86 and 1.87 did not count it the same way.
 Step 7 is §2.5 in practice: this receipt verifies only because validity is judged at its
 creation date.
 
@@ -685,7 +682,7 @@ Fixed bounds (java/README.md, "Resource bounds"):
 | Bag certificates | 10 | Genuine receipts embed one to three | `MALFORMED` |
 | SignerInfos | 4 | Each costs a chain build and a signature check | `MALFORMED` |
 | Extensions per certificate; attributes per SignerInfo | 1,000 each, counted before BouncyCastle parses them | BouncyCastle keeps each in a table whose cost is quadratic under colliding OIDs; Apple's carry 3 to 8 and none | certificate passed over; SignerInfo left out (`MALFORMED` when none is left) |
-| Receipt signer below a pinned root | 7 certificates below the anchor: BouncyCastle's builder refuses an eighth (1.86 under the JDK's default `maxPathLength`, 5; 1.87 under the 6 the library sets for it). The walk has no round bound; the bag cap bounds its work | Bounds path building | `UNTRUSTED_CHAIN` |
+| Receipt signer below a pinned root | No bound of its own: the walk has no round bound and the builder no maximum path length, so the bag cap ends a path and bounds the work | Nothing; the bag cap does | `MALFORMED`, from the bag cap |
 | JSON depth, name, number | 1,000, 50,000, 1,000 (Jackson defaults, in the library's own factories so a host-wide override cannot move them) | Bounded parsing | `MALFORMED`; `UNREADABLE_PAYLOAD` in a signed payload |
 
 Two costs to know:

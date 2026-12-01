@@ -496,7 +496,7 @@ never by `ordinal()`.
 | `MALFORMED` | The base64, ASN.1, CMS or JWS structure is broken, or a structural bound was exceeded (JSON nesting past Jackson's 1,000, ASN.1 nesting past BouncyCastle's bound, more than 10 embedded certificates, more than 4 SignerInfos). Decided before any signature check. When BouncyCastle or Jackson threw an unchecked exception, the message is `unexpected <class>` and `Failure.cause()` carries that exception, for debugging. The cause's message is BouncyCastle's and may quote fragments of the unverified input (tag numbers, lengths, a DN), so treat it like the receipt bytes when logging |
 | `TOO_LARGE` | Over a fixed size cap: 3,145,728 UTF-8 bytes for a receipt or an endpoint request body, 262,144 for a JWS. Decided before anything is decoded |
 | `INVALID_SIGNATURE` | The signature does not match the signed content |
-| `UNTRUSTED_CHAIN` | The certificate chain does not reach a pinned root, or a receipt's signer is more than seven certificates below one, each signed by the one above (BouncyCastle's path builder refuses an eighth) |
+| `UNTRUSTED_CHAIN` | The certificate chain does not reach a pinned root |
 | `INVALID_CERTIFICATE` | A certificate the check depends on does not decode, or is expired or not yet valid at the signing instant |
 | `INVALID_CERTIFICATE_PURPOSE` | A certificate that chains to a pinned root but is the wrong kind: the leaf lacks Apple's signing marker OID, the intermediate lacks Apple's WWDR marker OID, or a root issued the leaf with no intermediate between them. This is what keeps a genuine developer certificate, which chains to the same roots, from signing a receipt or JWS |
 | `UNREADABLE_PAYLOAD` | The signature and chain verified, so the payload bytes are Apple's, but they do not parse. `Failure.cause()` carries the parser's exception when a parser threw one; a payload refused on its shape (not UTF-8 JSON text, not a JSON object, an attribute that is not a SET) has none. Deterministic: alert, do not retry |
@@ -634,7 +634,7 @@ structure they bound is read:
 | JSON number, characters | 1,000 (Jackson's default) | as nesting depth |
 | ASN.1 nesting, constructed values | BouncyCastle's, 64 by default | `MALFORMED` (receipt envelope), `UNREADABLE_PAYLOAD` (signed receipt content), `INVALID_CERTIFICATE` (an `x5c` entry) |
 | Certificates embedded in a receipt | 10 | `MALFORMED` |
-| Receipt signer's depth below a pinned root, certificates each signed by the one above | 7, the bound BouncyCastle 1.86's path builder has under the JDK's default `maxPathLength` of 5: it refuses an eighth. BouncyCastle 1.87 counts that limit differently, so there the library sets it to 6, which is seven again. The library adds no bound of its own beyond keeping that one. A self-issued CA on the path counts under 1.86 and not under 1.87 | `UNTRUSTED_CHAIN` |
+| Receipt signer's depth below a pinned root, certificates each signed by the one above | none of its own: the path builder gets no maximum length, as the Rust core has none, so the cap of 10 embedded certificates is what ends a path, at ten below the root when the root is left out of the receipt. Until 2026-12-01 the JDK's default `maxPathLength` of 5 applied, and BouncyCastle 1.86 refused an eighth certificate under it | `MALFORMED`, from the certificate cap |
 | SignerInfos in a receipt | 4 | `MALFORMED` |
 | Extensions on one certificate, counted before it is parsed | 1,000 | The certificate is passed over: in a receipt's bag it names no signer and vouches for nothing (`MALFORMED`, "signer certificate not embedded", when it was the signer's), and an `x5c` leaf or intermediate stands for nothing (`UNTRUSTED_CHAIN`); `x5c[2]` is decoded but never used, so one over the cap is passed over without effect. Passed over even when the rest of it would not parse |
 | Attributes on one SignerInfo, signed and unsigned together | 1,000 | The SignerInfo is left out; `MALFORMED`, "signer certificate not embedded", when none is left |
@@ -1055,17 +1055,16 @@ The pom pins 1.87, and CI runs the suite on 1.86 as well (the
 `java-bouncycastle-floor` job). 1.87 fixes CVE-2026-103611: comparing two
 X.500 names took time quadratic in their RDN count, on names the sender
 of a receipt chooses. The two releases answer alike on every genuine
-receipt and JWS in the shared cases. They differ on three kinds of input
+receipt and JWS in the shared cases. They differ on two kinds of input
 Apple does not send:
 1.87 accepts an optional ASN.1 field once and in order, so a SignedData
 with its certificates field twice, or a certificate with its extensions
 field twice, verifies under 1.86 and is `MALFORMED` (in `x5c`,
-`INVALID_CERTIFICATE`) under 1.87, as in the Rust core; 1.87 refuses a
-certificate date whose day its month does not have, which 1.86 rolled
-into the next month (BouncyCastle's release notes; no test here); and a
-receipt signer below a self-issued CA can sit deeper under 1.87, which
-does not count that CA against the path builder's limit
-(`ReceiptVerificationTest.aSelfIssuedCaCountsAgainstTheBoundOnlyUnder186`).
+`INVALID_CERTIFICATE`) under 1.87, as in the Rust core; and 1.87 refuses
+a certificate date whose day its month does not have, which 1.86 rolled
+into the next month (BouncyCastle's release notes; no test here). The
+releases also count a path builder's maximum length differently, which
+the library avoids by setting none.
 A time-zone database that has America/Los_Angeles, which the endpoint's
 Pacific-time dates need: a trimmed runtime (jlink, a slim container image)
 without it makes `Verifier.create` throw `IllegalStateException`.
@@ -1174,16 +1173,20 @@ between calls) and every `Signature`.
   looks there and in the content. Tests:
   `UnauthenticatedKeyCostTest.aBagCertificateWhoseKeyParametersHoldNestedSetsInAnExternalIsPassedOverUnconverted`,
   `UnauthenticatedKeyCostTest.aSignerInfoWhoseSignatureParametersHoldNestedSetsInAnExternalIsLeftOut`.
-- The PKIX path builder returns a path of up to seven certificates below
-  the anchor and refuses an eighth. 1.86 does so under the JDK's default
-  `maxPathLength` of 5, which it applies one certificate too leniently.
-  1.87 counts the limit as RFC 5280 does, in non-self-issued
-  intermediates, so `ReceiptCore.validateChain` sets it to 6 from 1.87 on,
-  by the provider's version. A release that counts differently again moves
-  the bound, and the shared case `receipt/accept-a-path-of-seven` fails.
-  The walk sets no length of its own (`ReceiptCore.authenticatedTopDown`).
+- The PKIX path builder takes -1 as "no maximum path length"
+  (`ReceiptCore.validateChain`), and returns a path as long as the
+  certificate cap admits. Under a maximum the releases disagree: 1.86
+  counts every certificate and lets one more through than the number
+  says, 1.87 counts the CAs that are not self-issued, as RFC 5280 does.
+  A release that stopped honouring -1 would refuse the shared cases
+  `receipt/accept-a-path-of-seven` and `receipt/accept-a-path-of-eight`.
+  The builder matches issuers by name and tries every ordering, so its
+  work on same-named CAs grows fast, but only certificates a pinned root
+  vouches for reach it
+  (`docs/evidence/2026-12-01-java-unbounded-path-builder.md`).
   Tests: `ReceiptVerificationTest.acceptsAPathOfSevenTheBuilderValidates`,
-  `ReceiptVerificationTest.refusesAPathOfEightTheBuilderDoesNotReturn`.
+  `ReceiptVerificationTest.acceptsAPathOfEightAndOneAsLongAsTheCertificateCapAdmits`,
+  `ReceiptVerificationTest.acceptsSelfIssuedCasOnAPathOfEight`.
 - The ASN.1 classes read a structure's fields as the release's parser
   does: 1.87 refuses an optional field that is repeated or out of order
   and an element after the last, where 1.86 let a repeated field replace
