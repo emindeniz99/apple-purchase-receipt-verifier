@@ -24,7 +24,7 @@ and in `benchmark.yml`.
   both transports. A binary that embeds an older core fails some of them.
 - No secrets.
 
-## Job `php` (matrix 8.2, 8.3, 8.4, 8.5)
+## Job `php` (matrix 8.2, 8.3, 8.4, 8.5, 8.6)
 
 Working directory `php`:
 

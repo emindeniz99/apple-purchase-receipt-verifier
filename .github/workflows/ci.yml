@@ -293,12 +293,12 @@ jobs:
         include:
           - jre: "17 (Debian OpenJDK 17.0.18, deprecated tag)"
             image: gcr.io/distroless/java17-debian12@sha256:06484c2a9dcc9070aeafbc0fe752cb9f73bc0cea5c311f6a516e9010061998ad # java17-debian12:nonroot
-          - jre: "17 (Temurin 17.0.21)"
-            image: gcr.io/distroless/java17-debian13@sha256:abc0642bb27fcd039f49d16b6ba3f1b77a282708de55de0bb49b2f6b78cc8e7d # java17-debian13:nonroot
-          - jre: "21 (Temurin 21.0.13)"
-            image: gcr.io/distroless/java21-debian13@sha256:a2aeb5a7a714cfe928b31fdf67b2d23f503ea6b9612705af062de22e0c50ba77 # java21-debian13:nonroot
-          - jre: "25 (Temurin 25.0.5)"
-            image: gcr.io/distroless/java25-debian13@sha256:5d3177252775d4b01603470fe21c015393019089904f68724bd37242e4bc6e6d # java25-debian13:nonroot
+          - jre: "17 (Temurin 17.0.21.1)"
+            image: gcr.io/distroless/java17-debian13@sha256:cbbf140705ea2bd2157840d713ba54fe3435e84223aa450c6a8c2fec69fd8409 # java17-debian13:nonroot
+          - jre: "21 (Temurin 21.0.13.1)"
+            image: gcr.io/distroless/java21-debian13@sha256:128bd878463537eef7771b50fecf68faace9089f654a2d233f1c4f344e6817d9 # java21-debian13:nonroot
+          - jre: "25 (Temurin 25.0.5.1)"
+            image: gcr.io/distroless/java25-debian13@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde # java25-debian13:nonroot
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -522,7 +522,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        boot: ["pom", "4.1.2"]
+        boot: ["pom", "4.1.3"]
         jdk: ["17", "21", "25"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -580,7 +580,7 @@ jobs:
           host: python
       # setup-uv provisions the interpreter too (uv python install), from
       # python-build-standalone, including the 3.11 floor.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
           python-version: ${{ matrix.python }}
@@ -660,9 +660,9 @@ jobs:
         # toolchain-watch.yml reports a tag that names a new digest.
         include:
           - swift: "6.3"
-            image: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+            image: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
           - swift: "6.4"
-            image: swift:6.4@sha256:0384f00cf80f81064a907c249a0ad56a1648906f65075a95b1827e88de666e21 # 6.4.2, pushed 2026-11-12
+            image: swift:6.4@sha256:e0f67c4120502628d4ced5058df25d334332e21501ae1a0797fd0c0a96486e79 # 6.4.3, pushed 2026-11-20
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -751,7 +751,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -771,6 +771,38 @@ jobs:
           echo "$pin"
           grep -q '"revision" : "629f0b679d0fd0a6ae823d7f750b9ab032c00b80"' <<< "$pin"
           grep -q '"version" : "3.0.0"' <<< "$pin"
+      - run: swift build --build-tests --force-resolved-versions
+      - run: swift test -c release -Xswiftc -enable-testing --force-resolved-versions
+
+  # The WasmKit floor, the same way. The manifest says `from: "0.4.1"` and
+  # Package.resolved pins the newest release, which since 0.5.0 differs in
+  # an API the host calls: Memory's buffer accessors throw there and are
+  # `rethrows` in 0.4.x (Host/Guest.swift). The `swift` jobs build what
+  # Package.resolved names and smoke-swiftpm what a fresh resolve gives,
+  # so without this leg nothing compiles the package against 0.4.x.
+  swift-wasmkit-floor:
+    needs: [changes, rust-wasm]
+    if: needs.changes.outputs.swift == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/place-module
+        with:
+          host: swift
+      - name: pin WasmKit 0.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift package resolve --force-resolved-versions
+          swift package resolve WasmKit --version 0.4.1
+          pin="$(grep -A5 '"identity" : "wasmkit"' Package.resolved)"
+          echo "$pin"
+          grep -q '"revision" : "a0471eaee817c523b8023d8ebb1c70ff70b7950a"' <<< "$pin"
+          grep -q '"version" : "0.4.1"' <<< "$pin"
       - run: swift build --build-tests --force-resolved-versions
       - run: swift test -c release -Xswiftc -enable-testing --force-resolved-versions
 
@@ -797,7 +829,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: true
@@ -834,7 +866,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -864,7 +896,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -895,7 +927,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -935,7 +967,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -1011,7 +1043,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -1059,7 +1091,7 @@ jobs:
         with:
           host: go
       - if: ${{ !cancelled() }}
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -1124,7 +1156,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -1167,7 +1199,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -1204,7 +1236,7 @@ jobs:
         with:
           host: go
       - if: needs.changes.outputs.go == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -1221,7 +1253,7 @@ jobs:
         with:
           host: ruby
       - if: ${{ !cancelled() && needs.changes.outputs.ruby == 'true' }}
-        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -1254,7 +1286,7 @@ jobs:
         with:
           host: python
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
       - name: python 3.11
@@ -1314,7 +1346,7 @@ jobs:
         with:
           host: go
       - if: needs.changes.outputs.go == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
           cache: true
@@ -1345,7 +1377,7 @@ jobs:
         with:
           host: python
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
       - name: python 3.11
@@ -1374,7 +1406,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -1411,7 +1443,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: "3.4"
           # The lockfile exists now, so the action can install and cache the
@@ -1895,7 +1927,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           # One line, not the library's matrix: this job proves the parsers
           # hold, not that they hold on five rubies. 3.3 is where the harness
@@ -1965,7 +1997,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: python
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
           python-version: "3.13"
@@ -2020,7 +2052,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2148,7 +2180,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo install cargo-deny --locked --version 0.21.0
+      - run: cargo install cargo-deny --locked --version 0.22.1
       # The whole workspace, the C ABI (ffi/) and the bindings included.
       - run: cargo deny check
         working-directory: rust
@@ -2667,7 +2699,7 @@ jobs:
         with:
           name: aprv-server-x86_64-unknown-linux-musl
           path: ${{ runner.temp }}/server
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
           enable-cache: false
@@ -2688,9 +2720,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.33.4 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.34.2 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.33.4 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.34.2 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -2864,7 +2896,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [jvm-interop, boot-pom, boot-4.1.2]
+        consumer: [jvm-interop, boot-pom, boot-4.1.3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2919,7 +2951,7 @@ jobs:
       # current Gradle consumer sees.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          gradle-version: "9.9.1"
+          gradle-version: "9.9.2"
           cache-disabled: true
       - name: the -wasm jar refuses the main jar; Gradle refuses both
         run: java-wasm/scripts/classpath-guard.sh
@@ -2942,7 +2974,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2", "8.3", "8.4", "8.5"]
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3035,7 +3067,7 @@ jobs:
         # seven-day cooldown, pinned exactly so this leg never runs a
         # release the cooldown has not looked at (SECURITY.md); bump it by
         # hand.
-        symfony-process: ["8.0.5", "8.1.10"]
+        symfony-process: ["8.0.5", "8.2.0"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3156,10 +3188,10 @@ jobs:
       # pull request red; toolchain-watch reports each newer release once
       # it is seven days old, and moving the pin is when a new audit runs
       # over these workflows.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
-      - run: uvx zizmor@1.32.0 .github/workflows/ .github/actions/
+      - run: uvx zizmor@1.33.1 .github/workflows/ .github/actions/
 
   # Lint and formatting for the Node port. Separate from the `node` job
   # because it is version-independent: oxlint and prettier read their own
@@ -3226,7 +3258,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.9"
           python-version: "3.13"
@@ -3269,7 +3301,7 @@ jobs:
       # built; --python names it explicitly, because under continue-on-error
       # a mis-resolved environment would look like findings rather than like
       # the misconfiguration it is.
-      - run: uvx ty@0.0.105 check --python .venv apple_purchase_receipt_verifier
+      - run: uvx ty@0.0.109 check --python .venv apple_purchase_receipt_verifier
         working-directory: python
         continue-on-error: true
 
@@ -3288,7 +3320,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3729,7 +3761,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The post-publish leg's image: the manifest's 6.3 floor.
-    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3768,7 +3800,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.25"
           cache: false
@@ -3804,7 +3836,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: "3.3"
           bundler-cache: false
@@ -3874,7 +3906,8 @@ jobs:
        java-bouncycastle-floor, java-vendors,
        java-distroless, node, node-runtimes, node-browsers,
        java-spring-boot, python, python-musl, swift, swift-macos,
-       swift-ios, swift-apple, swift-crypto-floor, go, go-platforms,
+       swift-ios, swift-apple, swift-crypto-floor, swift-wasmkit-floor,
+       go, go-platforms,
        go-cross, go-race, go-fuzz, go-checks, ruby, ruby-gem,
        macos-wrappers, windows-wrappers, ruby-macos, ruby-tools, rust,
        rust-lint, rust-ffi, elixir-ffi, rust-fuzz, dotnet-fuzz,
