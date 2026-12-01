@@ -330,9 +330,10 @@ class ReceiptVerificationTest {
     void acceptsAPathOfSevenTheBuilderValidates() throws Exception {
         // Seven certificates below the anchor, each signed by the one above
         // under the pinned root and valid at the instant. The walk has no
-        // round bound, and BouncyCastle 1.86 returns a path of seven, so the
-        // receipt verifies: every link is signed under the pinned root, so
-        // the length alone refuses nothing.
+        // round bound, and BouncyCastle's builder returns a path of seven
+        // (1.86 under the JDK's default maxPathLength of 5, 1.87 under the 6
+        // validateChain sets for it), so the receipt verifies: every link is
+        // signed under the pinned root, so the length alone refuses nothing.
         TestPki deep = TestPki.deepReceipt(6, 0);
         byte[] seven = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
         assertEquals(BUNDLE, verify(deep, seven).bundleId());
@@ -353,9 +354,10 @@ class ReceiptVerificationTest {
     void refusesAPathOfEightTheBuilderDoesNotReturn() throws Exception {
         // Eight certificates below the anchor, every one genuinely signed.
         // The walk accepts them all, so the signer reaches the builder;
-        // BouncyCastle 1.86's builder refuses an eighth certificate below
-        // the anchor and finds no path. This is where Java's path length
-        // ends, and the message shows the builder refused it, not the walk.
+        // BouncyCastle's builder refuses an eighth certificate below the
+        // anchor and finds no path, on 1.86 and, under the 6 validateChain
+        // sets, on 1.87. This is where Java's path length ends, and the
+        // message shows the builder refused it, not the walk.
         // The shared case receipt/accept-a-path-of-eight allows both answers.
         TestPki deep = TestPki.deepReceipt(7, 0);
         byte[] eight = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
@@ -365,14 +367,34 @@ class ReceiptVerificationTest {
     }
 
     @Test
+    void aSelfIssuedCaCountsAgainstTheBoundOnlyUnder186() throws Exception {
+        // Eight certificates below the anchor: the signer, five CAs with
+        // names of their own and two self-issued ones. BouncyCastle 1.86
+        // counts every certificate against the builder's limit and returns
+        // no path of eight. 1.87 counts only the CAs that are not
+        // self-issued, five here, so it returns the path. The two releases
+        // disagree on this shape, which no receipt Apple signs has; this
+        // test holds each to its answer so that a release that counts
+        // differently again shows up here.
+        TestPki deep = TestPki.deepReceipt(5, 2);
+        byte[] eight = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
+        if (BouncyCastle.PROVIDER.getVersion() < 1.87) {
+            VerificationException e = assertThrows(VerificationException.class, () -> verify(deep, eight));
+            assertEquals(Reason.UNTRUSTED_CHAIN, e.reason(), e.getMessage());
+        } else {
+            assertEquals(BUNDLE, verify(deep, eight).bundleId());
+        }
+    }
+
+    @Test
     void acceptsAnyPathTheBuilderValidatesWhateverItsLength() throws Exception {
         // The signer's CA is certified twice under one name and key: below
         // the root directly, in a copy that has expired, and below a chain
         // of CAs. The walk reaches the signer through the expired copy in
         // two rounds; the builder backtracks off that copy and returns the
         // path through the current one. Five CAs above the current copy make
-        // seven certificates below the anchor, which BouncyCastle 1.86 still
-        // returns under the JDK's default maxPathLength of 5. Every certificate
+        // seven certificates below the anchor, which BouncyCastle's builder
+        // still returns (see acceptsAPathOfSevenTheBuilderValidates). Every certificate
         // on the long path is signed under the pinned root and valid at the
         // instant, so the length alone refuses nothing.
         TestPki seven = TestPki.crossCertifiedReceipt(5);

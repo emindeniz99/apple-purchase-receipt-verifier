@@ -247,9 +247,10 @@ public final class TestPki {
      *
      * <p>The path below the anchor is {@code intermediates + selfIssuedTail + 1}
      * certificates long. PKIX exempts self-issued certificates from
-     * {@code maxPathLength}, so a tail lengthens the path without counting
-     * against the builder's bound; the tests use both shapes to pin how long
-     * a path BouncyCastle's builder returns.</p>
+     * {@code maxPathLength}. BouncyCastle 1.87 does too, so there a tail
+     * lengthens the path without counting against the builder's bound;
+     * 1.86 counts every certificate. The tests use both shapes to pin how
+     * long a path BouncyCastle's builder returns.</p>
      */
     static TestPki deepReceipt(int intermediates, int selfIssuedTail) throws Exception {
         Date notBefore = new Date(System.currentTimeMillis() - 86_400_000L);
