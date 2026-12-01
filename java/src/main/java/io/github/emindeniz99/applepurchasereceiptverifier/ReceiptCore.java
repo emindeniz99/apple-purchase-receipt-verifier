@@ -261,8 +261,9 @@ final class ReceiptCore {
      * certificate is one, and its key belongs to the developer. Only these
      * reach the path builder; see {@link AppleTrust}. The walk's work is
      * bounded by {@link ReceiptCertificates#MAX_EMBEDDED_CERTIFICATES}; the
-     * path's length is the builder's business (BouncyCastle 1.86 refuses an
-     * eighth certificate below the anchor).
+     * path's length is the builder's business (BouncyCastle refuses an
+     * eighth certificate below the anchor; see
+     * {@link #MAX_PATH_LENGTH_FROM_1_87}).
      */
     private static List<X509Certificate> authenticatedTopDown(
             List<X509Certificate> embedded, Set<TrustAnchor> trustAnchors) {
