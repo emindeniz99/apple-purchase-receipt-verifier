@@ -1,0 +1,34 @@
+# PathBuilderCostProbeTest#probe, BouncyCastle 1.87 (the pin)
+PROBE bcprov 1.87, java 21.0.13.1
+PROBE chain-7 bag=7 library: ok in 124 ms; builder maxPathLength 5: no path in 1 ms; builder maxPathLength -1: path of 7 in 4 ms
+PROBE chain-8 bag=8 library: ok in 36 ms; builder maxPathLength 5: no path in 0 ms; builder maxPathLength -1: path of 8 in 2 ms
+PROBE chain-9 bag=9 library: ok in 61 ms; builder maxPathLength 5: no path in 1 ms; builder maxPathLength -1: path of 9 in 9 ms
+PROBE chain-10 bag=10 library: ok in 53 ms; builder maxPathLength 5: no path in 0 ms; builder maxPathLength -1: path of 10 in 2 ms
+PROBE mesh-3 bag=4 library: INVALID_CERTIFICATE in 25 ms; builder maxPathLength 5: no path in 10 ms; builder maxPathLength -1: no path in 2 ms
+PROBE mesh-5 bag=6 library: INVALID_CERTIFICATE in 65 ms; builder maxPathLength 5: no path in 20 ms; builder maxPathLength -1: no path in 22 ms
+PROBE mesh-7 bag=8 library: UNTRUSTED_CHAIN in 641 ms; builder maxPathLength 5: no path in 244 ms; builder maxPathLength -1: no path in 238 ms
+PROBE mesh-8 bag=9 library: UNTRUSTED_CHAIN in 3308 ms; builder maxPathLength 5: no path in 1630 ms; builder maxPathLength -1: no path in 1599 ms
+PROBE mesh-9 bag=10 library: UNTRUSTED_CHAIN in 7019 ms; builder maxPathLength 5: no path in 3324 ms; builder maxPathLength -1: no path in 3341 ms
+
+# PathBuilderCostProbeTest#probe, BouncyCastle 1.86 (the floor, -Dbouncycastle.version=1.86)
+PROBE bcprov 1.86, java 21.0.13.1
+PROBE chain-7 bag=7 library: ok in 73 ms; builder maxPathLength 5: path of 7 in 4 ms; builder maxPathLength -1: path of 7 in 1 ms
+PROBE chain-8 bag=8 library: ok in 55 ms; builder maxPathLength 5: no path in 1 ms; builder maxPathLength -1: path of 8 in 2 ms
+PROBE chain-9 bag=9 library: ok in 43 ms; builder maxPathLength 5: no path in 0 ms; builder maxPathLength -1: path of 9 in 2 ms
+PROBE chain-10 bag=10 library: ok in 48 ms; builder maxPathLength 5: no path in 0 ms; builder maxPathLength -1: path of 10 in 3 ms
+PROBE mesh-3 bag=4 library: UNTRUSTED_CHAIN in 24 ms; builder maxPathLength 5: no path in 7 ms; builder maxPathLength -1: no path in 1 ms
+PROBE mesh-5 bag=6 library: UNTRUSTED_CHAIN in 72 ms; builder maxPathLength 5: no path in 21 ms; builder maxPathLength -1: no path in 32 ms
+PROBE mesh-7 bag=8 library: INVALID_CERTIFICATE in 577 ms; builder maxPathLength 5: no path in 184 ms; builder maxPathLength -1: no path in 253 ms
+PROBE mesh-8 bag=9 library: UNTRUSTED_CHAIN in 2978 ms; builder maxPathLength 5: no path in 310 ms; builder maxPathLength -1: no path in 1235 ms
+PROBE mesh-9 bag=10 library: UNTRUSTED_CHAIN in 6448 ms; builder maxPathLength 5: no path in 1016 ms; builder maxPathLength -1: no path in 3147 ms
+
+# PathBuilderCostProbeTest#unvouchedMesh, BouncyCastle 1.87, the tree as committed
+PROBE unvouched-mesh layers=14 certificates=29 -> MALFORMED: receipt embeds 29 certificates, more than the maximum of 10, best of 20: 563 us
+PROBE unvouched-mesh layers=18 certificates=37 -> MALFORMED: receipt embeds 37 certificates, more than the maximum of 10, best of 20: 405 us
+PROBE unvouched-mesh layers=22 certificates=45 -> MALFORMED: receipt embeds 45 certificates, more than the maximum of 10, best of 20: 367 us
+
+# PathBuilderCostProbeTest#unvouchedMesh, BouncyCastle 1.87, with
+# ReceiptCertificates.MAX_EMBEDDED_CERTIFICATES raised from 10 to 100 in a scratch edit
+PROBE unvouched-mesh layers=14 certificates=29 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root, best of 20: 1747 us
+PROBE unvouched-mesh layers=18 certificates=37 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root, best of 20: 1243 us
+PROBE unvouched-mesh layers=22 certificates=45 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root, best of 20: 1312 us

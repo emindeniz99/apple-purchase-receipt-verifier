@@ -140,7 +140,9 @@ final class PreTrustScreen {
     /**
      * Whether {@code info}, a receipt's SignerInfo, has a shape Apple issues.
      * One that does not names no Apple certificate and is left out before
-     * BouncyCastle does super-linear work on it.
+     * BouncyCastle does super-linear work on it. An issuer that is not a
+     * name at all throws ({@link #stringsOnly}): the receipt does not
+     * decode, whatever its other SignerInfos hold.
      */
     static boolean appleShaped(SignerInfo info) {
         // Hashing a SignerId, and comparing its issuer with each
@@ -170,9 +172,22 @@ final class PreTrustScreen {
         return attributes == null ? 0 : attributes.size();
     }
 
-    /** Whether every attribute value in {@code name} is a string. */
+    /**
+     * Whether every attribute value in {@code name} is a string.
+     *
+     * @throws IllegalArgumentException for an attribute that is not a type
+     *     and one value. BouncyCastle 1.87 refuses one as it reads the RDN;
+     *     1.86 reads the first two elements and drops the rest. The count
+     *     is checked here, so both releases refuse the name, as the core
+     *     does: OpenSSL decodes no CMS that holds one.
+     */
     static boolean stringsOnly(X500Name name) {
         for (RDN rdn : name.getRDNs()) {
+            for (ASN1Encodable attribute : ASN1Set.getInstance(rdn.toASN1Primitive())) {
+                if (ASN1Sequence.getInstance(attribute).size() != 2) {
+                    throw new IllegalArgumentException("a name attribute is not a type and one value");
+                }
+            }
             for (AttributeTypeAndValue value : rdn.getTypesAndValues()) {
                 if (!(value.getValue() instanceof ASN1String)) {
                     return false;

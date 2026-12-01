@@ -242,9 +242,9 @@ final class ReceiptCore {
      * accepted end entity is returned but vouches for nothing: a developer
      * certificate is one, and its key belongs to the developer. Only these
      * reach the path builder; see {@link AppleTrust}. The walk's work is
-     * bounded by {@link ReceiptCertificates#MAX_EMBEDDED_CERTIFICATES}; the
-     * path's length is the builder's business (BouncyCastle 1.86 refuses an
-     * eighth certificate below the anchor).
+     * bounded by {@link ReceiptCertificates#MAX_EMBEDDED_CERTIFICATES}, and
+     * so is the length of a path: neither the walk nor the builder
+     * ({@link #validateChain}) sets one.
      */
     private static List<X509Certificate> authenticatedTopDown(
             List<X509Certificate> embedded, Set<TrustAnchor> trustAnchors) {
@@ -325,6 +325,15 @@ final class ReceiptCore {
      * PKIX-builds signer, then the authenticated embedded certificates, then a
      * pinned root, at {@code at}; returns the path, leaf first, anchor
      * excluded.
+     *
+     * <p>The builder gets no maximum path length. A path a pinned root
+     * vouches for link by link is accepted whatever its length, as in the
+     * core (DECISIONS.md R20), and the certificate cap already ends one at
+     * ten below the anchor. The JDK's default of 5 would be a bound nobody
+     * chose, and BouncyCastle does not count it the same way twice: 1.86
+     * counts every certificate and lets one more through than the number
+     * says, 1.87 counts the CAs that are not self-issued. A CA's own
+     * pathLenConstraint is PKIX's to enforce and still is.</p>
      */
     private static List<? extends Certificate> validateChain(
             X509Certificate signerCert, List<X509Certificate> authenticated, Date at, Set<TrustAnchor> trustAnchors)
@@ -337,6 +346,7 @@ final class ReceiptCore {
                     "Collection", new CollectionCertStoreParameters(authenticated), BouncyCastle.PROVIDER));
             params.setRevocationEnabled(false);
             params.setDate(at);
+            params.setMaxPathLength(-1); // no maximum (PKIXBuilderParameters)
             params.addCertPathChecker(AppleTrust.HANDLED_CRITICAL_EXTENSIONS);
             // Per call: BouncyCastle's builder keeps state for the build it runs.
             CertPathBuilderResult result =

@@ -125,9 +125,9 @@ final class DefaultVerifier implements Verifier {
      * instance this library holds, so nothing is registered with
      * {@code Security}. The info string ("BouncyCastle Security Provider
      * v1.81.1") is compared by its parts, and one without a release in it is
-     * refused. 1.86 is the release whose behaviour this library's bounds were
-     * checked against: the RDN sort, the path builder's length limit and the
-     * digest costs its comments describe. Below it, 1.84 added the ASN.1
+     * refused. 1.86 is the oldest release whose behaviour this library's
+     * bounds were checked against: the RDN sort and the digest costs its
+     * comments describe. Below 1.86, 1.84 added the ASN.1
      * nesting bound (bcprov 1.81 throws {@code StackOverflowError} out of
      * {@code verifyReceipt} on a deeply nested receipt), and 1.85 fixed
      * CVE-2026-12860 (RSA PKCS#1 verification skipped two hash bytes), which

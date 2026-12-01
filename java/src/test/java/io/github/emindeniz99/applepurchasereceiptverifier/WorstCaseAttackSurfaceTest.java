@@ -45,8 +45,7 @@ class WorstCaseAttackSurfaceTest {
     static void mintPkiAndGenuineReceipt() throws Exception {
         pki = TestPki.receipt();
         otherPki = TestPki.receipt();
-        // 7 intermediates + 1 self-issued tail: 10 embedded certificates (the cap), a path of 9 below the anchor (the
-        // builder's bound is 7).
+        // 7 intermediates + 1 self-issued tail: 10 embedded certificates (the cap), a path of 9 below the anchor.
         deepPki = TestPki.deepReceipt(7, 1);
         verifier = Verifier.create(
                 Config.builder().roots(Collections.singleton(pki.root)).build());
@@ -144,8 +143,17 @@ class WorstCaseAttackSurfaceTest {
     }
 
     @Test
-    void chainDeeperThanTheBuildersBoundIsRefusedFast() throws Exception {
-        refused("chain-9-deep", deepVerifier, b64(deepPki.signReceipt(payload())), Reason.UNTRUSTED_CHAIN);
+    void chainAsDeepAsTheCertificateCapAdmitsVerifiesFast() throws Exception {
+        // Not an attack: every link is signed under the pinned root. It is here because it is the most work a
+        // receipt's chain can ask for, now that the builder has no maximum path length and only the certificate cap
+        // ends a path.
+        String receipt = b64(deepPki.signReceipt(payload()));
+        long start = System.nanoTime();
+        VerificationResult<ReceiptPayload> result = deepVerifier.verifyReceipt(receipt);
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        System.out.println("worstCase chain-9-deep: " + ms + " ms, " + result.verified());
+        assertTrue(result.verified(), "the chain at the certificate cap did not verify: " + result.failure());
+        assertTrue(ms < BUDGET_MS, "chain-9-deep took " + ms + " ms, over the " + BUDGET_MS + " ms budget");
     }
 
     @Test

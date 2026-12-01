@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
@@ -714,16 +715,25 @@ class UnauthenticatedKeyCostTest {
     }
 
     @Test
-    void aJwsIntermediateLabelledCompositeIsUntrustedThoughBouncyCastleVerifiesIt() throws Exception {
+    void aJwsIntermediateLabelledCompositeIsUntrustedWhetherOrNotBouncyCastleVerifiesIt() throws Exception {
         // The test above decides by time alone, and a fast machine builds its
         // parts under the bound. Here the root reissues the intermediate under
         // the generic composite label with one part, ecdsa-with-SHA256, and
-        // that part's signature is the root's own: BouncyCastle verifies it.
-        // Only the refusal of the label keeps it from vouching for the leaf.
+        // that part's signature is the root's own. BouncyCastle 1.86 verifies
+        // it, so there only the library's refusal of the label keeps it from
+        // vouching for the leaf. From 1.87 BouncyCastle refuses the label too
+        // (its release notes, 2.1.4), and the verdict is the same.
         TestPki pki = TestPki.jws();
         X509CertificateHolder intermediate = intermediateWithExtensions(
                 pki, 2, compositeOfOne(new JcaContentSignerBuilder("SHA256withECDSA").build(pki.rootKey)));
-        bouncyCastle(intermediate).verify(pki.root.getPublicKey(), BouncyCastle.PROVIDER);
+        X509Certificate labelled = bouncyCastle(intermediate);
+        if (BouncyCastle.PROVIDER.getVersion() < 1.87) {
+            labelled.verify(pki.root.getPublicKey(), BouncyCastle.PROVIDER);
+        } else {
+            assertThrows(
+                    NoSuchAlgorithmException.class,
+                    () -> labelled.verify(pki.root.getPublicKey(), BouncyCastle.PROVIDER));
+        }
         String token = pki.signJwsWithHeader(jwsHeader(pki, intermediate), "{}");
 
         VerificationException e =
