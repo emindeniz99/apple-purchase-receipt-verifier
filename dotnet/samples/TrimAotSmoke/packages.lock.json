@@ -1,32 +1,32 @@
 {
   "version": 2,
   "dependencies": {
-    "net9.0": {
+    "net11.0": {
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
-        "requested": "[9.0.23, )",
-        "resolved": "9.0.23",
-        "contentHash": "6RDVUwowSAnluUb0FGYASoZMcs5cI5Ts1qx1I1NCET4eD6nUAhhw5rbN7jzRY7BYEh8mLiIWR1sZ60mBB9/61w=="
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "gK2aq4XvChj5kvozpPHrkfKkr7zc5Z4xoTrJb4GPZzDEPMlCk0TX632bwY3LsWcX2UVcVRQBBGzsBGC2lq6YhA=="
       },
       "applepurchasereceiptverifier": {
         "type": "Project",
         "dependencies": {
-          "Wasmtime": "[48.0.2, )"
+          "Wasmtime": "[50.0.1, )"
         }
       },
       "Wasmtime": {
         "type": "CentralTransitive",
-        "requested": "[48.0.2, )",
-        "resolved": "48.0.2",
-        "contentHash": "BBqIEIPSTQ5cCVfxk6kH4lYSwNiMQ8Bf2F8Sy1I8N0JkvrWYoqhG3ro41R3JhNStIs0tVbqajBXXKnahyxHn0g=="
+        "requested": "[50.0.1, )",
+        "resolved": "50.0.1",
+        "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
       }
     },
-    "net9.0/linux-x64": {
+    "net11.0/linux-x64": {
       "Wasmtime": {
         "type": "CentralTransitive",
-        "requested": "[48.0.2, )",
-        "resolved": "48.0.2",
-        "contentHash": "BBqIEIPSTQ5cCVfxk6kH4lYSwNiMQ8Bf2F8Sy1I8N0JkvrWYoqhG3ro41R3JhNStIs0tVbqajBXXKnahyxHn0g=="
+        "requested": "[50.0.1, )",
+        "resolved": "50.0.1",
+        "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
       }
     }
   }

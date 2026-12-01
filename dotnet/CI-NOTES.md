@@ -9,7 +9,8 @@ runs the whole re-check for a new module as one command.
 
 ## What the build needs
 
-- **A new package, `Wasmtime` 48.0.2 from nuget.org**, is the library's only
+- **A new package, `Wasmtime` from nuget.org** (48.0.2 then, 50.0.1 since
+  2026-12-01), is the library's only
   dependency (`Directory.Packages.props`). It is 200 MB unpacked, all
   platforms' native libraries included, so the first restore on a runner is
   the slow step. `System.Security.Cryptography.Pkcs` and
@@ -45,10 +46,10 @@ runs the whole re-check for a new module as one command.
 
 | Job | Change |
 |---|---|
-| `dotnet` (ubuntu, windows, macos; net8.0, net9.0, net10.0) | Command unchanged: `dotnet test -c Release` in `dotnet/`. With the release module all 384 conformance cases pass and so do the other 215 tests (599 in all), on .NET 8 and 10 (.NET 9 was last run at 524 of 524 with the 311 cases of G1). Run here on Linux with .NET 8.0.31 and 10.0.12, and on .NET 9.0.20 as a self-contained publish of the test project; Windows and macOS were not run: the `win-x64` and `osx-arm64` Wasmtime libraries are untested here |
+| `dotnet` (ubuntu, windows, macos; net8.0, net9.0, net10.0 then; net8.0, net10.0, net11.0 since 2026-12-01) | Command unchanged: `dotnet test -c Release` in `dotnet/`. With the release module all 384 conformance cases pass and so do the other 215 tests (599 in all), on .NET 8 and 10 (.NET 9 was last run at 524 of 524 with the 311 cases of G1). Run here on Linux with .NET 8.0.31 and 10.0.12, and on .NET 9.0.20 as a self-contained publish of the test project; Windows and macOS were not run: the `win-x64` and `osx-arm64` Wasmtime libraries are untested here |
 | `dotnet-mono` | Unchanged and still meaningful only as far as it goes: `monop` reflects the netstandard2.0 assembly, which proves it loads and not that it runs. Running the wrapper on Mono needs Mono to find `libwasmtime` (it does not read NuGet's `runtimes/` folders), which was not tried; a job for it should copy `runtimes/linux-x64/native/libwasmtime.so` beside the test binary and set `LD_LIBRARY_PATH`. No Mono here |
 | `dotnet-roots` | Deleted in Phase 7 (below) |
-| `dotnet-trim` | Unchanged command. The sample was rewritten to read verdicts from the endpoint's `status` and passes here: `dotnet publish samples/TrimAotSmoke -c Release -warnaserror` (net9.0, self-contained, trimmed, `linux-x64`) then running it prints `trimmed smoke ok`. Wasmtime is trim-clean under `-warnaserror` in that configuration |
+| `dotnet-trim` | Unchanged command. The sample was rewritten to read verdicts from the endpoint's `status` and passes here: `dotnet publish samples/TrimAotSmoke -c Release -warnaserror` (net9.0 then, net11.0 since 2026-12-01; self-contained, trimmed, `linux-x64`) then running it prints `trimmed smoke ok`. Wasmtime is trim-clean under `-warnaserror` in that configuration |
 | `dotnet-fuzz` | Unchanged: `./run.sh all 60`. It builds and runs against the new library; 15 s per target here gave 0 crashes and 0 invariant failures (json 173,909 runs, receipt 44,333, receipt-base64 51,220, jws 32,611, endpoint-json 75,738). SharpFuzz instruments .NET IL only, so the module is a black box to it; the README says so. `dotnet/bench` builds (its `decodeBase64` row has no successor: the package has no public decoder) |
 | `dotnet-format` | Unchanged: `dotnet format --verify-no-changes --severity info` is clean |
 | `one-implementation` | `--enforce dotnet` fails today with 14 hits, all of one kind: `X509Certificate2` in `Config.cs`, `AppleRootCertificates.cs` and `Internal/Certificates.cs`. That type is the public 0.7 API (`Config.Roots`, `Config.Builder.Roots`, `AppleRootCertificates.Bundled`), which the lane brief keeps, and here it only carries DER in and out. Either the checker's `.NET X.509/CMS/ASN.1` pattern drops `X509Certificate2?` (the rest of it, `Pkcs`, `Formats.Asn1`, `AsnReader`, `SignedCms` and the signature APIs, has 0 hits), or the API changes in a breaking release; an owner call. Everything else the gate looks for is gone from `dotnet/src` |
@@ -67,23 +68,67 @@ default `Config`; `.github/smoke/nuget-smoke` is that consumer
 Cranelift on aarch64 can miscompile a `br_table` with more than about
 256k targets into a jump to an offset the module chooses. The fixed
 releases are wasmtime 36.0.19, 48.0.7 and 49.0.4; 50.0.0 came out after
-them and is not affected. The `Wasmtime` package on nuget.org stops at
-48.0.2, inside the affected range, so `linux-arm64`, `osx-arm64` and
-`win-arm64` run an affected compiler, and there is no newer package to
-move to.
+them and is not affected. The `Wasmtime` package on nuget.org stopped at
+48.0.2 then, inside the affected range, so `linux-arm64`, `osx-arm64` and
+`win-arm64` ran an affected compiler. nuget.org has had 50.0.1 since
+2026-11-06, and `Directory.Packages.props` moved to it on 2026-12-01,
+which closes this advisory for the package.
 
 Not exploitable through this library. The bug needs an attacker to
 supply the Wasm module, and the only module this assembly compiles is
 its embedded `aprv.wasm`, checked against its pinned SHA-256 before it
 loads. Caller input reaches that module as data, never as code.
 
-Move to the first `Wasmtime` package at 48.0.7 or later when nuget.org
-has one. The other packages already run a fixed Wasmtime: the server
-crate and Python 50.0.1, Ruby 50.0.0.
+Wasmtime 50.0.1 is itself behind the server crate, which left it for
+50.0.2 over RUSTSEC-2026-0566 to -0573. Their descriptions name WASI,
+the component model, builds without the `gc` or `threads` feature, the
+GC heap and a host function called from outside WebAssembly. This
+wrapper compiles one pinned core module and defines one host function,
+`random-get`, which that module calls. Move to the next `Wasmtime`
+package when nuget.org has one.
+
+## The SDK pin and Dependabot (2026-12-01)
+
+`dotnet/global.json` pins SDK 11.0.100 with `rollForward: disable`, and
+every workflow step that restores under `dotnet/` installs it with
+`global-json-file`. Two failures led here.
+
+- **A floating SDK broke `main` from outside.** Each SDK build bundles its
+  own implicit `Microsoft.NET.ILLink.Tasks` version per target, and that
+  version is in the lock files. With `10.0.x` in the workflows, a monthly
+  SDK patch changed what restore asked for and locked mode failed with
+  NU1004 on lock files nobody had touched. The pin moves the SDK only in a
+  commit that rewrites the lock files with it.
+- **Dependabot's `nuget` entry never opened a pull request.** Its log of
+  2026-11-28 shows both causes. The updater had SDKs 8.0.424, 9.0.317 and
+  10.0.400 and found no `sdk` property in `global.json`, so it restored
+  with 10.0.400 and asked for ILLink 8.0.30 where the lock held 8.0.34.
+  And it runs on Actions, where `GITHUB_ACTIONS` is `true`, so
+  `Directory.Build.props` put its restore in locked mode: every restore
+  after it edited a version was refused (`xunit.v3 version has changed
+  from [4.0.2, ) to [4.0.3, )`), which is the restore that rewrites the
+  lock file. Now the updater installs the SDK `global.json` names, and
+  locked mode is off when `DEPENDABOT_JOB_ID` is set.
+
+Checked with SDK 11.0.100 on a tree with one package version edited:
+`GITHUB_ACTIONS=true dotnet restore` fails with NU1004, and the same
+command with `DEPENDABOT_JOB_ID` set restores and rewrites the two test
+projects' lock files. Not checked: a real Dependabot run, which happens
+only from `main`. Read the first `nuget` run's log after this merges.
+
+A new SDK arrives as a `dotnet-sdk` pull request that edits `global.json`
+alone, and its CI is red until the four restores in CONTRIBUTING.md's
+lockfile table are rerun with that SDK and pushed to the same branch.
+
+GitHub's own "Automatic Dependency Submission (NuGet)" run restores every
+project with whatever SDK the runner image carries and reads no
+`global.json` below the repository root. Once the image's 11.0 SDK is not
+the pinned one, its restores under `dotnet/` fail. That workflow is not
+ours to configure; before the pin the same mismatch failed it with NU1004.
 
 ## Platforms and the musl note
 
-- Wasmtime 48.0.2 ships native libraries for `linux-x64` (glibc 2.28),
+- Wasmtime 50.0.1, like 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),
   `linux-arm64` (glibc 2.18), `osx-x64`, `osx-arm64`, `win-x64` and
   `win-arm64`. There is no `linux-musl-*` build, no 32-bit build, no
   ppc64le, s390x or riscv64.

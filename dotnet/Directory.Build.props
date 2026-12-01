@@ -32,8 +32,16 @@
          the file; locally it would turn every dependency edit into a manual
          `dotnet restore` with force-evaluate. Set here rather than as a flag
          on each command because `dotnet format` restores too and takes no
-         RestoreLockedMode switch. -->
-    <RestoreLockedMode>true</RestoreLockedMode>
+         RestoreLockedMode switch.
+
+         Not inside Dependabot's updater. It runs on Actions too, so
+         GITHUB_ACTIONS is true there, and locked mode then refuses the very
+         restore that rewrites packages.lock.json for the version it has just
+         moved (NU1004), so no pull request is ever opened. The updater sets
+         DEPENDABOT_JOB_ID; no workflow of this repository does, so every CI
+         job stays locked, and so does the CI run on the pull request
+         Dependabot opens. -->
+    <RestoreLockedMode Condition="'$(DEPENDABOT_JOB_ID)' == ''">true</RestoreLockedMode>
   </PropertyGroup>
 
 </Project>

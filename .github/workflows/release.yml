@@ -1790,13 +1790,14 @@ jobs:
               exit 1 ;;
           esac
 
-      # 10.0.x, the SDK that wrote the packages.lock.json files: an older
-      # band asks for another implicit ILLink version and trips locked-mode
-      # restore with NU1004 (ci.yml's dotnet-mono explains it).
+      # The SDK dotnet/global.json pins, which wrote the packages.lock.json
+      # files: any other build asks for another implicit ILLink version and
+      # trips locked-mode restore with NU1004 (ci.yml's dotnet-mono explains
+      # it).
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.bootstrap.outputs.exists == 'true'
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: dotnet/global.json
 
       - name: Skip if this version is already on nuget.org
         id: gate

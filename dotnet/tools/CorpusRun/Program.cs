@@ -159,7 +159,7 @@ namespace ApplePurchaseReceiptVerifier.CorpusRun
             }
 
             Console.Error.WriteLine(
-                "{\"host\":\"Wasmtime .NET 48.0.2\",\"dotnet\":" + Quote(Environment.Version.ToString())
+                "{\"host\":\"Wasmtime .NET 50.0.1\",\"dotnet\":" + Quote(Environment.Version.ToString())
                 + ",\"rows\":" + rows.ToString(CultureInfo.InvariantCulture)
                 + ",\"traps\":" + traps.ToString(CultureInfo.InvariantCulture)
                 + ",\"instances\":" + created.ToString(CultureInfo.InvariantCulture) + "}");

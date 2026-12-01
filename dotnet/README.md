@@ -632,12 +632,14 @@ environments, no app Apple id, no device id. Methods return a
 
 ```bash
 cd dotnet
-dotnet test -c Release    # the whole suite, and the netstandard2.0 asset loaded into net8.0/9.0/10.0 (Tests.Floor)
+dotnet test -c Release    # the whole suite, and the netstandard2.0 asset loaded into net8.0/10.0/11.0 (Tests.Floor)
 ```
 
 Run it from `dotnet/`: its `global.json` opts the tests into
 Microsoft.Testing.Platform, and the .NET 10 SDK refuses `dotnet test` on
-these projects from anywhere that file is not found. With that SDK, one
+these projects from anywhere that file is not found. The same file pins
+one exact SDK, the one that wrote the `packages.lock.json` files, so
+`dotnet` asks for that version by name when it is not installed. With that SDK, one
 project runs as `dotnet test -c Release --project tests/ApplePurchaseReceiptVerifier.Tests`.
 
 `Conformance070.cs` runs every case in `fixtures/cases.json`, the

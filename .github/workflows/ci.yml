@@ -1236,8 +1236,8 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+          global-json-file: dotnet/global.json
       - if: ${{ !cancelled() && needs.changes.outputs.dotnet == 'true' }}
         run: dotnet test -c Release
         working-directory: dotnet
@@ -1329,8 +1329,8 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+          global-json-file: dotnet/global.json
       - if: ${{ !cancelled() && needs.changes.outputs.dotnet == 'true' }}
         run: dotnet test -c Release
         working-directory: dotnet
@@ -1747,9 +1747,13 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: dotnet
+      # 10.0.x is the runtime the net10.0 driver runs on; global.json names
+      # the SDK that wrote packages.lock.json (see dotnet-mono).
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            10.0.x
+          global-json-file: dotnet/global.json
       # dotnet/bench sits outside the .sln for the same reason fuzz does, so
       # nothing else on push builds it; benchmark.yml runs it only by hand.
       # A build, as benchmark.yml does it, and no run.
@@ -3090,13 +3094,12 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+          global-json-file: dotnet/global.json
       # The three SDKs above are not decoration: the test projects
-      # multi-target net8.0, net9.0 and net10.0, so this runs the suite on
-      # each runtime. It used to install all three and execute only .NET 9,
-      # which goes end of life in November 2026 while net8.0 and net10.0
-      # are the LTS runtimes consumers deploy on.
+      # multi-target net8.0, net10.0 and net11.0, so this runs the suite on
+      # each runtime: the library's floor, the LTS line and the current
+      # one.
       - run: dotnet test -c Release
         working-directory: dotnet
 
@@ -3317,8 +3320,8 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+          global-json-file: dotnet/global.json
       - run: dotnet format --verify-no-changes --severity info
         working-directory: dotnet
       # --- dotnet-mono -------------------------------------------------------
@@ -3330,16 +3333,19 @@ jobs:
         uses: ./.github/actions/place-module
         with:
           host: dotnet
-      # 10.0.x, the newest line this workflow installs, is the SDK that wrote
-      # packages.lock.json. Each SDK band bundles its own implicit
-      # Microsoft.NET.ILLink.Tasks version for a given target, and they do
-      # not always agree (2026-09-18: 9.0.318 asked 8.0.30 for net8.0 while
-      # 10.0.401 asked 8.0.31), so a job restoring under an older SDK trips
-      # locked mode with NU1004 on a lock file that is correct.
+      # dotnet/global.json pins the exact SDK that wrote packages.lock.json,
+      # and every job that restores installs it from that file. Each SDK
+      # build bundles its own implicit Microsoft.NET.ILLink.Tasks version for
+      # a given target, and they do not always agree (2026-09-18: 9.0.318
+      # asked 8.0.30 for net8.0 while 10.0.401 asked 8.0.31), so a job
+      # restoring under any other SDK trips locked mode with NU1004 on a lock
+      # file that is correct. A floating 11.0.x did that to main on every
+      # monthly SDK patch; with the pin, the SDK moves only in a commit that
+      # also rewrites the lock files (CONTRIBUTING.md, "Lockfiles").
       - if: ${{ !cancelled() }}
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: dotnet/global.json
       - if: ${{ !cancelled() }}
         name: Load the netstandard2.0 asset under Mono
         working-directory: dotnet
@@ -3372,11 +3378,11 @@ jobs:
         with:
           host: dotnet
       # The SDK that wrote packages.lock.json; see dotnet-mono. The sample
-      # still targets net9.0, which this SDK builds and publishes.
+      # targets net11.0, the current line.
       - if: ${{ !cancelled() }}
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: dotnet/global.json
       - if: ${{ !cancelled() }}
         name: Publish fully trimmed and verify a receipt with it
         working-directory: dotnet
@@ -3394,14 +3400,14 @@ jobs:
         uses: ./.github/actions/place-module
         with:
           host: dotnet
-      # 10.0 packs (it is the SDK that wrote packages.lock.json, see
+      # The SDK global.json names packs (it wrote packages.lock.json, see
       # dotnet-mono); 8.0 is the runtime the net8.0 smoke runs on.
       - if: ${{ !cancelled() }}
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             8.0.x
-            10.0.x
+          global-json-file: dotnet/global.json
       - if: ${{ !cancelled() }}
         run: dotnet pack src/ApplePurchaseReceiptVerifier -c Release -o "$RUNNER_TEMP/nupkg"
         working-directory: dotnet
