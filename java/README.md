@@ -893,6 +893,10 @@ the root, in `THREAT-MODEL.md` at the repository root.
 - A SignerInfo whose issuer holds anything but strings is left out, and a
   bag entry is read as parsed, not re-encoded to DER: either input costs
   its parse, 0.25 to 0.9 s.
+- A SignerInfo whose issuer holds an attribute that is not a type and one
+  value makes the receipt `MALFORMED`, whatever its other SignerInfos
+  hold, as in the core. BouncyCastle 1.87 refuses such an attribute; 1.86
+  reads its first two elements, so the library counts them itself.
 - A bag certificate whose names hold anything but strings, or whose
   algorithm parameters hold a SET, is passed over before it is converted:
   about its parse, 0.4 to 0.85 s, and up to 1.1 s for a value nested 50

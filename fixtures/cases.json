@@ -339,6 +339,12 @@
       "codec": "raw",
       "contentSha256": "ae856d863d5f741c91110adea74fb87cbd59bc9dd31594fc7e9893996e64cf6f"
     },
+    "public-receipt-sandbox-g5-signer-infos-three-element-issuer-attribute-then-genuine": {
+      "path": "public-receipts/signer-infos/three-element-issuer-attribute-then-genuine.der",
+      "role": "input",
+      "codec": "raw",
+      "contentSha256": "0cd90373a35786ebd8539b44a1f14b0d195b1f19d57f491dabb13025f95c7062"
+    },
     "public-receipt-sandbox-g5-certificates-rsa-pss-huge-salt-stranger": {
       "path": "public-receipts/certificates/rsa-pss-huge-salt-stranger.der",
       "role": "input",
@@ -10682,6 +10688,33 @@
         "pkcs7",
         "signers",
         "tolerant",
+        "format",
+        "public-receipts",
+        "new-in-0-7"
+      ]
+    },
+    {
+      "id": "receipt/reject-a-stranger-signer-info-whose-issuer-attribute-has-three-elements",
+      "description": "The genuine G5 sandbox receipt with one more SignerInfo ahead of Apple's, every other byte as Apple wrote it (tools/generate-signer-info-fixtures.mjs): Apple's SignerInfo with its sid replaced by an IssuerAndSerialNumber of serial 7 whose issuer holds one RDN with one commonName attribute of three elements, SEQUENCE { 2.5.4.3, UTF8String \"x\", UTF8String \"y\" }, where an AttributeTypeAndValue is a type and one value. The SignerInfos are unsigned, and Apple's own stands behind the stranger, unchanged. An issuer that is not a Name is a defect of the receipt, not a SignerInfo that names nobody: the core decodes no CMS that holds one (OpenSSL's Name grammar), and Java answers as the core does (decided 2026-12-01). BouncyCastle 1.87 refuses the attribute as it reads the RDN; 1.86 read its first two elements and dropped the third, passed the SignerInfo over as a stranger and verified Apple's, so Java counts the elements itself and refuses under both releases. MALFORMED in both. receipt/reject-malformed-unsigned-attrs-ahead-of-a-genuine-signer-info is the unsignedAttrs sibling, which Java tolerates.",
+      "operation": "verifyReceipt",
+      "input": {
+        "fixture": "public-receipt-sandbox-g5-signer-infos-three-element-issuer-attribute-then-genuine"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "defaults"
+        }
+      },
+      "expected": {
+        "status": "error",
+        "reason": "MALFORMED"
+      },
+      "fault": "signer-info-issuer-attribute-not-a-pair",
+      "tags": [
+        "receipt",
+        "pkcs7",
+        "signers",
+        "negative",
         "format",
         "public-receipts",
         "new-in-0-7"
