@@ -10,6 +10,9 @@ yanked = "deny"
 # too: RUSTSEC-2026-0486 (rustix, through wasmtime) went unreported under the
 # default.
 unsound = "all"
+# The same for an unmaintained crate, which cargo-deny 0.22 reports only
+# for a direct dependency by default; through 0.21 the default was all.
+unmaintained = "all"
 ignore = [
     # unsafe-libyaml is unmaintained. It reaches aprv-server only as a
     # build-dependency, through serde_yaml_ng in build.rs, which converts the

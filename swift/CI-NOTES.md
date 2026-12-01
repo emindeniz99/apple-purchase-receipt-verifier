@@ -25,7 +25,13 @@ secret.
   function that re-enters the guest and grows its memory (random-get does
   exactly that, through `cabi_realloc`) left the next load reading freed
   memory. 0.4.0 must not be resolvable.
-- `Package.resolved` pins WasmKit 0.4.1 and swift-crypto 5.0.0 and, because
+- **`swift-wasmkit-floor` makes that floor a tested claim.**
+  `Package.resolved` follows WasmKit's newest release, and 0.5.0 made
+  `Memory`'s buffer accessors throw, where 0.4.x declares them `rethrows`.
+  `Host/Guest.swift` calls them with `try` so that both compile. The leg
+  pins WasmKit 0.4.1 the way `swift-crypto-floor` pins swift-crypto and
+  runs the same build and tests.
+- `Package.resolved` first pinned WasmKit 0.4.1 and swift-crypto 5.0.0 and, because
   their manifests declare them, swift-argument-parser 1.8.2, swift-syntax
   604.0.0 and swift-asn1 1.7.3. None of those three is compiled for this
   package's product (only WasmKit's CLI and WIT tools use the first two,
