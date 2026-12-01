@@ -9625,7 +9625,7 @@
     },
     {
       "id": "receipt/accept-a-path-of-seven",
-      "description": "A receipt signed at the end of a path of seven certificates below the anchor (the leaf and six CAs, each carrying the WWDR marker, each signed by the one above and valid at the instant). Neither implementation bounds the path length of its own (owner, 2026-10-12, Q120 a and Q126 b): BouncyCastle 1.86's builder returns a path of seven, and the core's path is bounded only by the ten-certificate cap. Both accept it. DECISIONS.md R20.",
+      "description": "A receipt signed at the end of a path of seven certificates below the anchor (the leaf and six CAs, each carrying the WWDR marker, each signed by the one above and valid at the instant). Neither implementation bounds the path length of its own (owner, 2026-10-12, Q120 a and Q126 b): Java gives BouncyCastle's builder no maximum path length (2026-12-01; before that the builder returned a path of seven under the JDK's default on 1.86 and stopped at six on 1.87), and the core's path is bounded only by the ten-certificate cap. Both accept it. DECISIONS.md R20.",
       "operation": "verifyReceipt",
       "input": {
         "fixture": "review-receipt-path-seven"
@@ -9657,7 +9657,7 @@
     },
     {
       "id": "receipt/accept-a-path-of-eight",
-      "description": "Eight certificates below the anchor (the leaf and seven CAs, each carrying the WWDR marker, each signed by the one above and valid at the instant): the first depth where the two implementations differ. Port-defined (owner, 2026-10-12, Q126 b): the core sets no path length of its own, so its path is bounded only by the ten-certificate cap, and it verifies; Java's walk has no bound either, but BouncyCastle 1.86's builder, under the JDK's default maxPathLength of 5, returns no path of eight, and Java answers UNTRUSTED_CHAIN. No receipt Apple signs is this deep, and every link is signed under the pinned root. DECISIONS.md R20.",
+      "description": "Eight certificates below the anchor (the leaf and seven CAs, each carrying the WWDR marker, each signed by the one above and valid at the instant). Both implementations accept it, since neither sets a path length of its own (owner, 2026-10-12, Q126 b) and the ten-certificate cap is what ends a path. Until 2026-12-01 this was the first depth where they differed, and the case allowed ok and UNTRUSTED_CHAIN: Java's walk had no bound, but BouncyCastle 1.86's builder, under the JDK's default maxPathLength of 5, returned no path of eight. Java now gives the builder no maximum (owner, 2026-12-01), so the case expects ok alone. No receipt Apple signs is this deep, and every link is signed under the pinned root. DECISIONS.md R20.",
       "operation": "verifyReceipt",
       "input": {
         "fixture": "review-receipt-path-eight"
@@ -9671,18 +9671,16 @@
         }
       },
       "expected": {
-        "oneOf": [
-          "ok",
-          "UNTRUSTED_CHAIN"
-        ]
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundle_id": "com.example.app"
+        }
       },
-      "fault": "path-one-past-the-java-builder-bound",
-      "maxMillis": 2000,
       "tags": [
-        "tolerant",
-        "port-defined",
         "receipt",
         "pkcs7",
+        "positive",
         "limits",
         "chain",
         "review",
@@ -9692,7 +9690,7 @@
     },
     {
       "id": "receipt/reject-a-path-of-seven-with-a-self-issued-tail",
-      "description": "Seven certificates below the anchor where the last CA repeats its issuer's name under a fresh key, and no certificate carries key identifiers. Port-defined (owner, 2026-10-12, Q120 a): Java bounds no length of its own, BouncyCastle 1.86's builder returns the path, and Java verifies. The core answers UNTRUSTED_CHAIN whatever the length: without key identifiers OpenSSL's issuer lookup cannot tell the self-issued CA from its same-named issuer, takes the first and never backtracks, so the signer's signature fails under the wrong key; offered the self-issued CA first, OpenSSL reads it as self-signed and ends the path short of the pinned root. Every link is signed under the pinned root. DECISIONS.md R20.",
+      "description": "Seven certificates below the anchor where the last CA repeats its issuer's name under a fresh key, and no certificate carries key identifiers. Port-defined (owner, 2026-10-12, Q120 a): Java bounds no length of its own, BouncyCastle's builder returns the path, and Java verifies. The core answers UNTRUSTED_CHAIN whatever the length: without key identifiers OpenSSL's issuer lookup cannot tell the self-issued CA from its same-named issuer, takes the first and never backtracks, so the signer's signature fails under the wrong key; offered the self-issued CA first, OpenSSL reads it as self-signed and ends the path short of the pinned root. Every link is signed under the pinned root. DECISIONS.md R20.",
       "operation": "verifyReceipt",
       "input": {
         "fixture": "review-receipt-path-seven-self-issued"

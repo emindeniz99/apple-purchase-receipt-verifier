@@ -89,24 +89,6 @@ final class ReceiptCore {
             UAObjectIdentifiers.dstu7564digest_384.getId(), // DSTU 7564, 384 bits
             UAObjectIdentifiers.dstu7564digest_512.getId()))); // DSTU 7564, 512 bits
 
-    /**
-     * The path builder's {@code maxPathLength} under BouncyCastle 1.87 and
-     * later; under 1.86 the JDK's default of 5 stays. The library bounds no
-     * path length of its own, and this keeps the builder's bound where 1.86
-     * put it. 1.86 let one certificate more through than the limit says, so
-     * under the default it returns a path of seven certificates below the
-     * anchor and refuses an eighth; the shared case
-     * receipt/accept-a-path-of-seven pins the seven. 1.87 counts the limit
-     * as RFC 5280 does, in non-self-issued intermediates, and under the
-     * default stops at six. Under 6 it returns seven and refuses an eighth
-     * again. The releases still differ on a path that holds self-issued
-     * certificates: 1.86 counts them and 1.87 does not.
-     */
-    private static final int MAX_PATH_LENGTH_FROM_1_87 = 6;
-
-    /** Whether this bcprov's builder counts as 1.87 does; see {@link #MAX_PATH_LENGTH_FROM_1_87}. */
-    private static final boolean BUILDER_COUNTS_INTERMEDIATES = BouncyCastle.PROVIDER.getVersion() >= 1.87;
-
     private ReceiptCore() {}
 
     /**
@@ -260,10 +242,9 @@ final class ReceiptCore {
      * accepted end entity is returned but vouches for nothing: a developer
      * certificate is one, and its key belongs to the developer. Only these
      * reach the path builder; see {@link AppleTrust}. The walk's work is
-     * bounded by {@link ReceiptCertificates#MAX_EMBEDDED_CERTIFICATES}; the
-     * path's length is the builder's business (BouncyCastle refuses an
-     * eighth certificate below the anchor; see
-     * {@link #MAX_PATH_LENGTH_FROM_1_87}).
+     * bounded by {@link ReceiptCertificates#MAX_EMBEDDED_CERTIFICATES}, and
+     * so is the length of a path: neither the walk nor the builder
+     * ({@link #validateChain}) sets one.
      */
     private static List<X509Certificate> authenticatedTopDown(
             List<X509Certificate> embedded, Set<TrustAnchor> trustAnchors) {
@@ -344,6 +325,15 @@ final class ReceiptCore {
      * PKIX-builds signer, then the authenticated embedded certificates, then a
      * pinned root, at {@code at}; returns the path, leaf first, anchor
      * excluded.
+     *
+     * <p>The builder gets no maximum path length. A path a pinned root
+     * vouches for link by link is accepted whatever its length, as in the
+     * core (DECISIONS.md R20), and the certificate cap already ends one at
+     * ten below the anchor. The JDK's default of 5 would be a bound nobody
+     * chose, and BouncyCastle does not count it the same way twice: 1.86
+     * counts every certificate and lets one more through than the number
+     * says, 1.87 counts the CAs that are not self-issued. A CA's own
+     * pathLenConstraint is PKIX's to enforce and still is.</p>
      */
     private static List<? extends Certificate> validateChain(
             X509Certificate signerCert, List<X509Certificate> authenticated, Date at, Set<TrustAnchor> trustAnchors)
@@ -356,9 +346,7 @@ final class ReceiptCore {
                     "Collection", new CollectionCertStoreParameters(authenticated), BouncyCastle.PROVIDER));
             params.setRevocationEnabled(false);
             params.setDate(at);
-            if (BUILDER_COUNTS_INTERMEDIATES) {
-                params.setMaxPathLength(MAX_PATH_LENGTH_FROM_1_87);
-            }
+            params.setMaxPathLength(-1); // no maximum (PKIXBuilderParameters)
             params.addCertPathChecker(AppleTrust.HANDLED_CRITICAL_EXTENSIONS);
             // Per call: BouncyCastle's builder keeps state for the build it runs.
             CertPathBuilderResult result =

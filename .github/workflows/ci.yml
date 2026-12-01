@@ -180,10 +180,11 @@ jobs:
   # oldest bcprov, bcutil and bcpkix a consumer may resolve (java/README.md,
   # "Dependency floors"), and Verifier.create refuses anything older. The
   # suite runs once with the version property moved to 1.86, which moves
-  # the three jars together. The two releases differ where the library has
-  # to know: ReceiptCore sets the path builder's length limit by the
-  # provider's release, and a few tests assert by release, so this job is
-  # the only run of the 1.86 side of each. The classpath step fails the job
+  # the three jars together. No code in the library asks which release it
+  # runs on, and one test asserts by release
+  # (UnauthenticatedKeyCostTest's composite precondition), so this job is
+  # the only run of the suite, and of that test's other side, on the
+  # floor. The classpath step fails the job
   # if the override ever stops reaching the build, and
   # BouncyCastleFloorTest compares the provider the tests load with the
   # property Maven hands them, so a green run cannot be the pin run in
