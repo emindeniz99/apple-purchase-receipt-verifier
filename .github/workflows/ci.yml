@@ -736,6 +736,38 @@ jobs:
       - run: swift build --build-tests --force-resolved-versions
       - run: swift test -c release -Xswiftc -enable-testing --force-resolved-versions
 
+  # The WasmKit floor, the same way. The manifest says `from: "0.4.1"` and
+  # Package.resolved pins the newest release, which since 0.5.0 differs in
+  # an API the host calls: Memory's buffer accessors throw there and are
+  # `rethrows` in 0.4.x (Host/Guest.swift). The `swift` jobs build what
+  # Package.resolved names and smoke-swiftpm what a fresh resolve gives,
+  # so without this leg nothing compiles the package against 0.4.x.
+  swift-wasmkit-floor:
+    needs: [changes, rust-wasm]
+    if: needs.changes.outputs.swift == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/place-module
+        with:
+          host: swift
+      - name: pin WasmKit 0.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift package resolve --force-resolved-versions
+          swift package resolve WasmKit --version 0.4.1
+          pin="$(grep -A5 '"identity" : "wasmkit"' Package.resolved)"
+          echo "$pin"
+          grep -q '"revision" : "a0471eaee817c523b8023d8ebb1c70ff70b7950a"' <<< "$pin"
+          grep -q '"version" : "0.4.1"' <<< "$pin"
+      - run: swift build --build-tests --force-resolved-versions
+      - run: swift test -c release -Xswiftc -enable-testing --force-resolved-versions
+
   # Every Go line the module claims, down to the go.mod floor: a floor
   # nothing executes is a claim, not a fact — the analogue of the
   # java-runtime-8 job above. The floor is wazero's as much as the
@@ -3835,7 +3867,8 @@ jobs:
       [changes, java, java-runtime-8, java-jackson-floor, java-vendors,
        java-distroless, node, node-runtimes, node-browsers,
        java-spring-boot, python, python-musl, swift, swift-macos,
-       swift-ios, swift-apple, swift-crypto-floor, go, go-platforms,
+       swift-ios, swift-apple, swift-crypto-floor, swift-wasmkit-floor,
+       go, go-platforms,
        go-cross, go-race, go-fuzz, go-checks, ruby, ruby-gem,
        macos-wrappers, windows-wrappers, ruby-macos, ruby-tools, rust,
        rust-lint, rust-ffi, elixir-ffi, rust-fuzz, dotnet-fuzz,
