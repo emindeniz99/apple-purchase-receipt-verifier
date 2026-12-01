@@ -89,6 +89,24 @@ final class ReceiptCore {
             UAObjectIdentifiers.dstu7564digest_384.getId(), // DSTU 7564, 384 bits
             UAObjectIdentifiers.dstu7564digest_512.getId()))); // DSTU 7564, 512 bits
 
+    /**
+     * The path builder's {@code maxPathLength} under BouncyCastle 1.87 and
+     * later; under 1.86 the JDK's default of 5 stays. The library bounds no
+     * path length of its own, and this keeps the builder's bound where 1.86
+     * put it. 1.86 let one certificate more through than the limit says, so
+     * under the default it returns a path of seven certificates below the
+     * anchor and refuses an eighth; the shared case
+     * receipt/accept-a-path-of-seven pins the seven. 1.87 counts the limit
+     * as RFC 5280 does, in non-self-issued intermediates, and under the
+     * default stops at six. Under 6 it returns seven and refuses an eighth
+     * again. The releases still differ on a path that holds self-issued
+     * certificates: 1.86 counts them and 1.87 does not.
+     */
+    private static final int MAX_PATH_LENGTH_FROM_1_87 = 6;
+
+    /** Whether this bcprov's builder counts as 1.87 does; see {@link #MAX_PATH_LENGTH_FROM_1_87}. */
+    private static final boolean BUILDER_COUNTS_INTERMEDIATES = BouncyCastle.PROVIDER.getVersion() >= 1.87;
+
     private ReceiptCore() {}
 
     /**
@@ -337,6 +355,9 @@ final class ReceiptCore {
                     "Collection", new CollectionCertStoreParameters(authenticated), BouncyCastle.PROVIDER));
             params.setRevocationEnabled(false);
             params.setDate(at);
+            if (BUILDER_COUNTS_INTERMEDIATES) {
+                params.setMaxPathLength(MAX_PATH_LENGTH_FROM_1_87);
+            }
             params.addCertPathChecker(AppleTrust.HANDLED_CRITICAL_EXTENSIONS);
             // Per call: BouncyCastle's builder keeps state for the build it runs.
             CertPathBuilderResult result =
