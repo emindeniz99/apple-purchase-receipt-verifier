@@ -79,16 +79,15 @@ run built (`rust-wasm`), never one from an earlier run.
 | Line | Type | Status | Ends | CI |
 |---|---|---|---|---|
 | 8.0 | LTS, floor | ended | 2026-11-10 | `dotnet` (ubuntu, windows, macOS), `dotnet-checks` (smoke-nuget) |
-| 9.0 | STS, kept | ended | 2026-11-10 | `dotnet`, `dotnet-checks` (dotnet-trim) |
 | 10.0 | LTS | active | 2028-11-14 | `dotnet`, `dotnet-fuzz` |
+| 11.0 | STS | active | 2028-11-14 | `dotnet`, `dotnet-checks` (dotnet-trim) |
 | netstandard2.0 | floor | n/a | while the library ships it | `dotnet-checks` (dotnet-mono) |
 
 8.0 is a floor (rule 2): `net8.0` is the newer of the library's two target
-frameworks, the asset a .NET 8 or later consumer loads. 9.0 is kept until
-.NET 11 takes its place: the test projects and the trim sample target
-`net9.0`, and retargeting them rewrites every `packages.lock.json`, which
-the .NET 11 SDK has to do (Due next). .NET 11 shipped on 2026-11-10, the
-day 8 and 9 ended.
+frameworks, the asset a .NET 8 or later consumer loads. .NET 11 shipped on
+2026-11-10, the day 8 and 9 ended, and took 9.0's place in the test
+projects and the trim sample. The 11.0 SDK is the one that writes every
+`packages.lock.json` (CONTRIBUTING.md).
 
 ### Node
 
@@ -328,7 +327,6 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| December 2026 | .NET 11 joins `dotnet-version:` and replaces 9.0 in the test projects' `TargetFrameworks`; the trim sample moves off `net9.0` | ci.yml `dotnet` jobs, `dotnet/tests/*/*.csproj`, every `packages.lock.json` |
 | December 2026 | Spring Boot 4.2 (2026-11-30) joins `boot:` once it clears the seven-day cooldown, and 4.0 leaves at its end on 2026-12-31 | ci.yml `java-spring-boot`, `java-wasm-consumers` |
 | Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
@@ -336,5 +334,5 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |
 
 Vendor ends that change nothing here, because floors stay: Java 17 at Oracle
-on 2026-09-30, .NET 8 and 9 on 2026-11-10, PHP 8.2
+on 2026-09-30, .NET 8 on 2026-11-10, PHP 8.2
 on 2026-12-31.

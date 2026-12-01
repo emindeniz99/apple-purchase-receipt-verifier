@@ -143,7 +143,7 @@
         "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
       }
     },
-    "net8.0": {
+    "net11.0": {
       "xunit.v3": {
         "type": "Direct",
         "requested": "[4.0.3, )",
@@ -285,7 +285,7 @@
         "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
       }
     },
-    "net9.0": {
+    "net8.0": {
       "xunit.v3": {
         "type": "Direct",
         "requested": "[4.0.3, )",

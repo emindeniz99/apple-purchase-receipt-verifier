@@ -312,7 +312,7 @@ jobs:
 
       # The same SDK set ci.yml's `dotnet` job installs. Three lines rather
       # than one because the library multi-targets netstandard2.0 and
-      # net8.0, and because packages.lock.json was written by the 10.0 SDK:
+      # net8.0, and because packages.lock.json was written by the 11.0 SDK:
       # restoring the committed lock graph under an older SDK trips locked
       # mode with NU1004 (see ci.yml's dotnet-mono job). No `cache:` — the
       # default is off and a scan has nothing to gain from a warm NuGet
@@ -323,8 +323,8 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+            11.0.x
           cache: false
 
       # The library project alone, by path — not `dotnet build` on the
