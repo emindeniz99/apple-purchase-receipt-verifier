@@ -430,7 +430,7 @@ jobs:
     timeout-minutes: 45
     # The manifest's floor, in the same digest-pinned image as the CI swift
     # job.
-    container: swift:6.3@sha256:1038d54c80063f5cdfabc4560990c30af64b5de8ebf28161deb22ca4ad5db866
+    container: swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
       # The release tag resolve checked, fetched by name in a step rather
       # than handed to actions/checkout (.github/CI-NOTES.md, "Why the
