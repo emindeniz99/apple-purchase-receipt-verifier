@@ -275,9 +275,11 @@ publish date before you commit the lockfile change:
 npm view <package>@<version> time.modified
 ```
 
-Under seven days old: wait, or say in the commit body why it cannot. CI
-installs npm packages with `--ignore-scripts`; a dependency that needs its
-install script to work is a reason to look for another dependency.
+Under seven days old: wait, or say in the commit body why it cannot. A
+release that fixes a security advisory may move once it is a day old
+(SECURITY.md, "Dependency policy"); name the advisory in the commit body.
+CI installs npm packages with `--ignore-scripts`; a dependency that needs
+its install script to work is a reason to look for another dependency.
 
 A bump of a toolchain the module depends on (the Rust compiler, wasi-sdk,
 wasm-tools, wit-bindgen, OpenSSL) changes the module's bytes, and a bump
