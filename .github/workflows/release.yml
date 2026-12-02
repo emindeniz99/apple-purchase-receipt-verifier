@@ -1505,10 +1505,20 @@ jobs:
       # from a broken one. It applies to THIS step only: `gem push` below still
       # fails the job, and this step's own post-action still revokes the
       # short-lived token.
+      #
+      # `owner` is for the first publish alone. Since the fix for
+      # GHSA-48p7-6mjr-3jjj (2026-10-30) RubyGems answers 403 to a pending
+      # publisher's token exchange unless the workflow names the account
+      # that will own the new gem, by the ID its Pending trusted publishers
+      # page shows. The ID is not a secret; the owner puts it in the
+      # repository variable (BOOTSTRAP.md, "RubyGems"). Once the gem exists
+      # the input is empty again, as it must be for a normal publisher.
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
         if: ${{ !inputs.dry_run }}
         id: auth
         continue-on-error: true
+        with:
+          owner: ${{ steps.bootstrap.outputs.exists == 'false' && vars.APRV_RUBYGEMS_OWNER_ID || '' }}
 
       # `outcome`, not `conclusion`: continue-on-error rewrites conclusion to
       # success, and outcome is what the step actually did.
@@ -1517,6 +1527,7 @@ jobs:
         env:
           AUTH_OUTCOME: ${{ steps.auth.outcome }}
           GEM_EXISTS: ${{ steps.bootstrap.outputs.exists }}
+          OWNER_NAMED: ${{ vars.APRV_RUBYGEMS_OWNER_ID != '' }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -1525,8 +1536,14 @@ jobs:
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           elif [ "$AUTH_OUTCOME" = "success" ]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GEM_EXISTS" = "false" ] && [ "$OWNER_NAMED" = "true" ]; then
+            # The variable is the last step of the bootstrap, so its
+            # presence means the owner believes the bootstrap is done. A
+            # skip here would hide that it is not.
+            echo "::error::APRV_RUBYGEMS_OWNER_ID is set, so the RubyGems bootstrap was meant to be done, but RubyGems did not authorize this workflow for a new gem. Check that the variable is the account ID on the Pending trusted publishers page and that the pending publisher names this repository, release.yml and the rubygems environment (BOOTSTRAP.md, section \"RubyGems\")."
+            exit 1
           elif [ "$GEM_EXISTS" = "false" ]; then
-            echo "::notice::RubyGems has no gem named apple-purchase-receipt-verifier and no trusted publisher would authorize this workflow, so the bootstrap has not happened yet. Skipping the Ruby publish; see BOOTSTRAP.md, section \"RubyGems\"."
+            echo "::notice::RubyGems has no gem named apple-purchase-receipt-verifier and the repository variable APRV_RUBYGEMS_OWNER_ID is not set, so the bootstrap has not happened yet. Skipping the Ruby publish; see BOOTSTRAP.md, section \"RubyGems\"."
             echo "proceed=false" >> "$GITHUB_OUTPUT"
           else
             echo "::error::the gem exists on RubyGems.org but trusted publishing did not authorize this workflow; this is a real authentication failure, not a missing bootstrap"
