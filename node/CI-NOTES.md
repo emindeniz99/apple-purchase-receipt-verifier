@@ -302,10 +302,15 @@ update could not apply (`security_update_not_possible`).
   version, and npm's advisory endpoint lists nothing for the lock
   (2026-12-02). weval asks for 7.x and never ran against 8 here.
 
-Remove the override when weval's own range resolves to a `tar` that
-npm's advisory endpoint lists nothing for: 8.0.4 on 2026-12-02, and 8.0.2
-is the oldest release past the 18 above. Look the resolved version up
-again before removing it. Removing an override here also takes its line
+Remove the override when weval's own range resolves to `tar` 8.0.4 or
+later and no advisory covers the resolved version. 8.0.4 is the floor
+because of a nineteenth advisory: GHSA-5mp5-f8vr-fwgg (low; an oversized
+PAX header is silently ignored, so two readers see different entries)
+affects `<= 8.0.3` and is fixed in 8.0.4. node-tar published it on its
+own advisories page on 2026-11-30, and on 2026-12-02 neither npm's
+endpoint nor OSV listed it, so both report 8.0.2 and 8.0.3 as clean.
+Read node-tar's advisories page as well as npm's endpoint before
+removing the override. Removing an override here also takes its line
 out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
 out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
 every pin and fail on a missing one.
