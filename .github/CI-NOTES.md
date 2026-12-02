@@ -431,10 +431,10 @@ so each one names the event that should send someone back to it.
 ## Maven Central answers 429
 
 On 2026-12-01 and 12-02 Maven Central refused requests from the runners
-with 429, and with 404 for artifacts that exist, in eight jobs across
-six runs (the runs of #613, #621 and #627, `main` at f814a26, and
-Dependabot's #606, #619, #623 and #626). Each died resolving a plugin,
-before any test. A job is exposed when its Maven cache is cold, and
+with 429, and with 404 for artifacts that exist, in ten jobs across
+eight runs (`main` after #613 and after #621, the pull request runs of
+#621 and #627, and Dependabot's #606, #619, #623 and #626). Each died
+resolving a plugin or fetching a jar, before any test. A job is exposed when its Maven cache is cold, and
 setup-java keys that cache on every `pom.xml`, so one changed pom sends
 every Java job to Central at once.
 
