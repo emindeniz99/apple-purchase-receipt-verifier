@@ -53,8 +53,10 @@
 # exist, so a 404 there means "skip" outright. RubyGems can, through a pending
 # publisher, so publish-rubygems always attempts OIDC and uses the lookup only
 # to read a failure: no gem and no credentials is an unfinished bootstrap; a
-# gem that exists is a real authentication failure. Either way the smoke
-# workflow is told which registries it may test.
+# gem that exists is a real authentication failure. Credentials for a gem
+# that does not exist, with no owner named for it, fail the job before the
+# push RubyGems would refuse. Either way the smoke workflow is told which
+# registries it may test.
 #
 # Completing a half-published release (0.8.0, 2026-10-04: two jobs failed
 # on this file's first run and six registries were left without the
@@ -1475,12 +1477,13 @@ jobs:
       # below. RubyGems supports a *pending* trusted publisher, so the first
       # publish is meant to go through this job for a gem that does not exist
       # yet, and gating on existence would skip exactly the run the pending
-      # publisher was created for. The lookup only supplies the second half of
-      # the answer when OIDC fails: no gem AND no credentials means the
+      # publisher was created for. The lookup supplies the second half of
+      # the answer. When OIDC fails: no gem AND no credentials means the
       # bootstrap has not happened; a gem that exists means a real auth
-      # failure. Anything but 200 or 404 fails the job here, so an outage
-      # cannot be read as "never bootstrapped".
-      - name: Ask whether the gem exists, to interpret an OIDC failure later
+      # failure. When it succeeds: no gem means this is the first push, the
+      # one that has to name its owner. Anything but 200 or 404 fails the
+      # job here, so an outage cannot be read as "never bootstrapped".
+      - name: Ask whether the gem exists, to interpret the OIDC outcome later
         id: bootstrap
         run: |
           set -euo pipefail
@@ -1507,12 +1510,14 @@ jobs:
       # short-lived token.
       #
       # `owner` is for the first publish alone. Since the fix for
-      # GHSA-48p7-6mjr-3jjj (2026-10-30) RubyGems answers 403 to a pending
-      # publisher's token exchange unless the workflow names the account
-      # that will own the new gem, by the ID its Pending trusted publishers
-      # page shows. The ID is not a secret; the owner puts it in the
-      # repository variable (BOOTSTRAP.md, "RubyGems"). Once the gem exists
-      # the input is empty again, as it must be for a normal publisher.
+      # GHSA-48p7-6mjr-3jjj (2026-10-30) RubyGems answers 403 to the first
+      # push of a new gem unless the token exchange named the account that
+      # will own it, by the ID its Pending trusted publishers page shows.
+      # The exchange itself takes `owner` as optional and succeeds without
+      # it, so the next step is what stops a run that named none. The ID
+      # is not a secret; the owner puts it in the repository variable
+      # (BOOTSTRAP.md, "RubyGems"). Once the gem exists the input is empty
+      # again: a normal publisher needs none.
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
         if: ${{ !inputs.dry_run }}
         id: auth
@@ -1522,7 +1527,7 @@ jobs:
 
       # `outcome`, not `conclusion`: continue-on-error rewrites conclusion to
       # success, and outcome is what the step actually did.
-      - name: Decide whether an OIDC failure is a missing bootstrap or a real one
+      - name: Decide from the OIDC outcome whether to publish, skip or fail
         id: adjudicate
         env:
           AUTH_OUTCOME: ${{ steps.auth.outcome }}
@@ -1534,13 +1539,18 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             echo "dry run: no credentials were requested; building the gem without pushing it"
             echo "proceed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$AUTH_OUTCOME" = "success" ] && [ "$GEM_EXISTS" = "false" ] && [ "$OWNER_NAMED" != "true" ]; then
+            # A pending publisher gave this run a token, and the exchange
+            # named no owner, so RubyGems would answer 403 to the push.
+            # Fail here, before the build, with the variable's name.
+            echo "::error::RubyGems authorized this workflow through a pending trusted publisher, but the repository variable APRV_RUBYGEMS_OWNER_ID is not set, and RubyGems refuses the first push of a new gem unless the workflow names the account that will own it. Set the variable to the account ID on the Pending trusted publishers page and re-run this job (BOOTSTRAP.md, section \"RubyGems\")."
+            exit 1
           elif [ "$AUTH_OUTCOME" = "success" ]; then
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           elif [ "$GEM_EXISTS" = "false" ] && [ "$OWNER_NAMED" = "true" ]; then
-            # The variable is the last step of the bootstrap, so its
-            # presence means the owner believes the bootstrap is done. A
-            # skip here would hide that it is not.
-            echo "::error::APRV_RUBYGEMS_OWNER_ID is set, so the RubyGems bootstrap was meant to be done, but RubyGems did not authorize this workflow for a new gem. Check that the variable is the account ID on the Pending trusted publishers page and that the pending publisher names this repository, release.yml and the rubygems environment (BOOTSTRAP.md, section \"RubyGems\")."
+            # The variable says the owner began the bootstrap. A skip here
+            # would hide that RubyGems does not see the rest of it.
+            echo "::error::APRV_RUBYGEMS_OWNER_ID is set, so the RubyGems bootstrap was meant to be done, but RubyGems did not authorize this workflow for a new gem. Check that a pending trusted publisher names this repository, release.yml and the rubygems environment, and that the variable is the account ID its page shows (BOOTSTRAP.md, section \"RubyGems\")."
             exit 1
           elif [ "$GEM_EXISTS" = "false" ]; then
             echo "::notice::RubyGems has no gem named apple-purchase-receipt-verifier and the repository variable APRV_RUBYGEMS_OWNER_ID is not set, so the bootstrap has not happened yet. Skipping the Ruby publish; see BOOTSTRAP.md, section \"RubyGems\"."

@@ -19,9 +19,11 @@ unbootstrapped registry.
 RubyGems is the one that asks *after* trying rather than before, because a
 pending trusted publisher is meant to publish a gem that does not exist yet
 and a check beforehand would skip the very run it was created for.
-`publish-rubygems` always attempts OIDC and consults the lookup only if that
-fails: no gem and no credentials is an unfinished bootstrap, a gem that exists
-is a real authentication failure.
+`publish-rubygems` always attempts OIDC and reads the lookup afterwards: no
+gem and no credentials is an unfinished bootstrap, a gem that exists and no
+credentials is a real authentication failure, and credentials for a gem that
+does not exist are the first publish, which fails unless
+`APRV_RUBYGEMS_OWNER_ID` is set (step 3 under "RubyGems").
 
 A *half*-configured registry is still a failure, and deliberately so: once
 credentials are expected to work, an authentication error is a real one. So do
@@ -63,9 +65,11 @@ through `release.yml` with no manual `gem push`.
    workflow names the account that will own it (the fix for
    GHSA-48p7-6mjr-3jjj, published 2026-10-30: before it, anyone who
    registered a pending publisher for another person's repository could
-   claim the gem). Do this
-   last: once the variable is set, `publish-rubygems` fails a release in
-   which RubyGems still refuses, where without it the job skips.
+   claim the gem). Do steps 2 and 3 together, between two releases. With
+   the publisher and no variable RubyGems still hands the workflow a
+   token and would refuse the push, so `publish-rubygems` fails before
+   it builds and names the variable. With the variable and no publisher
+   it fails too. With neither it skips.
 4. Merge the next release pull request — or re-run `release.yml` on the tag
    that skipped. The `publish-rubygems` job copies the release's
    `aprv.wasm` into the gem, checks it against its pin, refuses to push a
