@@ -7,7 +7,7 @@
 # below, and builds OpenSSL for wasm32-wasip1 with wasi-sdk's clang:
 #
 #   <dir>/wasi-sdk       wasi-sdk 34.0 (clang, wasi-libc, the wasip1 sysroot)
-#   <dir>/openssl-wasm   OpenSSL 4.0.3, static libcrypto/libssl for wasm32-wasip1
+#   <dir>/openssl-wasm   OpenSSL 4.0.4, static libcrypto/libssl for wasm32-wasip1
 #   <dir>/bin            wasm-tools 1.263.0 and wit-bindgen 0.63.0
 #
 # Prints the environment rust/bindings/abi/build.sh reads, as `export` lines
@@ -56,12 +56,12 @@ WASM_TOOLS_SHA256=21c036c1740a0552124c79c6e2170cb61c5b016005671a6d5bc06cf6421654
 WIT_BINDGEN_VERSION=0.63.0
 WIT_BINDGEN_URL=https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.63.0/wit-bindgen-0.63.0-x86_64-linux.tar.gz
 WIT_BINDGEN_SHA256=bf4efe883ab70d34a4740253911dda20caf895d58a003af58369506b04684cbe
-OPENSSL_VERSION=4.0.3
-OPENSSL_URL=https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz
-OPENSSL_SHA256=325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9
-# 2026-09-29T00:00:00Z, the day these pins were recorded: OpenSSL's
+OPENSSL_VERSION=4.0.4
+OPENSSL_URL=https://github.com/openssl/openssl/releases/download/openssl-4.0.4/openssl-4.0.4.tar.gz
+OPENSSL_SHA256=88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2
+# 2026-12-02T00:00:00Z, the day the OpenSSL pin was recorded: OpenSSL's
 # buildinf date, fixed so the library is the same bytes on every run.
-OPENSSL_SOURCE_DATE_EPOCH=1790640000
+OPENSSL_SOURCE_DATE_EPOCH=1796169600
 # ------------------------------------------------------------------------------
 
 mkdir -p "$1"

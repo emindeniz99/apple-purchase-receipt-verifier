@@ -131,7 +131,7 @@ fn drain_errors() {
     let _ = openssl::error::ErrorStack::get();
 }
 
-/// The linked OpenSSL, as it reports itself (`OpenSSL 4.0.3 ...`).
+/// The linked OpenSSL, as it reports itself (`OpenSSL 4.0.4 ...`).
 #[must_use]
 pub fn library_version() -> &'static str {
     init();
