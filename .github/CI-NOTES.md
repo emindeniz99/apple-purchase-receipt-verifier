@@ -428,6 +428,32 @@ so each one names the event that should send someone back to it.
   the old date and the new one; workerd refuses a date newer than the
   release that runs it.
 
+## Maven Central answers 429
+
+On 2026-12-01 and 12-02 Maven Central refused requests from the runners
+with 429, and with 404 for artifacts that exist, in eight jobs across
+six runs (the runs of #613, #621 and #627, `main` at f814a26, and
+Dependabot's #606, #619, #623 and #626). Each died resolving a plugin,
+before any test. A job is exposed when its Maven cache is cold, and
+setup-java keys that cache on every `pom.xml`, so one changed pom sends
+every Java job to Central at once.
+
+Maven's resolver already retries a 429: three times, waiting 5, 10 and
+15 seconds, which is the 30 seconds those jobs took to fail. The
+repository root's `.mvn/maven.config` raises the count to 8, about three
+minutes of waiting, for every Maven build under the root. Maven finds
+that file from `java/`, `java-wasm/`, `java-bench/`, `jvm-interop/` and
+the Spring Boot sample, with or without `-f`. It names no mirror, so
+where the artifacts come from is unchanged. The property is the 3.9
+resolver's (`aether.connector.http.retryHandler.count`); Maven 4 spells
+it `aether.transport.http.retryHandler.count`.
+
+It is a longer wait, not a cure: a refusal that outlasts three minutes
+still fails the job. Maven records a refused artifact as absent, so a
+re-run of the failed jobs is the remedy then, once, when the job died
+before a test ran. If it keeps happening, the next step is a cache key
+that survives a pom change.
+
 ## Owner-side and open
 
 - Repository variable: `APRV_PUBLISH_CRATES` (OD-03). The corpus
