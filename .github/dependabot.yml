@@ -46,8 +46,9 @@ updates:
         patterns: ["*"]
   # Dependabot rewrites a package.json `overrides` entry only while it
   # updates that package, and version updates cover direct dependencies
-  # only, so the exact override pin of minimatch (node/CI-NOTES.md says
-  # why it exists) is not moved by this entry; toolchain-watch reports it.
+  # only, so the exact override pins of minimatch and tar (node/CI-NOTES.md
+  # says why each exists) are not moved by this entry; toolchain-watch
+  # reports them.
   - package-ecosystem: npm
     directory: /node
     schedule:
@@ -420,6 +421,12 @@ updates:
   # when DEPENDABOT_JOB_ID is set: the updater runs on Actions, and locked
   # mode there refused every restore after a version edit (NU1004), so until
   # 2026-12 this entry never opened a pull request.
+  #
+  # The prefix is spelled out here and nowhere else. Dependabot reads the
+  # Conventional Commits prefix off the repository's history for every
+  # other entry, and for this one, with its four directories, it did not:
+  # its first pull request was titled "Bump System.Text.Json in /dotnet"
+  # (#624), which release-please cannot file under a heading.
   - package-ecosystem: nuget
     directories:
       - /dotnet
@@ -430,6 +437,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     groups:
       minor-and-patch:
         patterns: ["*"]
@@ -461,8 +471,8 @@ updates:
         update-types: ["minor", "patch"]
   # The Cloudflare Worker example: wrangler and the published package it
   # deploys. One weekly PR, so a release does not open one per package.
-  # Its `overrides` pin of sharp is not moved by this entry either (see
-  # /node above).
+  # Its `overrides` pins of sharp and ws are not moved by this entry either
+  # (see /node above).
   - package-ecosystem: npm
     directory: /node/examples/cloudflare-worker
     schedule:

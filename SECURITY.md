@@ -50,6 +50,10 @@ toolchain. Four rules:
 - **Seven-day cooldown.** Every ecosystem in `.github/dependabot.yml` waits
   seven days after a release before proposing it. Manual bumps follow the
   same rule (CONTRIBUTING.md, "Adding or bumping a dependency by hand").
+  A release that fixes a security advisory waits 12 hours instead (owner,
+  2026-12-02): a week is long to leave a published fix out, and half a
+  day still covers a release pulled within hours. Dependabot's security
+  updates never waited for the cooldown.
 - **No install scripts in CI.** Every `npm ci` in the workflows runs with
   `--ignore-scripts`, and every `composer install` with `--no-scripts`.
 - **Lockfile-strict installs in CI.** Every ecosystem with a lockfile commits

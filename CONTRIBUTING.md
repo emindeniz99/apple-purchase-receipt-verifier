@@ -29,7 +29,7 @@ rust/bindings/abi/build.sh "$OUT"
 
 `tools/wasm-toolchain.sh` downloads and checks, by SHA-256, the pinned
 wasi-sdk (34.0), wasm-tools (1.263.0), wit-bindgen (0.63.0) and the
-OpenSSL 4.0.3 source, builds OpenSSL for `wasm32-wasip1`, and prints the
+OpenSSL 4.0.4 source, builds OpenSSL for `wasm32-wasip1`, and prints the
 variables `build.sh` reads. The Rust compiler is the one
 `rust/rust-toolchain.toml` pins (1.100.0, with the `wasm32-wasip1`
 target); the released module's hash depends on it. `build.sh` writes
@@ -275,9 +275,11 @@ publish date before you commit the lockfile change:
 npm view <package>@<version> time.modified
 ```
 
-Under seven days old: wait, or say in the commit body why it cannot. CI
-installs npm packages with `--ignore-scripts`; a dependency that needs its
-install script to work is a reason to look for another dependency.
+Under seven days old: wait, or say in the commit body why it cannot. A
+release that fixes a security advisory may move once it is 12 hours old
+(SECURITY.md, "Dependency policy"); name the advisory in the commit body.
+CI installs npm packages with `--ignore-scripts`; a dependency that needs
+its install script to work is a reason to look for another dependency.
 
 A bump of a toolchain the module depends on (the Rust compiler, wasi-sdk,
 wasm-tools, wit-bindgen, OpenSSL) changes the module's bytes, and a bump

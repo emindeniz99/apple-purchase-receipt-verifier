@@ -240,7 +240,11 @@ open: a multi-release jar with `module-info` for Java 9+ ("Java, after
   later, or at once if a security fix reaches 4.1 alone. Three things come
   before the move: a shared case for the CMS digest-OID refusal, a trial wasm
   build, and ARCHITECTURE.md's `random-get` line
-  (docs/evidence/2026-10-31-openssl-4.1-review.md).
+  (docs/evidence/2026-10-31-openssl-4.1-review.md). Looked at again on
+  2026-12-02, the day after 4.0.4 and 4.1.1 came out: the two fix the same 16
+  CVEs, so 4.1 has no security fix 4.0.4 lacks, and crates.io has no
+  `openssl-src` 401.x, which the native build needs. The core moved to
+  4.0.4.
 - **Endpoint result API, base64 fast path and input caps: done ✅**
   (2026-09-22, #114 to #133; the 0.6 endpoint result object this added is
   gone in 0.7, which returns the response JSON). Every port decodes canonical base64

@@ -280,6 +280,49 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 
 Remove the override when jco-std depends on `minimatch` 11.0.1 or later.
 
+## `tar` alert (Dependabot, 2026-12-01)
+
+npm's advisory endpoint lists 18 advisories for `tar` 7.5.22, 17 of them
+rated high, and all but one are fixed only in the 8.0 line: symlink
+targets that leave the extraction directory (GHSA-mhqm-9wj8-w7r4,
+GHSA-hqgx-p3r3-2cfg and others), PAX headers that two readers frame
+differently (GHSA-qv2w-fc3h-pm27, GHSA-mpg7-vg3p-wc3m), and extraction
+that deadlocks or runs out of memory (GHSA-98v3-7xjr-fg83, and
+GHSA-7c32-79xj-j3jp, fixed in 8.0.2). It comes in as
+`@bytecodealliance/jco` → `componentize-js` → `weval@0.5.1` → `tar@^7.5.19`,
+and weval 0.5.1 was the latest on 2026-12-02, so Dependabot's security
+update could not apply (`security_update_not_possible`).
+
+- **Not shipped.** jco is a devDependency, as above.
+- **Not reached by our build.** weval unpacks its own download, and
+  `jco transpile` loads neither weval nor tar (the module-load trace above).
+- **Override.** `package.json` pins `"tar": "8.0.4"` in `overrides`, two
+  days after its release, under the security exception to the cooldown
+  (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
+  version, and npm's advisory endpoint lists nothing for the lock
+  (2026-12-02). weval asks for 7.x and never ran against 8 here.
+
+Remove the override when weval's own range resolves to `tar` 8.0.4 or
+later and no advisory covers the resolved version. 8.0.4 is the floor
+because of a nineteenth advisory: GHSA-5mp5-f8vr-fwgg (low; an oversized
+PAX header is silently ignored, so two readers see different entries)
+affects `<= 8.0.3` and is fixed in 8.0.4. node-tar published it on its
+own advisories page on 2026-11-30, and on 2026-12-02 neither npm's
+endpoint nor OSV listed it, so both report 8.0.2 and 8.0.3 as clean.
+Read node-tar's advisories page as well as npm's endpoint before
+removing the override. Removing an override here also takes its line
+out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
+out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
+every pin and fail on a missing one.
+
+The Cloudflare Worker example has the same shape: `wrangler` → `miniflare`
+pins `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0)
+covers, and every miniflare up to 5.20261129.0-beta pins the same
+version. Its `package.json` overrides `ws` to 8.23.0. `ws` serves the
+local `wrangler dev` session; nothing of it is deployed. Remove that
+override when miniflare depends on `ws` 8.23.0 or later, with its watcher
+entry and test expectation, as above.
+
 ## Phase 7
 
 `node/certs`, `src/roots-data.ts` and `scripts/gen-roots.mjs` are gone:
