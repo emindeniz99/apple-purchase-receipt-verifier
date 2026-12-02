@@ -421,6 +421,12 @@ updates:
   # when DEPENDABOT_JOB_ID is set: the updater runs on Actions, and locked
   # mode there refused every restore after a version edit (NU1004), so until
   # 2026-12 this entry never opened a pull request.
+  #
+  # The prefix is spelled out here and nowhere else. Dependabot reads the
+  # Conventional Commits prefix off the repository's history for every
+  # other entry, and for this one, with its four directories, it did not:
+  # its first pull request was titled "Bump System.Text.Json in /dotnet"
+  # (#624), which release-please cannot file under a heading.
   - package-ecosystem: nuget
     directories:
       - /dotnet
@@ -431,6 +437,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     groups:
       minor-and-patch:
         patterns: ["*"]
