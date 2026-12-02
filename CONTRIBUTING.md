@@ -276,7 +276,7 @@ npm view <package>@<version> time.modified
 ```
 
 Under seven days old: wait, or say in the commit body why it cannot. A
-release that fixes a security advisory may move once it is a day old
+release that fixes a security advisory may move once it is 12 hours old
 (SECURITY.md, "Dependency policy"); name the advisory in the commit body.
 CI installs npm packages with `--ignore-scripts`; a dependency that needs
 its install script to work is a reason to look for another dependency.

@@ -296,8 +296,8 @@ update could not apply (`security_update_not_possible`).
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** weval unpacks its own download, and
   `jco transpile` loads neither weval nor tar (the module-load trace above).
-- **Override.** `package.json` pins `"tar": "8.0.4"` in `overrides`, a day
-  past its release under the security exception to the cooldown
+- **Override.** `package.json` pins `"tar": "8.0.4"` in `overrides`, two
+  days after its release, under the security exception to the cooldown
   (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
   version, and npm's advisory endpoint lists nothing for the lock
   (2026-12-02). weval asks for 7.x and never ran against 8 here.
