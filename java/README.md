@@ -1192,8 +1192,16 @@ between calls) and every `Signature`.
   and an element after the last, where 1.86 let a repeated field replace
   the first and ignored the rest. `PreTrustScreen.stringsOnly` counts the
   elements of a name attribute so that both releases refuse one of three.
-  Test:
-  `ReceiptSignerInfoTest.aStrangerSignerInfoWhoseIssuerIsNotANameIsMalformed`.
+  Under 1.86 the count is also a cost bound, and the reason it stays
+  while 1.86 is the floor: 1.86 reads an attribute's first two elements
+  and keeps the third in the encoding, so nested SETs behind a string
+  value passed the screen and were sorted when the certificate's names
+  were DER-encoded, 2.3 to 2.7 s for a name near the cap against 0.4 s
+  with the count
+  (`docs/evidence/2026-12-03-bc186-name-attribute-third-element.md`).
+  Tests:
+  `ReceiptSignerInfoTest.aStrangerSignerInfoWhoseIssuerIsNotANameIsMalformed`,
+  `UnauthenticatedKeyCostTest.aBagCertificateWhoseNameHidesNestedSetsBehindAStringIsRefusedBeforeItIsConverted`.
 
 **The trust anchors are compiled in.** The three roots are base64
 constants in `AppleRootCerts`. To add a root Apple publishes, add its
