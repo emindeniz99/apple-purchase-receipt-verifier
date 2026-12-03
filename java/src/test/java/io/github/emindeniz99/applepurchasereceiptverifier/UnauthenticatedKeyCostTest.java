@@ -358,6 +358,33 @@ class UnauthenticatedKeyCostTest {
     }
 
     @Test
+    void aBagCertificateWhoseNameHidesNestedSetsBehindAStringIsRefusedBeforeItIsConverted() throws Exception {
+        // The same nested SETs as a third element of the CN attribute, behind
+        // the string "x": SEQUENCE { CN, "x", nested SETs }, where an
+        // attribute is a type and one value. BouncyCastle 1.86 reads an
+        // attribute's first two elements and keeps the third in the
+        // encoding. The screen saw a string, the entry was converted, and
+        // DER sorted every SET in its name: 2.3 to 2.7 s a call before the
+        // entry was refused, as the subject or as the issuer. 1.87 refuses
+        // the attribute as it reads the name. PreTrustScreen.stringsOnly
+        // counts the elements, so the name is refused before it is encoded
+        // under both
+        // (docs/evidence/2026-12-03-bc186-name-attribute-third-element.md).
+        TestPki pki = TestPki.receipt();
+        DLSequence hiding = new DLSequence(new DLSet(new DLSequence(
+                new ASN1Encodable[] {BCStyle.CN, new DERUTF8String("x"), nestedSets(30, CAP_DER - 16384)})));
+        assertThrows(IllegalArgumentException.class, () -> PreTrustScreen.stringsOnly(X500Name.getInstance(hiding)));
+
+        for (DLSequence entry : Arrays.asList(
+                certificateShaped(SHA256_WITH_RSA, subject(pki.root), hiding, key(pki.leaf)),
+                certificateShaped(SHA256_WITH_RSA, hiding, subject(pki.leaf), key(pki.leaf)))) {
+            VerificationException e = refusedFast(pki, withBagEntry(pki, entry));
+            assertEquals(Reason.MALFORMED, e.reason(), e.getMessage());
+            assertEquals("an embedded certificate is not a valid certificate", e.getMessage());
+        }
+    }
+
+    @Test
     void aBagCertificateWhoseKeyParametersHoldNestedSetsIsPassedOverUnconverted() throws Exception {
         // The same value as the key's AlgorithmIdentifier parameters, which
         // BouncyCastle compares and encodes the same way: 4.1 to 4.2 s. No key

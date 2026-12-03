@@ -176,10 +176,14 @@ final class PreTrustScreen {
      * Whether every attribute value in {@code name} is a string.
      *
      * @throws IllegalArgumentException for an attribute that is not a type
-     *     and one value. BouncyCastle 1.87 refuses one as it reads the RDN;
-     *     1.86 reads the first two elements and drops the rest. The count
-     *     is checked here, so both releases refuse the name, as the core
-     *     does: OpenSSL decodes no CMS that holds one.
+     *     and one value. BouncyCastle 1.87 refuses one as it reads the RDN.
+     *     1.86 reads the first two elements and keeps the rest in the
+     *     encoding, out of this screen's sight: nested SETs as a third
+     *     element, behind a string value, passed as a string, and DER
+     *     encoding the certificate's names sorted them, 2.3 to 2.7 s for a
+     *     name near the cap. The count is what bounds that under 1.86. It
+     *     also makes both releases refuse the name, as the core does:
+     *     OpenSSL decodes no CMS that holds one.
      */
     static boolean stringsOnly(X500Name name) {
         for (RDN rdn : name.getRDNs()) {
