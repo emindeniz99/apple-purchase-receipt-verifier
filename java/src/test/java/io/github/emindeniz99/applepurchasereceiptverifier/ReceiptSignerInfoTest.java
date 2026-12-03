@@ -280,16 +280,19 @@ class ReceiptSignerInfoTest {
     /**
      * A stranger SignerInfo's issuer name is the sender's bytes. One that is
      * not a name (here an attribute of three elements, where the grammar has
-     * a type and one value) makes the receipt MALFORMED, though a genuine
-     * SignerInfo stands behind it: the core decodes no CMS that holds such a
-     * name, and Java answers as the core does. BouncyCastle 1.87 refuses the
-     * attribute itself; 1.86 reads it as its first two elements, so
-     * PreTrustScreen counts them and both releases refuse. The shared case
+     * a type and one value) is read as the BouncyCastle release reads it,
+     * and the library adds no check of its own. 1.87 refuses the attribute
+     * and the receipt is MALFORMED, as in the core, which decodes no CMS
+     * that holds such a name. 1.86, the floor, reads the attribute's first
+     * two elements, passes the SignerInfo over as a stranger and verifies
+     * the genuine one beside it. The SignerInfos are unsigned, and either
+     * way the receipt needs a signature that verifies under a pinned chain
+     * (DECISIONS.md R20). The shared case
      * receipt/reject-a-stranger-signer-info-whose-issuer-attribute-has-three-elements
-     * holds the same shape on a genuine receipt.
+     * holds the same shape on a genuine receipt and allows both answers.
      */
     @Test
-    void aStrangerSignerInfoWhoseIssuerIsNotANameIsMalformed() throws Exception {
+    void aStrangerSignerInfoWhoseIssuerIsNotANameIsReadAsTheReleaseReadsIt() throws Exception {
         KeyPair signerKey = rsaKeyPair();
         X509Certificate signer = signerUnderTheIntermediate(signerKey);
         SignedData signedData = signedData(signAs(signerKey, "SHA256withRSA", signer));
@@ -308,9 +311,15 @@ class ReceiptSignerInfoTest {
                 genuine.getUnauthenticatedAttributes());
 
         for (ASN1Encodable[] order : new ASN1Encodable[][] {{stranger, genuine}, {genuine, stranger}}) {
-            VerificationException e = assertThrows(
-                    VerificationException.class, () -> verify(withSignerInfos(signedData, new DLSet(order))));
-            assertEquals(Reason.MALFORMED, e.reason(), e.getMessage());
+            if (BouncyCastle.PROVIDER.getVersion() < 1.87) {
+                assertEquals(
+                        BUNDLE,
+                        verify(withSignerInfos(signedData, new DLSet(order))).bundleId());
+            } else {
+                VerificationException e = assertThrows(
+                        VerificationException.class, () -> verify(withSignerInfos(signedData, new DLSet(order))));
+                assertEquals(Reason.MALFORMED, e.reason(), e.getMessage());
+            }
         }
     }
 

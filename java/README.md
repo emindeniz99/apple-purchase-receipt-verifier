@@ -1190,10 +1190,14 @@ between calls) and every `Signature`.
 - The ASN.1 classes read a structure's fields as the release's parser
   does: 1.87 refuses an optional field that is repeated or out of order
   and an element after the last, where 1.86 let a repeated field replace
-  the first and ignored the rest. `PreTrustScreen.stringsOnly` counts the
-  elements of a name attribute so that both releases refuse one of three.
-  Test:
-  `ReceiptSignerInfoTest.aStrangerSignerInfoWhoseIssuerIsNotANameIsMalformed`.
+  the first and ignored the rest. A name attribute of three elements is
+  the same: 1.87 refuses it, 1.86 reads its first two. The library adds
+  no check of its own for these. Under 1.87 the input is refused
+  (`MALFORMED` for a receipt, `INVALID_CERTIFICATE` for an `x5c` entry),
+  under 1.86 it verifies on its genuine signature, and the shared cases
+  allow both (`docs/rust-core/DECISIONS.md` R20). Test, for the name
+  attribute in a stranger SignerInfo's issuer:
+  `ReceiptSignerInfoTest.aStrangerSignerInfoWhoseIssuerIsNotANameIsReadAsTheReleaseReadsIt`.
 
 **The trust anchors are compiled in.** The three roots are base64
 constants in `AppleRootCerts`. To add a root Apple publishes, add its
