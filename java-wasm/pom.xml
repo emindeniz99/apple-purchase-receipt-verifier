@@ -54,12 +54,12 @@
          into the jar for ServerSource.maven() and github(). The release
          passes its own SHA256SUMS. -->
     <aprv.server.sha256sums>${project.basedir}/src/main/server/SHA256SUMS</aprv.server.sha256sums>
-    <endive.version>1.2.0</endive.version>
+    <endive.version>1.3.0</endive.version>
     <!-- The same jackson-core floor as the main artifact: it reads the
          module's JSON answers and writes ReceiptPayload.toJson(). -->
     <jackson.version>2.23.0</jackson.version>
     <jspecify.version>1.0.1</jspecify.version>
-    <junit.version>5.14.4</junit.version>
+    <junit.version>5.14.5</junit.version>
     <!-- The JVM surefire forks; -Dtest.jvm=/path/to/java runs the tests on another. -->
     <test.jvm>${java.home}/bin/java</test.jvm>
   </properties>
