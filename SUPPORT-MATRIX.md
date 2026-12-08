@@ -153,8 +153,9 @@ are not tested.
 |---|---|---|---|---|
 | 4.0 | active | 2026-12-31 | 17 to 25 | `java-spring-boot` (17, 21, 25) |
 | 4.1 | active | 2027-07-31 | 17 to 26 | `java-spring-boot` (17, 21, 25) |
+| 4.2 | active | not yet published | 17 and later | `java-spring-boot` (17, 21, 25), from 4.2.0 |
 
-When 4.0 ends, drop its leg; when 4.2 ships, add it.
+When 4.0 ends, drop its leg.
 
 ### Go
 
@@ -327,7 +328,7 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| December 2026 | Spring Boot 4.2 (2026-11-30) joins `boot:` once it clears the seven-day cooldown, and 4.0 leaves at its end on 2026-12-31 | ci.yml `java-spring-boot`, `java-wasm-consumers` |
+| January 2027 | Spring Boot 4.0 leaves `boot:` after its end on 2026-12-31 (4.2 joined on 2026-12-08) | ci.yml `java-spring-boot`, `java-wasm-consumers` |
 | Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |

@@ -509,7 +509,8 @@ jobs:
   # beside it. The sample wires the verifiers as beans and pushes one
   # genuine input through every entry point on exactly that classpath. One
   # leg per supported Boot line (endoflife.date/spring-boot: 4.0 until
-  # 2026-12-31, 4.1 until 2027-07-31) on every Java LTS Boot 4 accepts;
+  # 2026-12-31, 4.1 until 2027-07-31, 4.2 since 2026-11) on every Java
+  # LTS Boot 4 accepts;
   # the Boot line is a Maven property, so a new line is one entry here.
   # "pom" is the oldest line at the patch the sample's pom pins, which
   # Dependabot moves; a newer line is named here by its patch and passed
@@ -523,7 +524,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        boot: ["pom", "4.1.3"]
+        boot: ["pom", "4.1.3", "4.2.0"]
         jdk: ["17", "21", "25"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -2890,7 +2891,7 @@ jobs:
 
   # The JVM consumers again, on the -wasm artifact (Endive, since both need
   # Java 17 or later): jvm-interop's Kotlin and Scala tests and the Spring
-  # Boot smoke on both Boot lines (boot-pom is the pom's own, as in
+  # Boot smoke on each Boot line (boot-pom is the pom's own, as in
   # java-spring-boot) take the artifact as -Dverifier.artifactId. Waits
   # for java-wasm/pom.xml.
   java-wasm-consumers:
@@ -2901,7 +2902,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [jvm-interop, boot-pom, boot-4.1.3]
+        consumer: [jvm-interop, boot-pom, boot-4.1.3, boot-4.2.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
