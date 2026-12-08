@@ -57,7 +57,20 @@ yanked = "deny"
 # is compiled into the core, so a transitive one counts, as it did by
 # default through 0.21.
 unmaintained = "all"
-ignore = []
+ignore = [
+    # serde_json stays at 1.0.154 in the core and the fuzz crate, which
+    # share its feature set. Both advisories turn on serde_json's private
+    # RawValue marker key: RUSTSEC-2026-0649 needs a RawValue deserialized
+    # from a Map, -0650 a Value built from untrusted text, and the core does
+    # neither (json::tests::the_raw_value_marker_key_is_read_as_any_other_key
+    # reads the -0650 payload). 1.0.157, the fix, also refuses every member
+    # value that holds the marker key, which would change the core's verdict
+    # for such input where Java's reader accepts it. That is a behavior
+    # change for the owner to decide with the shared cases, not a lock bump
+    # (2026-12-08). Remove both lines in the change that moves the core.
+    { id = "RUSTSEC-2026-0649", reason = "not reachable: the core never deserializes a RawValue from a Map; 1.0.157 changes verdicts, held for the owner" },
+    { id = "RUSTSEC-2026-0650", reason = "not reachable: the core never builds a Value from untrusted text; 1.0.157 changes verdicts, held for the owner" },
+]
 
 [licenses]
 version = 2

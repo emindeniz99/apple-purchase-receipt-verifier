@@ -202,13 +202,15 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # The same openssl-sys, openssl-src and foreign-types pins as /rust,
-      # whose entry says why.
+      # The same openssl-sys, openssl-src, foreign-types and serde_json pins
+      # as /rust, whose entry says why.
       - dependency-name: openssl-sys
       - dependency-name: openssl-src
         update-types: ["version-update:semver-major"]
       - dependency-name: foreign-types
         versions: [">=0.4.0"]
+      - dependency-name: serde_json
+        versions: [">=1.0.155"]
   - package-ecosystem: swift
     directory: /swift/fuzz
     schedule:
@@ -324,6 +326,11 @@ updates:
       # so its exact pin moves only together with the wit-bindgen CLI in
       # tools/wasm-toolchain.sh (rust/bindings/CI-NOTES.md).
       - dependency-name: wit-bindgen
+      # serde_json 1.0.155 and later refuse a member value holding the
+      # private RawValue marker key, which changes the core's verdict for
+      # such input; the move waits for the owner (rust/deny.toml).
+      - dependency-name: serde_json
+        versions: [">=1.0.155"]
   # The server, the ABI tests and the abi-call fuzz target pin the same
   # Wasmtime exactly: the ABI is tested on the runtime the server ships, so
   # the group moves all three in one pull request. rust/server is outside
