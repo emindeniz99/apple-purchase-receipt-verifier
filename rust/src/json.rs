@@ -231,16 +231,17 @@ mod tests {
     }
 
     #[test]
-    fn the_raw_value_marker_key_is_read_as_any_other_key() {
-        // serde_json's private RawValue marker key is an ordinary key to
-        // JSON. RUSTSEC-2026-0650: before 1.0.157 a Value built from text
-        // recursed through it past the 128-level depth limit, and 400
-        // layers of this payload overflowed the stack. The core never
-        // builds a Value from untrusted text, so the payload reads, as a
-        // member and as a whole document. serde_json 1.0.157 refuses any
-        // member value that holds the key ("unsupported nesting of
-        // RawValue"), and this test fails there on purpose: moving to it
-        // changes a verdict, and rust/deny.toml says what that takes.
+    fn a_member_holding_the_raw_value_marker_key_is_refused_without_overflow() {
+        // serde_json's private RawValue marker key. RUSTSEC-2026-0650:
+        // before 1.0.157 a Value built from text recursed through it past
+        // the 128-level depth limit, and 400 layers of this payload
+        // overflowed the stack. The core never builds a Value from
+        // untrusted text, and from 1.0.155 serde_json refuses any RawValue
+        // whose text holds an object whose first key is the marker, plain
+        // or escaped. So a member holding it makes the document unreadable,
+        // at once and without recursion (DECISIONS.md R20, the shared
+        // cases named *-serde-rawvalue-marker-key), while the key itself,
+        // as a member name or as a string, reads as any other.
         let mut payload = "1".to_string();
         for _ in 0..400 {
             let text = format!("{}{payload}{}", "[".repeat(120), "]".repeat(120))
@@ -248,11 +249,17 @@ mod tests {
                 .replace('"', "\\u0022");
             payload = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
         }
-        let document = format!(r#"{{"alg":{payload},"x5c":{payload},"kid":"k"}}"#);
-        let members = whole_object_members(&document).unwrap();
-        assert_eq!(string(&members, "alg"), None);
-        assert_eq!(strings(&members, "x5c"), None);
-        assert_eq!(string(&members, "kid").as_deref(), Some("k"));
-        assert!(top_level_members(&payload).is_ok());
+        let document = format!(r#"{{"alg":{payload},"kid":"k"}}"#);
+        assert!(whole_object_members(&document).is_err());
+        assert!(top_level_members(&document).is_err());
+        assert!(
+            whole_object_members(r#"{"x":{"\u0024serde_json::private::RawValue":"1"}}"#).is_err()
+        );
+
+        let members = top_level_members(&payload).unwrap();
+        assert!(string(&members, "$serde_json::private::RawValue").is_some());
+        let not_first =
+            whole_object_members(r#"{"x":{"a":1,"$serde_json::private::RawValue":"1"}}"#);
+        assert!(not_first.is_ok());
     }
 }

@@ -1204,6 +1204,23 @@ cRLDistributionPoints, 2026-10-06; the core's panic mapping, 2026-11-01).
   1,000), which the size caps make sufficient. The three inputs nested
   65 deep now read in both, so the group names only the member name and
   the integer.
+
+  On 2026-12-08 the divergence gained an entry in the other direction
+  (owner). serde_json 1.0.155 and later, the fix for RUSTSEC-2026-0649
+  and -0650, refuse a RawValue whose text holds an object whose first
+  key is serde_json's private marker, `"$serde_json::private::RawValue"`,
+  written plainly or with `\u` escapes. The core reads every JWS header
+  and payload and every endpoint body into RawValue members, so such a
+  member now makes the document unreadable: `MALFORMED` for a header,
+  `UNREADABLE_PAYLOAD` for a payload, 21002 at the endpoint. Java reads
+  the key as any other. The core keeps serde_json current rather than
+  stay on a release with open advisories, and it adds no reader of its
+  own to read the key: replacing RawValue would move the depth and
+  number rules the other cases pin. The key is serde_json's internal
+  sentinel and no Apple document carries it, so the same rule applies
+  as above: the core fails closed, each input is genuinely signed or
+  carries a genuine receipt, and the three cases list both answers
+  under the group `serde-json-rawvalue-marker`.
 - **Java keeps no ASN.1 depth guard of its own** (owner, 2026-10-31). A
   receipt at the 3 MiB cap filled with nested SETs costs Java about
   480 ms warm at 59 levels against 33 ms for a genuine receipt at the cap

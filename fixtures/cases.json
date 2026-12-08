@@ -2564,6 +2564,30 @@
       "role": "input",
       "codec": "utf8",
       "contentSha256": "e3f0a49c1fcf445989491cb8c42a26e91494040fb11c21003e39aa14abc742bf"
+    },
+    "rawvalue-jws-root": {
+      "path": "generated-0.7/rawvalue-jws-root.der",
+      "role": "trust-anchor",
+      "codec": "raw",
+      "contentSha256": "0068e666be06765590c13a033e3aea69e8a67e15f2c531cd1b7360431cbd344f"
+    },
+    "rawvalue-jws-header-member": {
+      "path": "generated-0.7/rawvalue-jws-header-member.jws",
+      "role": "input",
+      "codec": "utf8",
+      "contentSha256": "d8b4e1002745dcd0a8253338f425ac8f9da5346266e89221d323c7989e5baa78"
+    },
+    "rawvalue-jws-payload-member": {
+      "path": "generated-0.7/rawvalue-jws-payload-member.jws",
+      "role": "input",
+      "codec": "utf8",
+      "contentSha256": "f7ce8638d05b1496d93b37d6b65be2833b154396093ad45c8ee5e66f9d6ce764"
+    },
+    "rawvalue-body-member": {
+      "path": "generated-0.7/rawvalue-body-member.json",
+      "role": "input",
+      "codec": "text",
+      "contentSha256": "31ec92403f6b4c4db41c81bed053fa7003b7f08dbce4872288eea927405124ca"
     }
   },
   "cases": [
@@ -16760,6 +16784,94 @@
         "certificate",
         "generated",
         "new-in-0-7"
+      ]
+    },
+    {
+      "id": "signed-data/a-header-member-holding-serde-rawvalue-marker-key",
+      "description": "A genuinely signed header with one more member, \"x\":{\"$serde_json::private::RawValue\":\"1\"}: an object whose first key is serde_json's private RawValue marker. Port-defined (owner, 2026-12-08): the core reads each JSON document into members held as serde_json RawValue, and serde_json 1.0.155 and later refuse a RawValue whose text holds an object whose first key is that marker, written plainly or with \\u escapes (the fix for RUSTSEC-2026-0649 and -0650), so the core answers MALFORMED, \"header is not a JSON object\". Java's reader treats the key as any other and the genuinely signed JWS verifies: ok. No Apple document carries the key. DECISIONS.md R20.",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "rawvalue-jws-header-member"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "rawvalue-jws-root"
+          ]
+        }
+      },
+      "expected": {
+        "oneOf": [
+          "ok",
+          "MALFORMED"
+        ]
+      },
+      "fault": "serde-json-rawvalue-marker-key",
+      "maxMillis": 2000,
+      "tags": [
+        "tolerant",
+        "port-defined",
+        "jws",
+        "owner-decision"
+      ]
+    },
+    {
+      "id": "signed-data/a-payload-member-holding-serde-rawvalue-marker-key",
+      "description": "The same member in the signed payload, its key's $ written \\u0024, which serde_json's check reads through. Port-defined (owner, 2026-12-08): the core answers UNREADABLE_PAYLOAD, \"signed payload is not a JSON object\"; Java reads the key as any other and verifies: ok. DECISIONS.md R20.",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "rawvalue-jws-payload-member"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "rawvalue-jws-root"
+          ]
+        }
+      },
+      "expected": {
+        "oneOf": [
+          "ok",
+          "UNREADABLE_PAYLOAD"
+        ]
+      },
+      "fault": "serde-json-rawvalue-marker-key",
+      "maxMillis": 2000,
+      "tags": [
+        "tolerant",
+        "port-defined",
+        "jws",
+        "owner-decision"
+      ]
+    },
+    {
+      "id": "endpoint/a-body-member-holding-serde-rawvalue-marker-key",
+      "description": "The public G5 sandbox receipt as receipt-data, in a body with one more member, \"x\":{\"$serde_json::private::RawValue\":\"1\"}. Port-defined (owner, 2026-12-08): the core's serde_json refuses the body as it refuses such a JWS header, status 21002; Java reads it and the receipt verifies, status 0. DECISIONS.md R20.",
+      "operation": "verifyReceiptEndpoint",
+      "input": {
+        "requestBody": "rawvalue-body-member"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "defaults"
+        },
+        "environment": "SANDBOX"
+      },
+      "expected": {
+        "oneOf": [
+          0,
+          21002
+        ]
+      },
+      "fault": "serde-json-rawvalue-marker-key",
+      "tags": [
+        "tolerant",
+        "port-defined",
+        "endpoint",
+        "owner-decision",
+        "public"
       ]
     }
   ]
