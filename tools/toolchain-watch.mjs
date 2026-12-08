@@ -122,13 +122,15 @@ export const OTHER_PINS = [
   { name: 'build', file: RELEASE, pattern: /pip install build==(\S+)/g, every: /pip install (?:--upgrade )?build\b/g },
   // The PIP_CONSTRAINT that build's isolated environment installs under.
   { name: 'setuptools', file: RELEASE, pattern: /setuptools==(\d+(?:\.\d+)*)/g },
-  // The newest entry of java-spring-boot's matrix, whether the first names
-  // a Boot version or not, and the boot-<version> leg of
-  // java-wasm-consumers' `consumer:` matrix. Each matrix must name one.
+  // The newest Boot line: the last entry of java-spring-boot's matrix,
+  // whether the first names a Boot version or not, and the last
+  // boot-<version> leg of java-wasm-consumers' `consumer:` matrix. Each
+  // matrix must end in one. An older line named before it is not watched:
+  // it stays at its patch until its support ends and its leg goes.
   {
     name: 'Spring Boot',
     file: CI,
-    pattern: /(?:\bboot: \["[^"]+", "|\bboot-)(\d+(?:\.\d+)+)(?="\]|[\s,\]])/g,
+    pattern: /(?:\bboot: \[(?:"[^"]+", )+"|\bboot-)(\d+(?:\.\d+)+)(?="?\])/g,
     every: /\bboot: \[|\bconsumer: \[[^\]\n]*\bboot-/g,
   },
   // Run through npx by the runtime:* scripts, not installed as

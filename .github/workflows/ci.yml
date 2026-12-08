@@ -341,10 +341,10 @@ jobs:
           echo "${JUNIT_CONSOLE_SHA256}  target/junit-console.jar" | sha256sum -c -
         env:
           # The junit-platform version that ships inside the junit-jupiter in
-          # pom.xml (jupiter 5.14.4 -> platform 1.14.4). The step fails when
+          # pom.xml (jupiter 5.14.5 -> platform 1.14.5). The step fails when
           # the two disagree; move this pair when Dependabot moves the pom.
-          JUNIT_PLATFORM: "1.14.4"
-          JUNIT_CONSOLE_SHA256: "7c6968cbcaf4301c729f202b23b7d736c5d88be625fc7d27ad5d746146a8bc28"
+          JUNIT_PLATFORM: "1.14.5"
+          JUNIT_CONSOLE_SHA256: "beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb"
       # Read-only mount: nothing the suite runs writes into the checkout, and a
       # run that suddenly needs to should fail rather than leave a file behind.
       # The working directory is /w/java because every fixture path in the
@@ -509,7 +509,8 @@ jobs:
   # beside it. The sample wires the verifiers as beans and pushes one
   # genuine input through every entry point on exactly that classpath. One
   # leg per supported Boot line (endoflife.date/spring-boot: 4.0 until
-  # 2026-12-31, 4.1 until 2027-07-31) on every Java LTS Boot 4 accepts;
+  # 2026-12-31, 4.1 until 2027-07-31, 4.2 since 2026-11) on every Java
+  # LTS Boot 4 accepts;
   # the Boot line is a Maven property, so a new line is one entry here.
   # "pom" is the oldest line at the patch the sample's pom pins, which
   # Dependabot moves; a newer line is named here by its patch and passed
@@ -523,7 +524,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        boot: ["pom", "4.1.3"]
+        boot: ["pom", "4.1.3", "4.2.0"]
         jdk: ["17", "21", "25"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1157,7 +1158,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -1200,7 +1201,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
@@ -1254,7 +1255,7 @@ jobs:
         with:
           host: ruby
       - if: ${{ !cancelled() && needs.changes.outputs.ruby == 'true' }}
-        uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -1407,7 +1408,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: "3.4"
           bundler-cache: true
@@ -1444,7 +1445,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: "3.4"
           # The lockfile exists now, so the action can install and cache the
@@ -1932,7 +1933,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           # One line, not the library's matrix: this job proves the parsers
           # hold, not that they hold on five rubies. 3.3 is where the harness
@@ -2185,7 +2186,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo install cargo-deny --locked --version 0.22.1
+      - run: cargo install cargo-deny --locked --version 0.22.2
       # The whole workspace, the C ABI (ffi/) and the bindings included.
       - run: cargo deny check
         working-directory: rust
@@ -2725,9 +2726,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.34.2 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.34.2 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -2890,7 +2891,7 @@ jobs:
 
   # The JVM consumers again, on the -wasm artifact (Endive, since both need
   # Java 17 or later): jvm-interop's Kotlin and Scala tests and the Spring
-  # Boot smoke on both Boot lines (boot-pom is the pom's own, as in
+  # Boot smoke on each Boot line (boot-pom is the pom's own, as in
   # java-spring-boot) take the artifact as -Dverifier.artifactId. Waits
   # for java-wasm/pom.xml.
   java-wasm-consumers:
@@ -2901,7 +2902,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [jvm-interop, boot-pom, boot-4.1.3]
+        consumer: [jvm-interop, boot-pom, boot-4.1.3, boot-4.2.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2956,7 +2957,7 @@ jobs:
       # current Gradle consumer sees.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          gradle-version: "9.9.2"
+          gradle-version: "9.9.3"
           cache-disabled: true
       - name: the -wasm jar refuses the main jar; Gradle refuses both
         run: java-wasm/scripts/classpath-guard.sh
@@ -3305,7 +3306,7 @@ jobs:
       # built; --python names it explicitly, because under continue-on-error
       # a mis-resolved environment would look like findings rather than like
       # the misconfiguration it is.
-      - run: uvx ty@0.0.110 check --python .venv apple_purchase_receipt_verifier
+      - run: uvx ty@0.0.115 check --python .venv apple_purchase_receipt_verifier
         working-directory: python
         continue-on-error: true
 
@@ -3843,7 +3844,7 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: ruby
-      - uses: ruby/setup-ruby@78c62f2208e480ce3d5ae4dfd9b9e181acf48b63 # v1.344.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: "3.3"
           bundler-cache: false

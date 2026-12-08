@@ -23,13 +23,13 @@
 # stage runs natively per platform (buildx with QEMU or native runners), so
 # the full build precompiles for the platform's own baseline target.
 
-# rust:1.100.0-slim-trixie, the build of 2026-11-17 (docker-library/repo-info
-# 9df4f15, recorded 2026-11-17T19:53Z). The tag is rebuilt about weekly, so
-# its newest digest is always inside the cooldown, and no tag names this one
-# any more: image-age-check reports its age as unknown. Checked by hand as
-# that warning asks: seven days old on 2026-11-24, and the index fetched by
-# digest hashes to this pin and sets RUST_VERSION=1.100.0.
-FROM rust:1.100.0-slim-trixie@sha256:6f14b2b4b278ec0d50aa1d69541c304ce0f95e0f6268487aa9924af1c2e9aebe AS build
+# rust:1.100.1-slim-trixie, the index Docker Hub lists as pushed
+# 2026-12-01T01:44Z (image config created 2026-11-30T20:18Z). The tag is
+# rebuilt about weekly, so its newest digest is soon inside the cooldown
+# again and image-age-check may report its age as unknown. Checked by hand
+# as that warning asks: seven days old on 2026-12-08, and the index fetched
+# by digest hashes to this pin and sets RUST_VERSION=1.100.1.
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
 ARG COMPONENT_SHA256
 ARG TARGETARCH
 WORKDIR /src

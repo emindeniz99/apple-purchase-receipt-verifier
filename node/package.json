@@ -44,7 +44,7 @@
     "runtime:node": "node runtime-smoke/node-like.mjs",
     "runtime:bun": "npx --yes bun@1.4.5 runtime-smoke/node-like.mjs",
     "runtime:deno": "npx --yes deno@2.9.6 run --allow-read --allow-env=JCO_DEBUG runtime-smoke/node-like.mjs",
-    "runtime:workerd": "node runtime-smoke/run-workerd.mjs workerd@1.20261125.1",
+    "runtime:workerd": "node runtime-smoke/run-workerd.mjs workerd@1.20261129.1",
     "runtime:edge": "node --experimental-vm-modules runtime-smoke/edge.mjs",
     "runtime:browser": "node runtime-smoke/browser.mjs"
   },
@@ -54,7 +54,7 @@
     "licenses"
   ],
   "devDependencies": {
-    "@bytecodealliance/jco": "1.42.0",
+    "@bytecodealliance/jco": "1.43.0",
     "@edge-runtime/vm": "^5.0.0",
     "@types/node": "^20.19.43",
     "oxlint": "^1.85.0",
@@ -64,7 +64,7 @@
   },
   "types": "dist/index.d.ts",
   "overrides": {
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "tar": "8.0.4"
   }
 }

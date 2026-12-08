@@ -272,9 +272,9 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Override.** 11.0.4 through 11.0.9 keep the same ESM entry point;
+- **Override.** 11.0.4 through 11.0.10 keep the same ESM entry point;
   their engines drop Node 18 only. `package.json` pins it with
-  `"minimatch": "11.0.9"` in `overrides`. `jco transpile` of one component gave byte-identical
+  `"minimatch": "11.0.10"` in `overrides`. `jco transpile` of one component gave byte-identical
   `src/generated/` before and after (2026-11-03, at 11.0.5), and `npm audit`
   reports 0 vulnerabilities (2026-11-20, at 11.0.8).
 
@@ -318,7 +318,7 @@ every pin and fail on a missing one.
 The Cloudflare Worker example has the same shape: `wrangler` → `miniflare`
 pins `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0)
 covers, and every miniflare up to 5.20261129.0-beta pins the same
-version. Its `package.json` overrides `ws` to 8.23.0. `ws` serves the
+version. Its `package.json` overrides `ws` to 8.23.1. `ws` serves the
 local `wrangler dev` session; nothing of it is deployed. Remove that
 override when miniflare depends on `ws` 8.23.0 or later, with its watcher
 entry and test expectation, as above.
