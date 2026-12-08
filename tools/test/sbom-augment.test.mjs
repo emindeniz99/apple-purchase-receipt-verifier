@@ -1,11 +1,14 @@
 // Tests for tools/sbom-augment.mjs. The wasm kind reads this repository's
 // real pins (tools/wasm-toolchain.sh, rust/rust-toolchain.toml); the server
 // kind reads a fixture tree through APRV_REPO_ROOT, since rust/Cargo.lock
-// only gains wasmtime when aprv-server joins the workspace.
+// only gains wasmtime when aprv-server joins the workspace. That tree is
+// written below at run time, never committed: Dependabot reads any
+// committed Cargo.lock as a real dependency, and each wasmtime advisory
+// raised a critical alert on the fixture's made-up pin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +24,17 @@ const tmp = mkdtempSync(join(tmpdir(), 'sbom-augment-'));
 const channel = /^channel = "(.+)"$/m.exec(readFileSync(fileURLToPath(new URL('../../rust/rust-toolchain.toml', import.meta.url)), 'utf8'))[1];
 const rustcVv = join(tmp, 'rustc-vv.txt');
 writeFileSync(rustcVv, `release: ${channel}\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\n`);
+const repo = join(tmp, 'repo');
+mkdirSync(join(repo, 'rust'), { recursive: true });
+writeFileSync(join(repo, 'rust', 'Cargo.lock'), `version = 4
+
+[[package]]
+name = "wasmtime"
+version = "49.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "${'0'.repeat(62)}49"
+`);
+writeFileSync(join(repo, 'rust', 'rust-toolchain.toml'), '[toolchain]\nchannel = "1.98.1"\n');
 
 function run(args, env = {}) {
   const r = spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
@@ -82,7 +96,7 @@ test('a rustc that is not the pinned release is refused', () => {
 
 test('server: adds wasmtime from Cargo.lock, musl, rustc and the embedded component by hash', () => {
   const out = join(tmp, 'server.cdx.json');
-  const env = { APRV_REPO_ROOT: fx('repo') };
+  const env = { APRV_REPO_ROOT: repo };
   const r = run(['augment', '--kind', 'server', '--in', fx('cargo.cdx.json'), '--out', out,
     '--artifact', fx('artifact.bin'), '--embedded', fx('component.bin')], env);
   assert.equal(r.code, 0, r.err);
