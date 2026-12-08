@@ -341,10 +341,10 @@ jobs:
           echo "${JUNIT_CONSOLE_SHA256}  target/junit-console.jar" | sha256sum -c -
         env:
           # The junit-platform version that ships inside the junit-jupiter in
-          # pom.xml (jupiter 5.14.4 -> platform 1.14.4). The step fails when
+          # pom.xml (jupiter 5.14.5 -> platform 1.14.5). The step fails when
           # the two disagree; move this pair when Dependabot moves the pom.
-          JUNIT_PLATFORM: "1.14.4"
-          JUNIT_CONSOLE_SHA256: "7c6968cbcaf4301c729f202b23b7d736c5d88be625fc7d27ad5d746146a8bc28"
+          JUNIT_PLATFORM: "1.14.5"
+          JUNIT_CONSOLE_SHA256: "beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb"
       # Read-only mount: nothing the suite runs writes into the checkout, and a
       # run that suddenly needs to should fail rather than leave a file behind.
       # The working directory is /w/java because every fixture path in the
