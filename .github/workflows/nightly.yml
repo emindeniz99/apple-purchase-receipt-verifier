@@ -443,7 +443,7 @@ jobs:
         if: matrix.host == 'swift'
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/w" -v "$G1:/g1:ro" -w /w \
-            swift:6.3@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9 \
+            swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e \
             sh -euc 'apt-get update -qq && apt-get install -y -qq python3 > /dev/null
                      OUT=/tmp/gate sh swift/scripts/gate.sh /g1 --pin'
 
