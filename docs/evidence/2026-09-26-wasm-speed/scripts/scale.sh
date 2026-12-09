@@ -12,7 +12,7 @@ E="$SCRATCH/endive"
 WASM="$REFWASM" "$R5/scripts/build.sh" lib > "$S/endive-scale.log" 2>&1
 unset JAVA_TOOL_OPTIONS
 rm -rf "$S/scale-classes"; mkdir -p "$S/scale-classes"
-LIBCP="$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.1.0/runtime-1.1.0.jar:$E/m2-consumer/run/endive/wasm/1.1.0/wasm-1.1.0.jar"
+LIBCP="$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.3.0/runtime-1.3.0.jar:$E/m2-consumer/run/endive/wasm/1.3.0/wasm-1.3.0.jar"
 "$JDK21/bin/javac" --release 11 -d "$S/scale-classes" -cp "$E/work/consumer/target/classes:$LIBCP" "$SP/java/spike/consumer/Scale.java"
 CP="$E/work/consumer/target/classes:$S/scale-classes:$LIBCP"
 echo "# $(date -u +%F), $(uname -m), $(nproc) cores ($(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //')), JDK 21. One instance per thread; warm then timed, per thread."
