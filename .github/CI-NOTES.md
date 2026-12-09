@@ -468,8 +468,14 @@ change now restores the newest earlier cache, and the job fetches only
 what the change added. The job id is in the key because an exact hit
 saves nothing: with one key for every job, the first job to save
 decided what the cache held, and the others kept fetching the plugins
-only they use. The path and the prefix are spelled the way setup-java
-spells them, so the caches it saved before this restore too. A cache
+only they use. Where a job's matrix legs resolve different artifacts
+(`java-spring-boot`'s Boot versions, `java-wasm-consumers`' consumers),
+the leg is in the key too: on 2026-12-09 the Boot 4.2.0 leg restored a
+cache saved by another Boot leg and fetched Boot 4.2.0 from Central,
+which answered 429. The spike poms under `docs/evidence/` stay out of the
+hash, since no job builds them. The path and the prefix are spelled the
+way setup-java spells them, so the caches it saved before this restore
+too. A cache
 only grows: an old version stays in it after a bump. When a restore
 gets slow, deleting the `setup-java-Linux-*-maven-*` caches starts it
 again from one cold run.

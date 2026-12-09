@@ -535,6 +535,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
       - uses: ./.github/actions/maven-cache
+        with:
+          leg: boot-${{ matrix.boot }}
       - run: mvn -B install -DskipTests
         working-directory: java
       - run: |
@@ -2915,6 +2917,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: ./.github/actions/maven-cache
+        with:
+          leg: ${{ matrix.consumer }}
       - name: the consumer on the -wasm artifact
         env:
           CONSUMER: ${{ matrix.consumer }}
