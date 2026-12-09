@@ -1,4 +1,5 @@
 // swift-tools-version:6.3
+// Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 // Spike only (2026-09-26). aprv.wasm (ABI v1) on WasmKit, the Swift
 // interpreter from swiftwasm. The module file is copied into
 // Sources/AprvWasm/Resources/ by scripts/build.sh; it is not in the
@@ -12,7 +13,7 @@ let package = Package(
         .library(name: "AprvWasm", targets: ["AprvWasm"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftwasm/WasmKit.git", exact: "0.4.0"),
+        .package(url: "https://github.com/swiftwasm/WasmKit.git", exact: "0.5.0"),
     ],
     targets: [
         .target(
