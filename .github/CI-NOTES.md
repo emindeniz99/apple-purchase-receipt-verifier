@@ -451,8 +451,25 @@ it `aether.transport.http.retryHandler.count`.
 It is a longer wait, not a cure: a refusal that outlasts three minutes
 still fails the job. Maven records a refused artifact as absent, so a
 re-run of the failed jobs is the remedy then, once, when the job died
-before a test ran. If it keeps happening, the next step is a cache key
-that survives a pom change.
+before a test ran.
+
+It kept happening. #640 moved junit-jupiter to 5.14.5 and the Endive
+plugin to 1.3.0, and in the next two days 429s failed two of its own
+jobs, `main`'s run after the merge (`java-distroless`, after 16 minutes
+of retries) and both nightlies (`java-vendors` on three JDKs, issue
+#641). setup-java restores its Maven cache by the exact key and has no
+fallback, so after any pom change every Java job starts empty.
+
+So no job asks setup-java to cache any more. Each Java test job runs
+`.github/actions/maven-cache` once, after setup-java: `actions/cache`
+on `~/.m2/repository` with setup-java's key (every `pom.xml`) and that
+key's prefix as `restore-keys`. A pom change now restores the newest
+earlier cache, and the job fetches only what the change added. The path
+and the prefix are spelled the way setup-java spells them, so the
+caches it saved before this restore too. The cache only grows: an old
+version stays in it after a bump. When a restore gets slow, deleting
+the `setup-java-Linux-*-maven-*` caches starts it again from one cold
+run.
 
 ## Owner-side and open
 

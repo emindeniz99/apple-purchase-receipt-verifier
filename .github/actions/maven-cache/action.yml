@@ -1,0 +1,29 @@
+name: maven-cache
+description: >
+  Restore ~/.m2/repository for a test job, and save it when the poms have
+  changed. Unlike setup-java's `cache: maven`, a pom change restores the
+  newest earlier cache, so the job fetches only what changed from Maven
+  Central instead of everything (.github/CI-NOTES.md, "Maven Central
+  answers 429"). Test jobs only: a publish job never caches (AGENTS.md).
+runs:
+  using: composite
+  steps:
+    # The path and the key prefix are setup-java's own, spelled the way it
+    # spells them (os.homedir(), os.arch()), so the caches setup-java saved
+    # before this action existed still restore through restore-keys.
+    - id: where
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "$RUNNER_ARCH" in
+          X64) arch=x64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "::error::no setup-java spelling for runner arch $RUNNER_ARCH"; exit 1 ;;
+        esac
+        echo "repository=$HOME/.m2/repository" >> "$GITHUB_OUTPUT"
+        echo "prefix=setup-java-$RUNNER_OS-$arch-maven-" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.where.outputs.repository }}
+        key: ${{ steps.where.outputs.prefix }}${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ steps.where.outputs.prefix }}

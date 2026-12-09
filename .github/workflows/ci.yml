@@ -115,7 +115,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - run: mvn -B test
         working-directory: java
 
@@ -141,7 +141,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - run: mvn -B test -Pjdk8-runtime "-Djdk8.jvm=${JAVA_HOME_8_X64}/bin/java"
         working-directory: java
 
@@ -166,7 +166,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: Check the override reaches the classpath
         working-directory: java
         run: |
@@ -203,7 +203,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: Check the override reaches the classpath
         working-directory: java
         run: |
@@ -311,7 +311,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: Build the test tree and fetch the console launcher
         working-directory: java
         run: |
@@ -534,7 +534,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - run: mvn -B install -DskipTests
         working-directory: java
       - run: |
@@ -2139,7 +2139,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: fetch Jazzer, build the library and the harness
         run: ./run.sh build
         working-directory: java/fuzz
@@ -2829,7 +2829,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: the cases with the Endive engine and the server engine
         env:
           JDK: ${{ matrix.jdk }}
@@ -2875,7 +2875,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: the server engine on Java 8
         run: |
           mvn -B -f java-wasm verify -Pjava8-tests "-Dtest.jvm=${JAVA_HOME_8_X64}/bin/java" \
@@ -2914,7 +2914,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: the consumer on the -wasm artifact
         env:
           CONSUMER: ${{ matrix.consumer }}
@@ -2952,7 +2952,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       # The newest Gradle release, on PATH: the capability check is what a
       # current Gradle consumer sees.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -3500,7 +3500,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - run: mvn -B spotless:check
         working-directory: java
       # --- java-hardened-policy ----------------------------------------------
@@ -3522,7 +3522,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
       - if: ${{ !cancelled() }}
         name: Run the conformance suite with SHA-1 disabled for certpath
         working-directory: java
@@ -3550,7 +3549,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
       - if: ${{ !cancelled() }}
         run: mvn -B install -DskipTests
         working-directory: java
@@ -3570,7 +3568,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
       # install puts the jar in ~/.m2, which Maven reads before any remote,
       # so the smoke pom resolves this build and never Central's.
       - if: ${{ !cancelled() }}
