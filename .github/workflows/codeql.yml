@@ -264,7 +264,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - if: env.ANALYZE == 'true' && matrix.language == 'java-kotlin'
+        uses: ./.github/actions/maven-cache
 
       # `-Dmaven.test.skip=true` rather than ci.yml's `-DskipTests`: skipTests
       # still COMPILES java/src/test, which would put the whole conformance
