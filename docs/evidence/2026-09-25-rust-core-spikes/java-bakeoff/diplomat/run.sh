@@ -8,7 +8,7 @@ TOOLCHAIN=+1.95   # diplomat_core 0.16.x uses `if let` guards (stable since Rust
 BENCH_JAVA=${1:-/usr/bin/java}
 
 # 1. diplomat-tool (pinned), 2. cdylib, 3. Kotlin bindings, 4. Maven build
-[ -x "$D/tool/bin/diplomat-tool" ] || CARGO_TARGET_DIR=$D/tooltarget cargo $TOOLCHAIN install diplomat-tool --version 0.16.1 --locked --root "$D/tool"
+[ -x "$D/tool/bin/diplomat-tool" ] || CARGO_TARGET_DIR=$D/tooltarget cargo $TOOLCHAIN install diplomat-tool --version 0.17.0 --locked --root "$D/tool"
 CARGO_TARGET_DIR=$D/target cargo $TOOLCHAIN build --release --manifest-path "$D/rust/Cargo.toml"
 rm -rf "$D/java/src/main/kotlin"
 "$D/tool/bin/diplomat-tool" -e "$D/rust/src/lib.rs" -c "$D/rust/diplomat.toml" kotlin "$D/java"
