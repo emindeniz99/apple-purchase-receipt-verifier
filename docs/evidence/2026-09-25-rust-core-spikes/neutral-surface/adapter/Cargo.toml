@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-uniffi-remote"
 version = "0.0.0"
@@ -11,4 +12,4 @@ name = "uniffi-bindgen"
 path = "src/bin/uniffi-bindgen.rs"
 [dependencies]
 surface = { package = "aprv-surface", path = "../surface" }
-uniffi = { version = "=0.32.2", features = ["cli"] }
+uniffi = { version = "=0.33.0", features = ["cli"] }

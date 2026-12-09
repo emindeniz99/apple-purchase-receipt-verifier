@@ -13,8 +13,8 @@ tool)
   dotnet build -c Release "$W/Tool/Tool.csproj" -p:AprvWasmFile="$MOD" > "$S/build-tool.log" 2>&1 || { grep -E 'error|Error' "$S/build-tool.log" | head -30; exit 1; }
   echo "tool: $(( $(date +%s) - start )) s wall (restore + build, net10.0 and net8.0)"
   grep -E 'Warn|warn' "$S/build-tool.log" | grep -v 'NETSDK1138' | sort -u | head -5 || true
-  echo "Wasmtime native files restored: $(cd "$NUGET_PACKAGES/wasmtime/48.0.2" && find runtimes -type f | sort | tr '\n' ' ')"
-  echo "Wasmtime lib folders: $(ls "$NUGET_PACKAGES/wasmtime/48.0.2/lib" | tr '\n' ' ')"
+  echo "Wasmtime native files restored: $(cd "$NUGET_PACKAGES/wasmtime/50.0.1" && find runtimes -type f | sort | tr '\n' ' ')"
+  echo "Wasmtime lib folders: $(ls "$NUGET_PACKAGES/wasmtime/50.0.1/lib" | tr '\n' ' ')"
   ;;
 consumer)
   rm -rf "$S/feed" "$S/consumer" "$S/nuget-consumer"; mkdir -p "$S/feed"

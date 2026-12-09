@@ -11,7 +11,7 @@ sed "s/__PKG__/$P/" $E/war-src/VerifyServlet.java.tmpl > $D/src/spikeweb/VerifyS
 cp $E/war-src/Impl-$F.java $D/src/spikeweb/Impl.java
 sed "s#__NS__#$NS#; s#__VER__#$VER#" $E/war-src/web.xml.tmpl > $D/w/WEB-INF/web.xml
 tr -d ' \n\r\t' < $REPO/fixtures/public-receipts/receipt-sandbox-g5.b64 > $D/w/WEB-INF/classes/receipt.b64
-if [ $F = uniffi ]; then LIBS="$E/lib/aprv-uniffi.jar $S/jvm-spike/target/dependency/jna-5.17.0.jar $S/jvm-spike/target/dependency/kotlin-stdlib-2.2.20.jar $S/jvm-spike/target/dependency/annotations-13.0.jar"
+if [ $F = uniffi ]; then LIBS="$E/lib/aprv-uniffi.jar $S/jvm-spike/target/dependency/jna-5.19.1.jar $S/jvm-spike/target/dependency/kotlin-stdlib-2.5.0.jar $S/jvm-spike/target/dependency/annotations-13.0.jar"
 else LIBS=$E/lib/aprv-jni.jar; fi
 env -u JAVA_TOOL_OPTIONS javac --release $REL -nowarn -cp "$API:$(echo $LIBS | tr ' ' ':')" -d $D/w/WEB-INF/classes $D/src/spikeweb/*.java
 [ -z "$NOLIB" ] && cp $LIBS $D/w/WEB-INF/lib/

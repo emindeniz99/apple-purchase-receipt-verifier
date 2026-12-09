@@ -10,7 +10,7 @@ set -eu
 : "${CORPORA:?}" "${JDK21:?}"
 unset JAVA_TOOL_OPTIONS
 E="$SCRATCH/endive"
-CP="$E/work/consumer/target/classes:$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.1.0/runtime-1.1.0.jar:$E/m2-consumer/run/endive/wasm/1.1.0/wasm-1.1.0.jar"
+CP="$E/work/consumer/target/classes:$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.3.0/runtime-1.3.0.jar:$E/m2-consumer/run/endive/wasm/1.3.0/wasm-1.3.0.jar"
 for c in cases hostile algorithms substrate fuzz; do
   OUT="$S/run/endive21-bytearray-$c.jsonl"
   "$JDK21/bin/java" -Dspike.aprv.memory=bytearray -cp "$CP" spike.consumer.Main corpus "$CORPORA/$c.jsonl" > "$OUT" 2> "$OUT.err"

@@ -14,7 +14,7 @@ set -eu
 unset JAVA_TOOL_OPTIONS
 M2="$SCRATCH/endive/m2-build"
 WK="$S/endive"
-CP="$WK/target/classes:$M2/run/endive/runtime/1.1.0/runtime-1.1.0.jar:$M2/run/endive/wasm/1.1.0/wasm-1.1.0.jar"
+CP="$WK/target/classes:$M2/run/endive/runtime/1.3.0/runtime-1.3.0.jar:$M2/run/endive/wasm/1.3.0/wasm-1.3.0.jar"
 J="$JDK21/bin/java"
 case "$1" in
 build)

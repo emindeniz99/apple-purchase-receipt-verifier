@@ -38,12 +38,17 @@ person from trying them again.
 - Vendored or downloaded sources. Name the version and the URL.
 - Lockfiles (`Cargo.lock`, `go.sum`, `package-lock.json` and the like).
   Nothing here ships, yet each pinned version was a Dependabot alert
-  once an advisory reached it, and nobody bumps a spike. Name the
-  versions that matter in the note instead; `.gitignore` here keeps the
-  files out. To rerun a spike, resolve fresh versions first
+  once an advisory reached it. Name the versions that matter in the note
+  instead; `.gitignore` here keeps the files out. To rerun a spike, resolve fresh versions first
   (`cargo generate-lockfile`, `go mod tidy`, `npm install`): a script
   that passes `--locked` fails without one. Removed 2026-11-03, after
   `wasmtime` 49.0.1 in two spike lockfiles raised a critical alert.
+- Old versions in manifests. A manifest's exact pin is an alert too
+  (two `wasmtime = "=49.0.1"` pins were critical ones), so spike
+  manifests follow current releases like the rest of the repository
+  (owner, 2026-12-09). The note names the versions a spike measured; a
+  move that changes them adds rows to
+  `2026-12-09-spike-dependency-move.md`, or to a dated file like it.
 - Absolute local paths, usernames, host names, tokens and keys.
 - Production receipts. Only the sandbox fixtures under `fixtures/` and
   receipts a spike generates from its own test PKI.

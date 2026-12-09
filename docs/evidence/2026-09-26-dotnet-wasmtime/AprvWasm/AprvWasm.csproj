@@ -1,3 +1,4 @@
+<!-- Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured. -->
 <!--
   Spike only (2026-09-26). The facade library: C# plus aprv.wasm as an
   embedded resource (pass -p:AprvWasmFile=<path>; scripts/build.sh does; the
@@ -18,8 +19,8 @@
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Wasmtime" Version="48.0.2" />
-    <PackageReference Include="System.Text.Json" Version="8.0.5" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageReference Include="Wasmtime" Version="50.0.1" />
+    <PackageReference Include="System.Text.Json" Version="11.0.0" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
     <EmbeddedResource Include="$(AprvWasmFile)" LogicalName="aprv.wasm" Condition="'$(AprvWasmFile)' != ''" />
   </ItemGroup>
 </Project>
