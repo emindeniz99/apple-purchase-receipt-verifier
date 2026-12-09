@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-wasmi"
 version = "0.0.0"
@@ -13,8 +14,8 @@ crate-type = ["cdylib"]
 [dependencies]
 # Wasmi's default features minus `wat` (text parsing): stable, std, validate,
 # memory64, auto-dispatch. The same set as round 9's `wasmi2-auto` rows.
-wasmi = { version = "=2.0.0", default-features = false, features = ["stable", "std", "validate", "memory64", "auto-dispatch"] }
-getrandom = "0.3"
+wasmi = { version = "=2.0.5", default-features = false, features = ["stable", "std", "validate", "memory64", "auto-dispatch"] }
+getrandom = "0.4"
 
 # Wasmi's usage guide (docs/usage.md at v2.0.0): lto = "fat", codegen-units = 1.
 # panic = "unwind" (the default) so every entry point can turn a Rust panic

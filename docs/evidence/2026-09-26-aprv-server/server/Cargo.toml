@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-server"
 version = "0.0.0"
@@ -34,9 +35,9 @@ crash = []
 # B (runtime-only) is this line with no features added: "runtime" and "std"
 # only; no cranelift, winch, cache, component-model, gc, wat, async, threads,
 # profiling, coredump, addr2line, demangle, debug-builtins, pooling-allocator.
-wasmtime = { version = "=49.0.1", default-features = false, features = ["runtime", "std"] }
-getrandom = "0.3"
-sha2 = { version = "0.10", default-features = false }
+wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "std"] }
+getrandom = "0.4"
+sha2 = { version = "0.11", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"], optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "sync", "macros"], optional = true }
 
