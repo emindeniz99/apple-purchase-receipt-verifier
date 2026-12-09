@@ -462,14 +462,17 @@ fallback, so after any pom change every Java job starts empty.
 
 So no job asks setup-java to cache any more. Each Java test job runs
 `.github/actions/maven-cache` once, after setup-java: `actions/cache`
-on `~/.m2/repository` with setup-java's key (every `pom.xml`) and that
-key's prefix as `restore-keys`. A pom change now restores the newest
-earlier cache, and the job fetches only what the change added. The path
-and the prefix are spelled the way setup-java spells them, so the
-caches it saved before this restore too. The cache only grows: an old
-version stays in it after a bump. When a restore gets slow, deleting
-the `setup-java-Linux-*-maven-*` caches starts it again from one cold
-run.
+on `~/.m2/repository`, keyed on the job id and every `pom.xml`, with
+two `restore-keys`: the job's own earlier caches, then anyone's. A pom
+change now restores the newest earlier cache, and the job fetches only
+what the change added. The job id is in the key because an exact hit
+saves nothing: with one key for every job, the first job to save
+decided what the cache held, and the others kept fetching the plugins
+only they use. The path and the prefix are spelled the way setup-java
+spells them, so the caches it saved before this restore too. A cache
+only grows: an old version stays in it after a bump. When a restore
+gets slow, deleting the `setup-java-Linux-*-maven-*` caches starts it
+again from one cold run.
 
 ## Owner-side and open
 

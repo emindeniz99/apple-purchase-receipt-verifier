@@ -10,7 +10,9 @@ runs:
   steps:
     # The path and the key prefix are setup-java's own, spelled the way it
     # spells them (os.homedir(), os.arch()), so the caches setup-java saved
-    # before this action existed still restore through restore-keys.
+    # before this action existed still restore through restore-keys. The
+    # job id is in the key: an exact hit saves nothing, so one cache shared
+    # by every job would keep only what the first job to save it needed.
     - id: where
       shell: bash
       run: |
@@ -25,5 +27,7 @@ runs:
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.where.outputs.repository }}
-        key: ${{ steps.where.outputs.prefix }}${{ hashFiles('**/pom.xml') }}
-        restore-keys: ${{ steps.where.outputs.prefix }}
+        key: ${{ steps.where.outputs.prefix }}${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          ${{ steps.where.outputs.prefix }}${{ github.job }}-
+          ${{ steps.where.outputs.prefix }}
