@@ -13,7 +13,7 @@ unset JAVA_TOOL_OPTIONS
 JDK=${JDK21:-/usr/lib/jvm/java-21-openjdk-amd64}
 M2="$SCRATCH/endive/m2-build"
 WK="$S/endive-work"
-CP="$WK/target/classes:$M2/run/endive/runtime/1.1.0/runtime-1.1.0.jar:$M2/run/endive/wasm/1.1.0/wasm-1.1.0.jar"
+CP="$WK/target/classes:$M2/run/endive/runtime/1.3.0/runtime-1.3.0.jar:$M2/run/endive/wasm/1.3.0/wasm-1.3.0.jar"
 case "$1" in
 build)
   rm -rf "$WK"; cp -r "$FE/hosts/endive" "$WK"
