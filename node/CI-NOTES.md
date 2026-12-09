@@ -300,7 +300,9 @@ update could not apply (`security_update_not_possible`).
   days after its release, under the security exception to the cooldown
   (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
   version, and npm's advisory endpoint lists nothing for the lock
-  (2026-12-02). weval asks for 7.x and never ran against 8 here.
+  (2026-12-02). weval asks for 7.x and never ran against 8 here. The
+  pin moved to 8.1.0 on 2026-12-09, past the cooldown; it keeps 8.0.4's
+  engines, exports and empty dependency list.
 
 Remove the override when weval's own range resolves to `tar` 8.0.4 or
 later and no advisory covers the resolved version. 8.0.4 is the floor
