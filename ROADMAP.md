@@ -244,7 +244,8 @@ open: a multi-release jar with `module-info` for Java 9+ ("Java, after
   2026-12-02, the day after 4.0.4 and 4.1.1 came out: the two fix the same 16
   CVEs, so 4.1 has no security fix 4.0.4 lacks, and crates.io has no
   `openssl-src` 401.x, which the native build needs. The core moved to
-  4.0.4.
+  4.0.4. Looked at again on 2026-12-09: still no `openssl-src` 401.x (the
+  newest is 400.0.3+4.0.4), and the three prerequisites are still open.
 - **Endpoint result API, base64 fast path and input caps: done ✅**
   (2026-09-22, #114 to #133; the 0.6 endpoint result object this added is
   gone in 0.7, which returns the response JSON). Every port decodes canonical base64
