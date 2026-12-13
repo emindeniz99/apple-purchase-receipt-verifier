@@ -20,7 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Wasmtime" Version="50.0.1" />
-    <PackageReference Include="System.Text.Json" Version="11.0.0" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
     <EmbeddedResource Include="$(AprvWasmFile)" LogicalName="aprv.wasm" Condition="'$(AprvWasmFile)' != ''" />
   </ItemGroup>
 </Project>
