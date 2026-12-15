@@ -318,13 +318,13 @@ out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
 out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
 every pin and fail on a missing one.
 
-The Cloudflare Worker example has the same shape: `wrangler` → `miniflare`
-pins `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0)
-covers, and every miniflare up to 5.20261129.0-beta pins the same
-version. Its `package.json` overrides `ws` to 8.23.1. `ws` serves the
-local `wrangler dev` session; nothing of it is deployed. Remove that
-override when miniflare depends on `ws` 8.23.0 or later, with its watcher
-entry and test expectation, as above.
+The Cloudflare Worker example had the same shape: `wrangler` →
+`miniflare` pinned `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed
+in 8.23.0) covers, through miniflare 5.20261129.0-beta, so its
+`package.json` overrode `ws`. miniflare 5.20261201.0-beta, which wrangler
+4.171.0 resolves, pins `ws` 8.23.1 itself, and the override, its watcher
+entry and its test expectation went on 2026-12-15. The `sharp` override
+stays: that miniflare still pins `sharp` 0.35.5.
 
 ## Phase 7
 
