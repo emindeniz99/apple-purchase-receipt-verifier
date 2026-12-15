@@ -143,7 +143,6 @@ export const OTHER_PINS = [
   { name: 'minimatch', file: 'node/package.json', pattern: /"minimatch": "([^"]+)"/g },
   { name: 'tar', file: 'node/package.json', pattern: /"tar": "([^"]+)"/g },
   { name: 'sharp', file: 'node/examples/cloudflare-worker/package.json', pattern: /"sharp": "([^"]+)"/g },
-  { name: 'ws', file: 'node/examples/cloudflare-worker/package.json', pattern: /"ws": "([^"]+)"/g },
   // setup-uv's `version:` input, in the `with:` block of its own step.
   {
     name: 'uv',
@@ -508,7 +507,6 @@ export async function main(root = new URL('..', import.meta.url)) {
     minimatch: () => npm('minimatch'),
     tar: () => npm('tar'),
     sharp: () => npm('sharp'),
-    ws: () => npm('ws'),
     uv: () => pypi('uv'),
     age: () => githubReleases('FiloSottile/age', 'v'),
     'palantir-java-format': (pinned) => mavenCentral('com/palantir/javaformat/palantir-java-format', pinned),

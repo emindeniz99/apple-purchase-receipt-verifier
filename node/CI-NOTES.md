@@ -272,9 +272,9 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Override.** 11.0.4 through 11.0.10 keep the same ESM entry point;
+- **Override.** 11.0.4 through 11.0.11 keep the same ESM entry point;
   their engines drop Node 18 only. `package.json` pins it with
-  `"minimatch": "11.0.10"` in `overrides`. `jco transpile` of one component gave byte-identical
+  `"minimatch": "11.0.11"` in `overrides`. `jco transpile` of one component gave byte-identical
   `src/generated/` before and after (2026-11-03, at 11.0.5), and `npm audit`
   reports 0 vulnerabilities (2026-11-20, at 11.0.8).
 
@@ -301,8 +301,9 @@ update could not apply (`security_update_not_possible`).
   (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
   version, and npm's advisory endpoint lists nothing for the lock
   (2026-12-02). weval asks for 7.x and never ran against 8 here. The
-  pin moved to 8.1.0 on 2026-12-09, past the cooldown; it keeps 8.0.4's
-  engines, exports and empty dependency list.
+  pin moved to 8.1.0 on 2026-12-09 and to 8.1.5 on 2026-12-15, each past
+  the cooldown; both keep 8.0.4's engines, exports and empty dependency
+  list.
 
 Remove the override when weval's own range resolves to `tar` 8.0.4 or
 later and no advisory covers the resolved version. 8.0.4 is the floor
@@ -317,13 +318,13 @@ out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
 out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
 every pin and fail on a missing one.
 
-The Cloudflare Worker example has the same shape: `wrangler` → `miniflare`
-pins `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0)
-covers, and every miniflare up to 5.20261129.0-beta pins the same
-version. Its `package.json` overrides `ws` to 8.23.1. `ws` serves the
-local `wrangler dev` session; nothing of it is deployed. Remove that
-override when miniflare depends on `ws` 8.23.0 or later, with its watcher
-entry and test expectation, as above.
+The Cloudflare Worker example had the same shape: `wrangler` →
+`miniflare` pinned `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed
+in 8.23.0) covers, through miniflare 5.20261129.0-beta, so its
+`package.json` overrode `ws`. miniflare 5.20261201.0-beta, which wrangler
+4.171.0 resolves, pins `ws` 8.23.1 itself, and the override, its watcher
+entry and its test expectation went on 2026-12-15. The `sharp` override
+stays: that miniflare still pins `sharp` 0.35.5.
 
 ## Phase 7
 
