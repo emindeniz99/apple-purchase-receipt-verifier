@@ -428,6 +428,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # g1.sh builds java-wasm with Maven; without a cache every plugin came
+      # from Central, which refused one with 429 on 2026-12-13.
+      - uses: ./.github/actions/maven-cache
+        if: matrix.host == 'java-wasm'
+        with:
+          leg: java-wasm
       # g1.sh refuses a module other than the committed pin, which lags
       # main between releases; as for dotnet, the pin is rewritten for
       # this run's checkout only.
