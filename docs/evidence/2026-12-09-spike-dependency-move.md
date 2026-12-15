@@ -238,6 +238,15 @@ errors as the new ones.
 |---|---|---|---|---|
 | `real/wazero/go.mod` | golang.org/x/sys // indirect | `v0.44.0` | `v0.51.0` | not built: needs Go 1.26 |
 | `real/wazero/go.mod` | go directive | `1.25.0` | `1.26.0` | not built: needs Go 1.26 |
+## Later moves
+
+Moves after this note, one row each. **Measured** above still names what
+each spike reports results for.
+
+| Date | Spike | Manifest | Dependency | From | To | Built here |
+|---|---|---|---|---|---|---|
+| 2026-12-15 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | System.Text.Json (netstandard2.0 only) | `11.0.0` | `11.0.1` | built (.NET SDK 11.0.101) |
+
 ## Where this stops holding
 
 These are the versions of 2026-12-09. The next advisory against one of
