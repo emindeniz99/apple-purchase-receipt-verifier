@@ -89,7 +89,7 @@ package when nuget.org has one.
 
 ## The SDK pin and Dependabot (2026-12-01)
 
-`dotnet/global.json` pins SDK 11.0.100 with `rollForward: disable`, and
+`dotnet/global.json` pins SDK 11.0.101 with `rollForward: disable`, and
 every workflow step that restores under `dotnet/` installs it with
 `global-json-file`. Two failures led here.
 
