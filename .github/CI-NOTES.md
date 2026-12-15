@@ -475,10 +475,27 @@ cache saved by another Boot leg and fetched Boot 4.2.0 from Central,
 which answered 429. The spike poms under `docs/evidence/` stay out of the
 hash, since no job builds them. The path and the prefix are spelled the
 way setup-java spells them, so the caches it saved before this restore
-too. A cache
-only grows: an old version stays in it after a bump. When a restore
-gets slow, deleting the `setup-java-Linux-*-maven-*` caches starts it
-again from one cold run.
+too. A cache only grows: an old version stays in it after a bump. When a
+restore gets slow, deleting the `setup-java-Linux-*-maven-*` caches
+starts it again from one cold run.
+
+Every Maven job but two runs the action. The nightly `corpus` job's
+java-wasm leg and `benchmark.yml` joined on 2026-12-15, after the corpus
+leg failed the 2026-12-13 nightly on a 429 for the Endive plugin. The
+two left out are deliberate: `release.yml`'s publish job never caches,
+and the post-publish Maven smoke resolves the released artifact from
+Central the way a consumer would.
+
+`java-distroless` also fetched the JUnit console launcher with `curl`,
+outside `~/.m2`, so no cache ever held it and all four legs asked
+Central for it on every run. One leg failed that way on 2026-12-15. It
+now comes through `mvn dependency:copy`, which retries like the rest of
+Maven and lands in the cache; the step still checks its SHA-256.
+
+`tools/toolchain-watch.mjs` reads Maven Central too, and one 429 ended
+its 2026-12-15 run with no report. Its requests now retry a 429, a 5xx
+or a network error up to five times, after `Retry-After` or 5, 10, 20
+and 40 seconds.
 
 ## Owner-side and open
 

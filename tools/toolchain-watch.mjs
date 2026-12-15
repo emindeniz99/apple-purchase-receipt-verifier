@@ -271,26 +271,47 @@ export function imageBehind(pinned, current, now = Date.now()) {
   return Date.parse(current.date) <= cutoff(now) ? current : null;
 }
 
-export async function request(url, { method = 'GET', headers = {} } = {}) {
+// How request() waits between attempts; the tests replace it.
+export const retry = { wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) };
+
+// The seconds a Retry-After header asks for, capped at a minute; null when
+// it is absent or not a number of seconds.
+export function retryAfterMs(value) {
+  const seconds = Number(value);
+  return value != null && value !== '' && Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds, 60) * 1000 : null;
+}
+
+// One request, tried up to `attempts` times. A 429, a 5xx or a network
+// error is retried after Retry-After or 5, 10, 20 and 40 seconds: Maven
+// Central answers runners with 429 for minutes at a time, and one refusal
+// used to end the whole run with no report (2026-12-15). Any other status
+// fails at once.
+export async function request(url, { method = 'GET', headers = {}, attempts = 5, wait = retry.wait } = {}) {
   const token = process.env.GITHUB_TOKEN;
   const github = url.startsWith('https://api.github.com/');
-  let response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers: {
-        'User-Agent': 'apple-purchase-receipt-verifier toolchain-watch',
-        ...(github ? { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {}),
-        ...(github && token ? { Authorization: `Bearer ${token}` } : {}),
-        ...headers,
-      },
-      signal: AbortSignal.timeout(30_000),
-    });
-  } catch (error) {
-    throw new Error(`${url}: ${error.cause?.message ?? error.message}`);
+  let failure;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers: {
+          'User-Agent': 'apple-purchase-receipt-verifier toolchain-watch',
+          ...(github ? { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {}),
+          ...(github && token ? { Authorization: `Bearer ${token}` } : {}),
+          ...headers,
+        },
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (error) {
+      failure = `${error.cause?.message ?? error.message}`;
+    }
+    if (response?.ok) return response;
+    if (response && response.status !== 429 && response.status < 500) throw new Error(`${url}: HTTP ${response.status}`);
+    if (response) failure = `HTTP ${response.status}`;
+    if (attempt < attempts) await wait(retryAfterMs(response?.headers?.get?.('retry-after')) ?? 5000 * 2 ** (attempt - 1));
   }
-  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-  return response;
+  throw new Error(`${url}: ${failure} after ${attempts} attempts`);
 }
 
 export const get = async (url, headers) => (await request(url, { headers })).json();

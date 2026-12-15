@@ -336,8 +336,11 @@ jobs:
           # jackson-databind is test scope since 0.7 (main uses jackson-core
           # alone), and the suite reads its JSON vectors through it.
           mvn -B dependency:copy-dependencies -DincludeScope=test -DincludeGroupIds=com.fasterxml.jackson.core -DoutputDirectory=target/dep
-          curl -fsSL --retry 3 -o target/junit-console.jar \
-            "https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_PLATFORM}/junit-platform-console-standalone-${JUNIT_PLATFORM}.jar"
+          # Through Maven rather than curl, so the jar lands in ~/.m2, which
+          # maven-cache restores: four legs fetching it from Central on
+          # every run is how this step met a 429.
+          mvn -B dependency:copy -Dartifact="org.junit.platform:junit-platform-console-standalone:${JUNIT_PLATFORM}" -DoutputDirectory=target -Dmdep.stripVersion=true
+          mv target/junit-platform-console-standalone.jar target/junit-console.jar
           echo "${JUNIT_CONSOLE_SHA256}  target/junit-console.jar" | sha256sum -c -
         env:
           # The junit-platform version that ships inside the junit-jupiter in

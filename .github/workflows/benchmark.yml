@@ -101,6 +101,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - uses: ./.github/actions/maven-cache
       - run: mvn -B -ntp -f java/pom.xml -Dmaven.test.skip=true install
       # release-please bumps java-bench's library.version together with
       # version.txt; passing version.txt keeps the two from ever disagreeing.
