@@ -586,7 +586,7 @@ jobs:
       # python-build-standalone, including the 3.11 floor.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
           python-version: ${{ matrix.python }}
       # uv sync from the committed lock, the suite, and the suite again with
       # the compile cache warm; the script says why each one is there.
@@ -611,11 +611,11 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm]
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
-          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:d27a4bd0b13d08a7e43d3f5666b42341030db479e14fd14b5efc510c9ee2ee78" } # python3.11-alpine, uv 0.13.12
-          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:b6699d1d3cae78a8dddd468e674eb695106ca8e34372bfa93dc36a94159714ee" } # python3.12-alpine, uv 0.13.12
-          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:084debe4fb88a83116f69e47cff3e6d1d9c73c69ce6f8a3ea50e2e4096ee0876" } # python3.13-alpine, uv 0.13.12
-          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:3e4ac99e17e410399eeb230114c40ce8746a0cf5895e22f3623a76063398baff" } # python3.14-alpine, uv 0.13.12
-          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:b377fc23f364233c687ba23cb13cd0606724705f15b93891dc4713fff0c30250" } # python3.15-alpine, uv 0.13.12
+          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:3104b05d4e56dc959001e968ab8836b9494d798c35a8e0024b97c7a7373f20ad" } # python3.11-alpine, uv 0.13.13
+          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:759973db04888b33bd504f59f4303938baad39689a7591348d15ec3da1f3bbda" } # python3.12-alpine, uv 0.13.13
+          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:8d426e70ae19a7def674e86256c2eab0771f079b613932431667b1552fb284f9" } # python3.13-alpine, uv 0.13.13
+          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:e45332f90ff68d9eacd5b165575c484ef339c139597423bf0b455ba08c6cd331" } # python3.14-alpine, uv 0.13.13
+          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:ab3e3944a479337f8ce4545ee36e8843b287a00062b305417c764efbc7c338e9" } # python3.15-alpine, uv 0.13.13
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1297,7 +1297,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         run: .github/scripts/python-suite.sh 3.11
@@ -1388,7 +1388,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         shell: bash
@@ -2012,7 +2012,7 @@ jobs:
           host: python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
           python-version: "3.13"
       - name: the fuzzer's environment and the generated seed
         run: ./run.sh build
@@ -2193,7 +2193,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo install cargo-deny --locked --version 0.22.2
+      - run: cargo install cargo-deny --locked --version 0.22.3
       # The whole workspace, the C ABI (ffi/) and the bindings included.
       - run: cargo deny check
         working-directory: rust
@@ -2714,7 +2714,7 @@ jobs:
           path: ${{ runner.temp }}/server
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
           enable-cache: false
       - name: Schemathesis against a started server, without and with a token
         run: |
@@ -2733,9 +2733,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.35.2 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.34.4 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.35.2 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -3204,7 +3204,7 @@ jobs:
       # over these workflows.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
       - run: uvx zizmor@1.33.1 .github/workflows/ .github/actions/
 
   # Lint and formatting for the Node port. Separate from the `node` job
@@ -3274,7 +3274,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.12"
+          version: "0.13.13"
           python-version: "3.13"
       # From the committed lock, dev extra included, so ruff and mypy are the
       # reviewed versions rather than whatever resolved this morning. The
@@ -3315,7 +3315,7 @@ jobs:
       # built; --python names it explicitly, because under continue-on-error
       # a mis-resolved environment would look like findings rather than like
       # the misconfiguration it is.
-      - run: uvx ty@1.0.0 check --python .venv apple_purchase_receipt_verifier
+      - run: uvx ty@1.3.0 check --python .venv apple_purchase_receipt_verifier
         working-directory: python
         continue-on-error: true
 

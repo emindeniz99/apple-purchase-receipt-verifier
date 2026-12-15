@@ -232,7 +232,7 @@ jobs:
             sudo apt-get install -y qemu-user-static
           fi
           docker run --rm --platform linux/s390x \
-            eclipse-temurin:21-jre-noble@sha256:0d57a8e90c2bb844c5a8e1b2b71e11eff06dad7edcfd803cd21ed4ae203b2515 \
+            eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 \
             sh -c 'uname -m && java -XshowSettings:properties -version 2>&1 | grep sun.cpu.endian'
       # Surefire starts the test JVM with absolute paths into the checkout,
       # ~/.m2 and the runner's temporary directory, and talks to it over
@@ -249,7 +249,7 @@ jobs:
             --user "$(id -u):$(id -g)" -e HOME="$HOME" \
             -v "$HOME/.m2:$HOME/.m2" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" \
             -w "$PWD" \
-            eclipse-temurin:21-jre-noble@sha256:0d57a8e90c2bb844c5a8e1b2b71e11eff06dad7edcfd803cd21ed4ae203b2515 \
+            eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 \
             java "$@"
           SH
           chmod +x "$RUNNER_TEMP/java-s390x/bin/java"
@@ -373,7 +373,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.host == 'python'
         with:
-          version: "0.13.12"
+          version: "0.13.13"
           python-version: "3.13"
           enable-cache: false
       - name: python
