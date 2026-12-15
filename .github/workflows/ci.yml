@@ -1047,9 +1047,14 @@ jobs:
       - uses: ./.github/actions/place-module
         with:
           host: go
+      # check-latest: govulncheck judges the standard library of the Go it
+      # runs on, and the runner image can lag a security patch by days
+      # (GO-2026-7038, fixed in 1.27.5, failed this job on 1.27.4 until the
+      # image moved). The newest 1.27 patch is what a consumer can install.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
+          check-latest: true
           cache: true
           cache-dependency-path: |
             go/go.sum
