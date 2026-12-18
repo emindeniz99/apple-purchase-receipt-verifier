@@ -292,7 +292,9 @@ test('the facade copies at most one byte over the cap, and the module still answ
   // the 0.13.0 module by 64 pages; it grows by 63 a module whose init
   // also reads the built-in revocation list. Both instances start from
   // the same state, so the two growths differ by the bytes the cap cut
-  // off, to the page.
+  // off, to the page. The capped copy itself costs its own size and no
+  // more: `max` bytes, rounded up to a page when init left nothing free.
+  // A module that copied the input a second time would break that bound.
   const grown = (bytes) => {
     let memory;
     const b = ready(DEFAULTS, { onCore: (instance) => (memory = instance.exports.memory) });
@@ -300,10 +302,9 @@ test('the facade copies at most one byte over the cap, and the module still answ
     b.verifyReceipt(now(), bytes);
     return memory.buffer.byteLength - before;
   };
-  const MiB = 1024 * 1024;
   const PAGE = 65536;
   const capped = grown(inputBytes(huge, max));
-  assert.ok(capped < 4 * MiB, 'the capped input grows memory by under 4 MiB');
+  assert.ok(capped <= max + PAGE, 'the capped input grows memory by its own size, to the page');
   assert.ok(
     grown(utf8.encode(huge)) - capped >= huge.length - max - PAGE,
     'the whole input would have grown it by the megabyte the cap cut off',
