@@ -1,0 +1,25 @@
+        // Added to RevocationFixtures.run() in a scratch copy, before the block
+        // "Fractional seconds in a list's times": three lists of the test PKI
+        // whose thisUpdate, nextUpdate or one revocationDate names 30 February,
+        // and a control. rawTime reads its text with BouncyCastle, and 1.87
+        // refuses this day, so the copy runs under 1.86.
+        write(
+                "probe-this-update-feb-30.der",
+                list(inter, interKeys).number(50).rawTimes(rawTime(0x17, "260230000000Z"), null).build());
+        write(
+                "probe-next-update-feb-30.der",
+                list(inter, interKeys).number(51).rawTimes(null, rawTime(0x17, "270230000000Z")).build());
+        write(
+                "probe-revocation-date-feb-30.der",
+                list(inter, interKeys)
+                        .number(52)
+                        .entry(new Entry(jwsSerial)
+                                .reason(CRLReason.keyCompromise)
+                                .revocationDate(rawTime(0x17, "260230000000Z")))
+                        .build());
+        write(
+                "probe-control-revokes.der",
+                list(inter, interKeys)
+                        .number(53)
+                        .entry(new Entry(jwsSerial).reason(CRLReason.keyCompromise))
+                        .build());

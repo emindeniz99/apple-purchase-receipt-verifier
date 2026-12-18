@@ -94,6 +94,18 @@ paths-ignore:
   - rust/server/tests/**
   - rust/bindings/abi/tests/**
   - rust/bindings/wire/tests/**
+  # Two crates keep unit tests in a file of their own under src/, which the
+  # tests/ entries above do not reach. rust/bindings/surface/src/tests.rs
+  # prints a ConfigError's message when an assertion on it fails; the value
+  # comes from a function named `certificates`, so the cleartext-logging
+  # query reads it as logging one. rust/server/src/tests.rs parses the JSON
+  # its own in-process server answered, which the deserialization query
+  # reads as user-controlled data. Both files compile only under
+  # cfg(test), and only they are named: lib.rs and the server's other
+  # sources beside them stay in scope. A test module written inline in a
+  # library file cannot be left out by path, and is analysed with its file.
+  - rust/bindings/surface/src/tests.rs
+  - rust/server/src/tests.rs
   - "**/*_test.go"
 
   # ---- fuzz harnesses --------------------------------------------------
