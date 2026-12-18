@@ -2878,7 +2878,7 @@ checks later".
     on the owner's decision, with no case made port-defined, since no
     shared case holds such a list. The fix is one rule for both
     implementations, with shared cases for the nine rows.
-- **Cases:** 105 shared cases under `revocation/` in
+- **Cases:** 137 shared cases under `revocation/` in
   `fixtures/cases.json` (schema version 3), from the test PKI that
   `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
   and Apple's two stale lists under `fixtures/apple-crls/`. The 1 MiB,
