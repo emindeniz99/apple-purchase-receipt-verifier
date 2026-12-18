@@ -2827,6 +2827,17 @@ checks later".
     root the caller parsed with BouncyCastle is re-encoded before Java
     sees it, so its issuer id is computed over DER; the JDK's parser
     keeps the original bytes.
+  - **Open, not decided** (found 2026-12-18, merging `main` into the
+    branch): a list signed by an accepted issuer that holds a time
+    BouncyCastle refuses as it reads it. Java decodes the whole list
+    before any field, so the configuration does not build. The core
+    refuses only for `thisUpdate`; it ignores the list for `nextUpdate`
+    and holds it for a `revocationDate`, which it never reads. Measured
+    with 30 February, which 1.87, the pin since 2026-12-01, refuses and
+    1.86 rolled into March: under 1.86 Java builds with all three lists,
+    the one the core refuses included. No shared case holds such a
+    list, revocation.md §4 names neither time, and Apple's four lists
+    carry none ([the merge probes][revmerge]).
 - **Cases:** 105 shared cases under `revocation/` in
   `fixtures/cases.json` (schema version 3), from the test PKI that
   `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
@@ -2912,6 +2923,7 @@ One table for everything the plan measured or considered and rejected.
 [cabifinal]: ../evidence/2026-09-29-canonical-abi-final.md
 [enumlift]: ../evidence/2026-11-02-abi-0.2-enum-lift.md
 [revsurvey]: ../evidence/2026-11-05-apple-revocation-survey.md
+[revmerge]: ../evidence/2026-12-18-revocation-merge-with-main.md
 [api07]: ../design/0.7-api.md
 [cms]: ../evidence/2026-09-26-openssl-cms-everywhere.md
 [dotnet]: ../evidence/2026-09-26-dotnet-wasmtime.md

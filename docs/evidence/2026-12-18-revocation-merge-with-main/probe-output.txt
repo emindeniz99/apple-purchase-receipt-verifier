@@ -1,0 +1,81 @@
+# merge-cases.mjs
+fixtures 509 cases 592 schemaVersion 3
+ok: every case and fixture of both sides is present; main order kept, branch additions after their base predecessor
+identical to fixtures/cases.json at the merge commit
+
+# coremem.mjs: sizes in MiB
+## release 0.13.0, go/internal/wasm/aprv.wasm
+input 3145729: instantiated 1.6875, after _initialize 1.6875, after init 1.9375 (+0.2500), after the call 4.9375 (+3.0000 MiB = 48 pages); {"verified":false,"reason":"TOO_LARGE","message"
+input 4194304: instantiated 1.6875, after _initialize 1.6875, after init 1.9375 (+0.2500), after the call 5.9375 (+4.0000 MiB = 64 pages); {"verified":false,"reason":"TOO_LARGE","message"
+  init answered: {"ok":true,"max_input_bytes":3145729}
+## main at 9d8a779f
+input 3145729: instantiated 1.6875, after _initialize 1.6875, after init 1.9375 (+0.2500), after the call 4.9375 (+3.0000 MiB = 48 pages); {"verified":false,"reason":"TOO_LARGE","message"
+input 4194304: instantiated 1.6875, after _initialize 1.6875, after init 1.9375 (+0.2500), after the call 5.9375 (+4.0000 MiB = 64 pages); {"verified":false,"reason":"TOO_LARGE","message"
+  init answered: {"ok":true,"max_input_bytes":3145729}
+## the branch at 8c1de982
+input 3145729: instantiated 1.6875, after _initialize 1.6875, after init 2.0625 (+0.3750), after the call 5.0625 (+3.0000 MiB = 48 pages); {"verified":false,"reason":"TOO_LARGE","message"
+input 4194304: instantiated 1.6875, after _initialize 1.6875, after init 2.0625 (+0.3750), after the call 6.0625 (+4.0000 MiB = 64 pages); {"verified":false,"reason":"TOO_LARGE","message"
+  init answered: {"ok":true,"max_input_bytes":3145729,"revocation_urls":["http://crl.apple.com/root.crl","http://crl.apple.com/applerootc
+## the merge, 5e3b8227
+input 3145729: instantiated 1.7500, after _initialize 1.7500, after init 2.1250 (+0.3750), after the call 5.0625 (+2.9375 MiB = 47 pages); {"verified":false,"reason":"TOO_LARGE","message"
+input 4194304: instantiated 1.7500, after _initialize 1.7500, after init 2.1250 (+0.3750), after the call 6.0625 (+3.9375 MiB = 63 pages); {"verified":false,"reason":"TOO_LARGE","message"
+  init answered: {"ok":true,"max_input_bytes":3145729,"revocation_urls":["http://crl.apple.com/root.crl","http://crl.apple.com/applerootc
+
+# TimeProbe.java
+BouncyCastle Security Provider v1.86
+UTCTime 260228000000Z: read ok (ASN1UTCTime); Time ok; getDate=2026-02-28T00:00:00Z
+UTCTime 260230000000Z: read ok (ASN1UTCTime); Time ok; getDate=2026-03-02T00:00:00Z
+UTCTime 261301000000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 260228250000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 260228006100Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+GeneralizedTime 20260230000000Z: read ok (ASN1GeneralizedTime); Time ok; getDate=2026-03-02T00:00:00Z
+GeneralizedTime 20260431000000Z: read ok (ASN1GeneralizedTime); Time ok; getDate=2026-05-01T00:00:00Z
+GeneralizedTime 20260228000000.5Z: read ok (ASN1GeneralizedTime); Time ok; getDate=2026-02-28T00:00:00.500Z
+UTCTime 2602300000Z: read ok (ASN1UTCTime); Time ok; getDate=2026-03-02T00:00:00Z
+UTCTime 260228000000+0000: read ok (ASN1UTCTime); Time ok; getDate=2026-02-28T00:00:00Z
+in a SEQUENCE: read ok, element ASN1UTCTime
+BouncyCastle Security Provider v1.87
+UTCTime 260228000000Z: read ok (ASN1UTCTime); Time ok; getDate=2026-02-28T00:00:00Z
+UTCTime 260230000000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 261301000000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 260228250000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 260228006100Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+GeneralizedTime 20260230000000Z: fromByteArray throws ASN1Exception: invalid GeneralizedTime format
+GeneralizedTime 20260431000000Z: fromByteArray throws ASN1Exception: invalid GeneralizedTime format
+GeneralizedTime 20260228000000.5Z: read ok (ASN1GeneralizedTime); Time ok; getDate=2026-02-28T00:00:00.500Z
+UTCTime 2602300000Z: fromByteArray throws ASN1Exception: invalid UTCTime format
+UTCTime 260228000000+0000: read ok (ASN1UTCTime); Time ok; getDate=2026-02-28T00:00:00Z
+in a SEQUENCE: throws ASN1Exception: invalid UTCTime format
+
+# ListProbe.java: the Java implementation at the merge
+BouncyCastle Security Provider v1.86
+probe-control-revokes.der: builds; revocationValidUntil 2026-12-01T00:00:00Z; the JWS: CERTIFICATE_REVOKED
+probe-this-update-feb-30.der: builds; revocationValidUntil 2026-12-01T00:00:00Z; the JWS: ok
+probe-next-update-feb-30.der: builds; revocationValidUntil 2027-03-02T00:00:00Z; the JWS: ok
+probe-revocation-date-feb-30.der: builds; revocationValidUntil 2026-12-01T00:00:00Z; the JWS: CERTIFICATE_REVOKED
+BouncyCastle Security Provider v1.87
+probe-control-revokes.der: builds; revocationValidUntil 2026-12-01T00:00:00Z; the JWS: CERTIFICATE_REVOKED
+probe-this-update-feb-30.der: refused (IllegalArgumentException: revocation settings refused: revocationLists[0] is not a DER CRL)
+probe-next-update-feb-30.der: refused (IllegalArgumentException: revocation settings refused: revocationLists[0] is not a DER CRL)
+probe-revocation-date-feb-30.der: refused (IllegalArgumentException: revocation settings refused: revocationLists[0] is not a DER CRL)
+
+# corelists.mjs
+## the branch at 8c1de982
+probe-control-revokes.der: builds; revocationValidUntil 2026-12-01T00:00:00.000Z; the JWS: CERTIFICATE_REVOKED
+probe-this-update-feb-30.der: refused (revocation_lists[0]: thisUpdate does not read as a time)
+probe-next-update-feb-30.der: builds; revocationValidUntil null; the JWS: ok
+probe-revocation-date-feb-30.der: builds; revocationValidUntil 2026-12-01T00:00:00.000Z; the JWS: CERTIFICATE_REVOKED
+## the merge, 5e3b8227
+probe-control-revokes.der: builds; revocationValidUntil 2026-12-01T00:00:00.000Z; the JWS: CERTIFICATE_REVOKED
+probe-this-update-feb-30.der: refused (revocation_lists[0]: thisUpdate does not read as a time)
+probe-next-update-feb-30.der: builds; revocationValidUntil null; the JWS: ok
+probe-revocation-date-feb-30.der: builds; revocationValidUntil 2026-12-01T00:00:00.000Z; the JWS: CERTIFICATE_REVOKED
+
+# AppleListsProbe.java and coreapple.mjs: Apple's four lists as downloaded on 2026-12-18
+# (root.crl thisUpdate 2026-12-01, 1 entry; applerootcag3.crl 2026-12-01, none; wwdrg5.crl 2026-12-17, none; wwdrg6.crl 2026-12-17, 19 entries)
+BouncyCastle Security Provider v1.86
+builds; revocationValidUntil 2026-12-31T20:46:18Z; urls [http://crl.apple.com/root.crl, http://crl.apple.com/applerootcag3.crl, http://crl.apple.com/wwdrg5.crl, http://crl.apple.com/wwdrg6.crl]
+BouncyCastle Security Provider v1.87
+builds; revocationValidUntil 2026-12-31T20:46:18Z; urls [http://crl.apple.com/root.crl, http://crl.apple.com/applerootcag3.crl, http://crl.apple.com/wwdrg5.crl, http://crl.apple.com/wwdrg6.crl]
+the core, the merge
+builds; revocationValidUntil 2026-12-31T20:46:18.000Z; urls ["http://crl.apple.com/root.crl","http://crl.apple.com/applerootcag3.crl","http://crl.apple.com/wwdrg5.crl","http://crl.apple.com/wwdrg6.crl"]
