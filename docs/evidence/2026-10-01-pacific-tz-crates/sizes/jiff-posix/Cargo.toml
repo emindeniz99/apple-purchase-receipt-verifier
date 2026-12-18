@@ -8,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-jiff = { version = "=1.1.0", default-features = false, features = ["alloc"] }
+jiff = { version = "=1.1.1", default-features = false, features = ["alloc"] }
 
 # Same as rust/Cargo.toml [profile.wasm] (opt-level 3, lto, 1 CGU, abort),
 # plus strip, since build.sh strips the name section from aprv.wasm.
