@@ -41,8 +41,8 @@ use ReflectionClass;
 final class ApiShapeTest extends TestCase
 {
     /**
-     * The eight reasons, read out of `fixtures/cases.schema.json` rather
-     * than restated here — a typo in a case name, or a ninth reason added
+     * The nine reasons, read out of `fixtures/cases.schema.json` rather
+     * than restated here — a typo in a case name, or a tenth reason added
      * without a cross-port change, fails here. 0.7 has a single unified
      * vocabulary (docs/design/0.7-api.md, "Result"): every path returns a
      * {@see VerificationResult}, so there is no separate "thrown" versus
