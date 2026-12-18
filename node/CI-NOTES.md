@@ -272,13 +272,16 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Override.** 11.0.4 through 11.0.11 keep the same ESM entry point;
+- **Override.** 11.0.4 through 11.0.12 keep the same ESM entry point;
   their engines drop Node 18 only. `package.json` pins it with
-  `"minimatch": "11.0.11"` in `overrides`. `jco transpile` of one component gave byte-identical
+  `"minimatch": "11.0.12"` in `overrides`. `jco transpile` of one component gave byte-identical
   `src/generated/` before and after (2026-11-03, at 11.0.5), and `npm audit`
   reports 0 vulnerabilities (2026-11-20, at 11.0.8).
 
 Remove the override when jco-std depends on `minimatch` 11.0.1 or later.
+jco-std 0.12.2 (2026-12-17) pins `minimatch` 11.0.10, and jco 1.43.0
+accepts it (`^0.12.0`): the override can go once 0.12.2 is past the
+cooldown, on 2026-12-24.
 
 ## `tar` alert (Dependabot, 2026-12-01)
 
@@ -301,9 +304,9 @@ update could not apply (`security_update_not_possible`).
   (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
   version, and npm's advisory endpoint lists nothing for the lock
   (2026-12-02). weval asks for 7.x and never ran against 8 here. The
-  pin moved to 8.1.0 on 2026-12-09 and to 8.1.5 on 2026-12-15, each past
-  the cooldown; both keep 8.0.4's engines, exports and empty dependency
-  list.
+  pin moved to 8.1.0 on 2026-12-09, to 8.1.5 on 2026-12-15 and to 8.1.7
+  on 2026-12-18, each past the cooldown; all keep 8.0.4's engines,
+  exports and empty dependency list.
 
 Remove the override when weval's own range resolves to `tar` 8.0.4 or
 later and no advisory covers the resolved version. 8.0.4 is the floor
@@ -313,7 +316,11 @@ affects `<= 8.0.3` and is fixed in 8.0.4. node-tar published it on its
 own advisories page on 2026-11-30, and on 2026-12-02 neither npm's
 endpoint nor OSV listed it, so both report 8.0.2 and 8.0.3 as clean.
 Read node-tar's advisories page as well as npm's endpoint before
-removing the override. Removing an override here also takes its line
+removing the override. weval 0.5.2 (2026-12-17) no longer depends on
+`tar` at all (it unpacks with `@napi-rs/tar`), and it is the only
+package in the lock that asks for `tar`: once 0.5.2 is past the cooldown,
+on 2026-12-24, the lock drops `tar` and the override goes with it.
+Removing an override here also takes its line
 out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
 out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
 every pin and fail on a missing one.
