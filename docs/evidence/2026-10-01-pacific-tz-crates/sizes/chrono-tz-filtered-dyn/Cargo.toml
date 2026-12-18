@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-18; docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "tzspike-chrono-tz-filtered-dyn"
 version = "0.0.0"
@@ -7,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-chrono = { version = "=0.4.45", default-features = false }
+chrono = { version = "=0.4.46", default-features = false }
 chrono-tz = { version = "=0.10.4", default-features = false, features = ["filter-by-regex"] }
 
 # Same as rust/Cargo.toml [profile.wasm] (opt-level 3, lto, 1 CGU, abort),

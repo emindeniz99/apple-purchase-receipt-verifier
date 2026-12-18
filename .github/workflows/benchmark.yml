@@ -197,7 +197,7 @@ jobs:
       - run: .github/scripts/place-module.sh "$RUNNER_TEMP/aprv" python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.13"
+          version: "0.13.14"
           python-version: "3.13"
           enable-cache: false
       - run: uv sync --locked

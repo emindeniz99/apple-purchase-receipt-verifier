@@ -12,13 +12,13 @@ publish = false
 # which sets CHRONO_TZ_TIMEZONE_FILTER so the filtered build is the one
 # being checked.
 [dependencies]
-chrono = { version = "=0.4.45", default-features = false }
+chrono = { version = "=0.4.46", default-features = false }
 chrono-tz = { version = "=0.10.4", default-features = false, features = ["filter-by-regex"] }
-jiff = { version = "=1.1.0", default-features = false, features = ["alloc", "static"] }
+jiff = { version = "=1.1.1", default-features = false, features = ["alloc", "static"] }
 tz-rs = { version = "=0.7.3" }
 tzdb_data = { version = "=0.2.6" }
 time = { version = "0.3", default-features = false }
-time-tz = { version = "=2.0.0" }
+time-tz = { version = "=4.1.1" }
 
 [profile.release]
 opt-level = 3
