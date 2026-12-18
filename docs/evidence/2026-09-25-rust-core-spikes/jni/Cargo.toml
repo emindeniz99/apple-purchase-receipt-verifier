@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-jni"
 version = "0.0.0"
@@ -9,4 +10,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 aprv = { package = "apple-purchase-receipt-verifier", path = "../../../../rust" }
-jni = "0.21"
+jni = "0.22"

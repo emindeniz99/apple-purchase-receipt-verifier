@@ -63,6 +63,12 @@ jobs:
         #     packages query for Red Hat answers "No package(s) found"); the
         #     leg failed before any test ran. Drop the entry when Foojay
         #     lists Red Hat 21 again.
+        #   dragonwell 25: since 25.0.5 (first nightly 2026-11-16) the
+        #     release also carries Alibaba_Dragonwell_Extended_*_x64_linux
+        #     -jmods.tar.gz, and setup-java 6.2.0 downloads that archive,
+        #     which holds jmods and no bin/java, so "the JVM under test"
+        #     failed before any test ran. Drop the entry when setup-java
+        #     picks the JDK archive again.
         #
         # The second list, with `subset` only, keeps two legs:
         #   corretto 8   the Java 8 floor on a non-Temurin build that is still
@@ -74,7 +80,7 @@ jobs:
         #                the JIT-sensitive failure that removed Semeru.
         exclude: >-
           ${{ fromJSON(format('[{0}{1}]',
-          '{"vendor":"graalvm","jdk":"8"},{"vendor":"jetbrains","jdk":"8"},{"vendor":"microsoft","jdk":"8"},{"vendor":"oracle","jdk":"8"},{"vendor":"sapmachine","jdk":"8"},{"vendor":"redhat","jdk":"25"},{"vendor":"redhat","jdk":"21"}',
+          '{"vendor":"graalvm","jdk":"8"},{"vendor":"jetbrains","jdk":"8"},{"vendor":"microsoft","jdk":"8"},{"vendor":"oracle","jdk":"8"},{"vendor":"sapmachine","jdk":"8"},{"vendor":"redhat","jdk":"25"},{"vendor":"redhat","jdk":"21"},{"vendor":"dragonwell","jdk":"25"}',
           inputs.subset && ',{"vendor":"dragonwell"},{"vendor":"jetbrains"},{"vendor":"kona"},{"vendor":"liberica"},{"vendor":"microsoft"},{"vendor":"oracle"},{"vendor":"redhat"},{"vendor":"sapmachine"},{"vendor":"zulu"},{"vendor":"corretto","jdk":"21"},{"vendor":"corretto","jdk":"25"},{"vendor":"graalvm","jdk":"21"}' || '')) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,16 +88,16 @@ jobs:
           persist-credentials: false
       # The JVM under test first; its path comes from the step output, since
       # JAVA_HOME_25_X64 is overwritten when the vendor line is also 25.
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         id: jut
         with:
           distribution: ${{ matrix.vendor }}
           java-version: ${{ matrix.jdk }}
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+      - uses: ./.github/actions/maven-cache
       - name: the JVM under test
         env:
           JUT: ${{ steps.jut.outputs.path }}

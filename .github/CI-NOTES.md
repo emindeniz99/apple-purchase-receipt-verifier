@@ -77,7 +77,7 @@ Its first step fails when a job in `ci.yml` is missing from its `needs:`.
 | ruby | `ruby`, `ruby-gem`, `ruby-macos`, `ruby-tools`, `ruby-fuzz`, `smoke-rubygems` | `aprv-wasm` |
 | dotnet | `dotnet`, `dotnet-checks` (`dotnet-format`, `dotnet-mono`, `dotnet-trim`, `smoke-nuget`), `dotnet-fuzz` | `aprv-wasm` |
 | php | `php` (the suites, then the conformance cases, then HTTP on 8.4), `php-lowest`, `php-symfony-process-8` (PHP 8.4 with symfony/process moved alone to the 8.0.5 floor and to an exact, cooled-down newest 8.x; the lock pins 7.4), `php-checks` (`php-format`, then `php-static`), `php-fuzz` | `aprv-server-x86_64-unknown-linux-musl` |
-| java | `java`, `java-vendors` (`java-vendors.yml`, a reusable workflow: every HotSpot vendor setup-java ships on 8, 21 and 25; a pull request runs corretto 8 and graalvm 25, a push to main the whole matrix under `continue-on-error`, so a vendor's download outage cannot hold release.yml's ci-passed gate, and nightly.yml the whole matrix again, blocking), `java-runtime-8`, `java-jackson-floor` (the suite with `jackson.version` at the 2.16.1 floor), `java-distroless`, `java-spring-boot`, `java-fuzz`, `java-checks` (`java-format`, `java-hardened-policy`, `jvm-interop`, and `smoke-maven`: the pure-Java 0.7 artifact, which needs no module) | nothing |
+| java | `java`, `java-vendors` (`java-vendors.yml`, a reusable workflow: every HotSpot vendor setup-java ships on 8, 21 and 25; a pull request runs corretto 8 and graalvm 25, a push to main the whole matrix under `continue-on-error`, so a vendor's download outage cannot hold release.yml's ci-passed gate, and nightly.yml the whole matrix again, blocking), `java-runtime-8`, `java-jackson-floor` (the suite with `jackson.version` at the 2.16.1 floor), `java-bouncycastle-floor` (the suite with `bouncycastle.version` at the 1.86 floor), `java-distroless`, `java-spring-boot`, `java-fuzz`, `java-checks` (`java-format`, `java-hardened-policy`, `jvm-interop`, and `smoke-maven`: the pure-Java 0.7 artifact, which needs no module) | nothing |
 | macOS on pull requests | `macos-wrappers` (`macos-latest`) runs the macOS legs of `go-platforms`, `ruby-macos`, `dotnet`, `python` (3.11 and 3.15 only), `rust-ffi` and `aprv-server` in sequence in one job, each port's steps after the first under `!cancelled()` so one failure does not hide the rest; its `aprv-server` steps restore the same target cache key as `aprv-server`'s macOS leg. `swift-apple` (`macos-26`, which Swift's Xcode needs) runs `swift-macos`'s suite and then `swift-ios`'s build, the build under `!cancelled()`. A pull request that selects both therefore takes two macOS runners, `macos-wrappers` and `swift-apple`; a Swift-only one takes `swift-apple` alone, and one that selects neither takes none. It used to queue about 14 macOS jobs. A push to main runs every macOS leg in its own job, with `python` on both `macos-15` and `macos-15-intel` | `aprv-wasm` |
 | Windows on pull requests | `windows-wrappers` (`windows-latest`) runs the Windows legs of `go-platforms`, `dotnet` and `python` (3.11 and 3.15; `windows-11-arm` sits out) in sequence, the same way. `rust-ffi` and `aprv-server` keep their own Windows legs: `rust-ffi`'s is the longest job of a full run (about 10 minutes) and `aprv-server`'s runs 5 to 8 minutes on a cold target cache, so folding either would lengthen the critical path. A push to main runs every Windows leg in its own job | `aprv-wasm` |
 | shared suites | `.github/scripts/rust-ffi-suite.sh`, `aprv-server-suite.sh` and `python-suite.sh` hold the commands of `rust-ffi`, `aprv-server` and `python`, so the per-OS jobs and the two combined jobs run the same commands. The Linux-only steps (the 1.85.0 floor, the generated header, the aarch64 static binary) stay steps of their own job. Go, Ruby and .NET are one or two commands each and stay inline in both places; change them together | nothing |
@@ -435,6 +435,75 @@ so each one names the event that should send someone back to it.
   own change, after reading the compatibility flags that turn on between
   the old date and the new one; workerd refuses a date newer than the
   release that runs it.
+
+## Maven Central answers 429
+
+On 2026-12-01 and 12-02 Maven Central refused requests from the runners
+with 429, and with 404 for artifacts that exist, in ten jobs across
+eight runs (`main` after #613 and after #621, the pull request runs of
+#621 and #627, and Dependabot's #606, #619, #623 and #626). Each died
+resolving a plugin or fetching a jar, before any test. A job is exposed when its Maven cache is cold, and
+setup-java keys that cache on every `pom.xml`, so one changed pom sends
+every Java job to Central at once.
+
+Maven's resolver already retries a 429: three times, waiting 5, 10 and
+15 seconds, which is the 30 seconds those jobs took to fail. The
+repository root's `.mvn/maven.config` raises the count to 8, about three
+minutes of waiting, for every Maven build under the root. Maven finds
+that file from `java/`, `java-wasm/`, `java-bench/`, `jvm-interop/` and
+the Spring Boot sample, with or without `-f`. It names no mirror, so
+where the artifacts come from is unchanged. The property is the 3.9
+resolver's (`aether.connector.http.retryHandler.count`); Maven 4 spells
+it `aether.transport.http.retryHandler.count`.
+
+It is a longer wait, not a cure: a refusal that outlasts three minutes
+still fails the job. Maven records a refused artifact as absent, so a
+re-run of the failed jobs is the remedy then, once, when the job died
+before a test ran.
+
+It kept happening. #640 moved junit-jupiter to 5.14.5 and the Endive
+plugin to 1.3.0, and in the next two days 429s failed two of its own
+jobs, `main`'s run after the merge (`java-distroless`, after 16 minutes
+of retries) and both nightlies (`java-vendors` on three JDKs, issue
+#641). setup-java restores its Maven cache by the exact key and has no
+fallback, so after any pom change every Java job starts empty.
+
+So no job asks setup-java to cache any more. Each Java test job runs
+`.github/actions/maven-cache` once, after setup-java: `actions/cache`
+on `~/.m2/repository`, keyed on the job id and every `pom.xml`, with
+two `restore-keys`: the job's own earlier caches, then anyone's. A pom
+change now restores the newest earlier cache, and the job fetches only
+what the change added. The job id is in the key because an exact hit
+saves nothing: with one key for every job, the first job to save
+decided what the cache held, and the others kept fetching the plugins
+only they use. Where a job's matrix legs resolve different artifacts
+(`java-spring-boot`'s Boot versions, `java-wasm-consumers`' consumers),
+the leg is in the key too: on 2026-12-09 the Boot 4.2.0 leg restored a
+cache saved by another Boot leg and fetched Boot 4.2.0 from Central,
+which answered 429. The spike poms under `docs/evidence/` stay out of the
+hash, since no job builds them. The path and the prefix are spelled the
+way setup-java spells them, so the caches it saved before this restore
+too. A cache only grows: an old version stays in it after a bump. When a
+restore gets slow, deleting the `setup-java-Linux-*-maven-*` caches
+starts it again from one cold run.
+
+Every Maven job but two runs the action. The nightly `corpus` job's
+java-wasm leg and `benchmark.yml` joined on 2026-12-15, after the corpus
+leg failed the 2026-12-13 nightly on a 429 for the Endive plugin. The
+two left out are deliberate: `release.yml`'s publish job never caches,
+and the post-publish Maven smoke resolves the released artifact from
+Central the way a consumer would.
+
+`java-distroless` also fetched the JUnit console launcher with `curl`,
+outside `~/.m2`, so no cache ever held it and all four legs asked
+Central for it on every run. One leg failed that way on 2026-12-15. It
+now comes through `mvn dependency:copy`, which retries like the rest of
+Maven and lands in the cache; the step still checks its SHA-256.
+
+`tools/toolchain-watch.mjs` reads Maven Central too, and one 429 ended
+its 2026-12-15 run with no report. Its requests now retry a 429, a 5xx
+or a network error up to five times, after `Retry-After` or 5, 10, 20
+and 40 seconds.
 
 ## Owner-side and open
 

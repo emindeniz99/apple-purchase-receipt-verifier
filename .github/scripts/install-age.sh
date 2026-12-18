@@ -10,9 +10,9 @@
 # download of it when the pin was set. A new pin changes all three lines.
 set -euo pipefail
 
-AGE_VERSION=v1.3.2
-AGE_URL=https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz
-AGE_SHA256=cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10
+AGE_VERSION=v1.4.0
+AGE_URL=https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+AGE_SHA256=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
 
 if [[ $# -ne 1 || -z "$1" ]]; then
   echo "usage: $0 <dir>" >&2

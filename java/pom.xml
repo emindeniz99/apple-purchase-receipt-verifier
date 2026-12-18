@@ -49,17 +49,19 @@
          can rebuild the Central artifact and compare. The value only has
          to be fixed, not current; bump it with a release when convenient. -->
     <project.build.outputTimestamp>2026-09-21T00:00:00Z</project.build.outputTimestamp>
-    <!-- Floor: BouncyCastle 1.86, the pinned version. 1.84 added the ASN.1
-         nesting bound and 1.85 fixed CVE-2026-12860 in the RSA PKCS#1
-         check the receipt path uses (and CVE-2026-13506, in CRL code this
-         library does not reach), so Verifier.create refuses an older
-         bcprov. One property
+    <!-- Floor: BouncyCastle 1.86. 1.84 added the ASN.1 nesting bound and
+         1.85 fixed CVE-2026-12860 in the RSA PKCS#1 check the receipt path
+         uses (and CVE-2026-13506, in CRL code this library does not
+         reach), so Verifier.create refuses an older bcprov. One property
          moves all three jars together.
-         Revisit: floor = pin = 1.86, so the CI jobs that run the pin test
-         the floor. When Dependabot moves the pin past 1.86, add a CI leg
-         running the suite with -Dbouncycastle.version=1.86 (floors are
-         tested claims). -->
-    <bouncycastle.version>1.86</bouncycastle.version>
+         The pin is 1.87, which fixes CVE-2026-103611: comparing two X.500
+         names was quadratic in their RDN count, on names a receipt's
+         sender chooses. 1.87 also reads several ASN.1 structures more
+         strictly than 1.86 and counts the path builder's length limit
+         differently (java/README.md, "Dependency floors"). The
+         java-bouncycastle-floor CI job runs the suite with
+         -Dbouncycastle.version=1.86. -->
+    <bouncycastle.version>1.87</bouncycastle.version>
     <!-- Floor: Jackson 2.16. JwsCore and Endpoint read unsigned JSON
          under Jackson's default StreamReadConstraints, built into their
          own factory (JsonFields.JSON) so a process-wide override
@@ -68,11 +70,11 @@
          and Verifier.create throws IllegalStateException below 2.16.
          The java-jackson-floor CI job runs the suite with
          -Djackson.version=2.16.1. -->
-    <jackson.version>2.22.4</jackson.version>
+    <jackson.version>2.23.0</jackson.version>
     <!-- Annotations only, and only at compile time: see the <optional>
          dependency below. -->
     <jspecify.version>1.0.1</jspecify.version>
-    <junit.version>5.14.4</junit.version>
+    <junit.version>5.14.5</junit.version>
   </properties>
 
   <dependencies>
@@ -161,7 +163,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
-        <version>3.6.2</version>
+        <version>3.9.0</version>
         <executions>
           <execution>
             <id>add-shared-sources</id>
@@ -271,7 +273,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.10.4</version>
+        <version>3.12.0</version>
         <configuration>
           <java>
             <!-- The default is the two source roots; naming them explicitly

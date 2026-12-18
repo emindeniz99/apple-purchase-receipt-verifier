@@ -18,7 +18,7 @@ endive)
   E="$SCRATCH/endive"
   WASM="$W" "$R5/scripts/build.sh" lib > "$S/endive-$N.log" 2>&1 || { echo "$N endive: BUILD FAILED"; tail -20 "$S/endive-$N.log"; exit 1; }
   unset JAVA_TOOL_OPTIONS
-  CP="$E/work/consumer/target/classes:$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.1.0/runtime-1.1.0.jar:$E/m2-consumer/run/endive/wasm/1.1.0/wasm-1.1.0.jar"
+  CP="$E/work/consumer/target/classes:$E/work/lib/target/aprv-endive-0.0.0-spike.jar:$E/m2-consumer/run/endive/runtime/1.3.0/runtime-1.3.0.jar:$E/m2-consumer/run/endive/wasm/1.3.0/wasm-1.3.0.jar"
   for V in 21 25; do
     case "$V" in 21) J="$JDK21" ;; 25) J="$JDK25" ;; esac
     for M in default bytearray; do

@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 # Spike probe: can the RustCrypto CMS stack (DER only by design) read the
 # genuine public receipts, which Apple encodes with BER indefinite lengths?
 [package]
@@ -10,6 +11,6 @@ publish = false
 cms = "=0.2.3"
 x509-cert = "0.2"
 der = "0.7"
-base64 = "0.22"
+base64 = "0.23"
 
 [workspace]

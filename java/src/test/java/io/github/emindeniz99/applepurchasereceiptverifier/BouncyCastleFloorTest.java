@@ -90,7 +90,11 @@ class BouncyCastleFloorTest {
     /**
      * The jar this build resolves is the one create checks, and the pom's pin
      * may never fall below the floor the code enforces. Compared as text and
-     * by parts, since a patch pin such as 1.86.1 is not a number.
+     * by parts, since a patch pin such as 1.86.1 is not a number. A build
+     * that moves the version with {@code -Dbouncycastle.version}, as the
+     * java-bouncycastle-floor CI job does, must resolve that release: Maven
+     * hands the property to the test JVM, so a floor run that resolved the
+     * pin instead fails here.
      */
     @Test
     void thePinnedBouncyCastleMeetsTheFloorAndCreateAcceptsIt() throws Exception {
@@ -102,7 +106,8 @@ class BouncyCastleFloorTest {
         int minor = Integer.parseInt(pin.group(2));
         assertTrue(major > 1 || (major == 1 && minor >= 86), "pom pins BouncyCastle " + pin.group());
         String pinned = pin.group(1) + "." + pin.group(2) + (pin.group(3) != null ? pin.group(3) : "");
-        assertEquals("BouncyCastle Security Provider v" + pinned, BouncyCastle.PROVIDER.getInfo());
+        String resolved = System.getProperty("bouncycastle.version", pinned);
+        assertEquals("BouncyCastle Security Provider v" + resolved, BouncyCastle.PROVIDER.getInfo());
         DefaultVerifier.requireBouncyCastle(BouncyCastle.PROVIDER);
         assertNotNull(Verifier.create(Config.defaults()));
     }

@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-security-openssl"
 version = "0.0.0"
@@ -13,8 +14,8 @@ build = "build.rs"
 #   OpenSSL 3.6.x from crates.io:    --features vendored (openssl-src)
 #   AWS-LC:                          --features aws-lc (aws-lc-sys)
 [dependencies]
-openssl = "=0.10.81"
-openssl-sys = "=0.9.117"
+openssl = "=0.10.82"
+openssl-sys = "=0.9.118"
 libc = "0.2"
 foreign-types = "0.3"
 

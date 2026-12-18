@@ -320,19 +320,23 @@ class ReceiptVerificationTest {
         // layers, 1.4 at eighteen, 1.5 at twenty-two (cold, the first call in
         // a fresh JVM, each is 6-24 ms of JIT). The cost tracks the
         // certificates decoded — 29, 37 and 45 of them — rather than
-        // 2^layers, because the builder abandons every path at the maximum
-        // path length. Java's real protection against this shape is
-        // that depth bound, not the count; the count bound caps what a
-        // receipt may embed.
+        // 2^layers. When that was measured the builder saw every embedded
+        // certificate and abandoned each path at its maximum length. It has
+        // had no maximum since 2026-12-01 and no longer sees this mesh: no
+        // pinned root vouches for any of it, so the top-down walk hands the
+        // builder nothing and the signer is refused before a path is built
+        // (1.2 to 1.7 ms with the count guard raised to 100,
+        // docs/evidence/2026-12-01-java-unbounded-path-builder.md). The
+        // count bound caps what a receipt may embed.
     }
 
     @Test
     void acceptsAPathOfSevenTheBuilderValidates() throws Exception {
         // Seven certificates below the anchor, each signed by the one above
         // under the pinned root and valid at the instant. The walk has no
-        // round bound, and BouncyCastle 1.86 returns a path of seven, so the
-        // receipt verifies: every link is signed under the pinned root, so
-        // the length alone refuses nothing.
+        // round bound and the builder no maximum length, so the receipt
+        // verifies: every link is signed under the pinned root, and the
+        // length alone refuses nothing.
         TestPki deep = TestPki.deepReceipt(6, 0);
         byte[] seven = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
         assertEquals(BUNDLE, verify(deep, seven).bundleId());
@@ -350,18 +354,40 @@ class ReceiptVerificationTest {
     }
 
     @Test
-    void refusesAPathOfEightTheBuilderDoesNotReturn() throws Exception {
+    void acceptsAPathOfEightAndOneAsLongAsTheCertificateCapAdmits() throws Exception {
         // Eight certificates below the anchor, every one genuinely signed.
-        // The walk accepts them all, so the signer reaches the builder;
-        // BouncyCastle 1.86's builder refuses an eighth certificate below
-        // the anchor and finds no path. This is where Java's path length
-        // ends, and the message shows the builder refused it, not the walk.
-        // The shared case receipt/accept-a-path-of-eight allows both answers.
+        // Under the JDK's default maxPathLength of 5 BouncyCastle's builder
+        // returned no path this long (1.86 stopped at seven, 1.87 at six),
+        // and that was where Java's path length ended, by nobody's choice.
+        // validateChain now sets no maximum, as the core has none, and the
+        // shared case receipt/accept-a-path-of-eight expects ok.
         TestPki deep = TestPki.deepReceipt(7, 0);
         byte[] eight = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
-        VerificationException e = assertThrows(VerificationException.class, () -> verify(deep, eight));
-        assertEquals(Reason.UNTRUSTED_CHAIN, e.reason(), e.getMessage());
-        assertTrue(e.getMessage().contains("does not validate to a pinned Apple root"), e.getMessage());
+        assertEquals(BUNDLE, verify(deep, eight).bundleId());
+        // Nine below the anchor: with the root in the bag, as deepReceipt
+        // embeds it, that is ten certificates, the most a receipt may carry.
+        // The certificate cap is what ends a path's length.
+        TestPki deepest = TestPki.deepReceipt(8, 0);
+        byte[] nine = deepest.signReceipt(payload(BUNDLE, creationDate.toString()));
+        assertEquals(BUNDLE, verify(deepest, nine).bundleId());
+        TestPki tooMany = TestPki.deepReceipt(9, 0);
+        byte[] eleven = tooMany.signReceipt(payload(BUNDLE, creationDate.toString()));
+        VerificationException e = assertThrows(VerificationException.class, () -> verify(tooMany, eleven));
+        assertEquals(Reason.MALFORMED, e.reason(), e.getMessage());
+        assertTrue(e.getMessage().contains("11 certificates, more than the maximum of 10"), e.getMessage());
+    }
+
+    @Test
+    void acceptsSelfIssuedCasOnAPathOfEight() throws Exception {
+        // Eight certificates below the anchor: the signer, five CAs with
+        // names of their own and two self-issued ones. Under a maximum
+        // path length BouncyCastle's releases disagreed on this shape: 1.86
+        // counted every certificate and returned no path, 1.87 counted only
+        // the CAs that are not self-issued and returned it. With no maximum
+        // there is nothing to count, and both verify it.
+        TestPki deep = TestPki.deepReceipt(5, 2);
+        byte[] eight = deep.signReceipt(payload(BUNDLE, creationDate.toString()));
+        assertEquals(BUNDLE, verify(deep, eight).bundleId());
     }
 
     @Test
@@ -371,8 +397,8 @@ class ReceiptVerificationTest {
         // of CAs. The walk reaches the signer through the expired copy in
         // two rounds; the builder backtracks off that copy and returns the
         // path through the current one. Five CAs above the current copy make
-        // seven certificates below the anchor, which BouncyCastle 1.86 still
-        // returns under the JDK's default maxPathLength of 5. Every certificate
+        // seven certificates below the anchor, which BouncyCastle's builder
+        // still returns (see acceptsAPathOfSevenTheBuilderValidates). Every certificate
         // on the long path is signed under the pinned root and valid at the
         // instant, so the length alone refuses nothing.
         TestPki seven = TestPki.crossCertifiedReceipt(5);

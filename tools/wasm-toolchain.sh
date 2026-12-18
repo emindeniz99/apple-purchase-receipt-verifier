@@ -7,8 +7,8 @@
 # below, and builds OpenSSL for wasm32-wasip1 with wasi-sdk's clang:
 #
 #   <dir>/wasi-sdk       wasi-sdk 34.0 (clang, wasi-libc, the wasip1 sysroot)
-#   <dir>/openssl-wasm   OpenSSL 4.0.3, static libcrypto/libssl for wasm32-wasip1
-#   <dir>/bin            wasm-tools 1.262.0 and wit-bindgen 0.63.0
+#   <dir>/openssl-wasm   OpenSSL 4.0.4, static libcrypto/libssl for wasm32-wasip1
+#   <dir>/bin            wasm-tools 1.264.0 and wit-bindgen 0.64.0
 #
 # Prints the environment rust/bindings/abi/build.sh reads, as `export` lines
 # on stdout; everything else goes to stderr. Linux x86_64 only: the release
@@ -50,18 +50,18 @@ esac
 WASI_SDK_VERSION=34.0
 WASI_SDK_URL=https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz
 WASI_SDK_SHA256=b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
-WASM_TOOLS_VERSION=1.262.0
-WASM_TOOLS_URL=https://github.com/bytecodealliance/wasm-tools/releases/download/v1.262.0/wasm-tools-1.262.0-x86_64-linux.tar.gz
-WASM_TOOLS_SHA256=655b8df67d54c3ef9b52fc237c4e94bbfbb5f5f43825245cb0940a7002a9ed65
-WIT_BINDGEN_VERSION=0.63.0
-WIT_BINDGEN_URL=https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.63.0/wit-bindgen-0.63.0-x86_64-linux.tar.gz
-WIT_BINDGEN_SHA256=bf4efe883ab70d34a4740253911dda20caf895d58a003af58369506b04684cbe
-OPENSSL_VERSION=4.0.3
-OPENSSL_URL=https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz
-OPENSSL_SHA256=325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9
-# 2026-09-29T00:00:00Z, the day these pins were recorded: OpenSSL's
+WASM_TOOLS_VERSION=1.264.0
+WASM_TOOLS_URL=https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz
+WASM_TOOLS_SHA256=cd8f0476b2cf39b5ea938b1617cfd26b288323049ba623db111b49da718fd4a1
+WIT_BINDGEN_VERSION=0.64.0
+WIT_BINDGEN_URL=https://github.com/bytecodealliance/wit-bindgen/releases/download/v0.64.0/wit-bindgen-0.64.0-x86_64-linux.tar.gz
+WIT_BINDGEN_SHA256=ae58fb92f6ceecff1d602105f18ef6e7c4f2f9f4e27125467057e8b9fe6c22d4
+OPENSSL_VERSION=4.0.4
+OPENSSL_URL=https://github.com/openssl/openssl/releases/download/openssl-4.0.4/openssl-4.0.4.tar.gz
+OPENSSL_SHA256=88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2
+# 2026-12-02T00:00:00Z, the day the OpenSSL pin was recorded: OpenSSL's
 # buildinf date, fixed so the library is the same bytes on every run.
-OPENSSL_SOURCE_DATE_EPOCH=1790640000
+OPENSSL_SOURCE_DATE_EPOCH=1796169600
 # ------------------------------------------------------------------------------
 
 mkdir -p "$1"

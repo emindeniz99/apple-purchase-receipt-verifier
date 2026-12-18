@@ -6,11 +6,11 @@
        Mono or Unity consumer would load. -->
   <PropertyGroup>
     <!-- Every runtime the library is meant to run on, not just the
-         one the SDK happens to be. net9.0 goes end of life in
-         November 2026; net8.0 and net10.0 are the LTS runtimes
-         consumers actually deploy on, and neither was executed
-         while this said net9.0 alone. -->
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+         one the SDK happens to be: net8.0, the floor of the library's
+         own target frameworks and past its end since November 2026,
+         net10.0, the LTS line, and net11.0, the current one. net9.0
+         ended with 8.0 and left when 11.0 joined (SUPPORT-MATRIX.md). -->
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>ApplePurchaseReceiptVerifier.Tests.Floor</RootNamespace>
     <IsPackable>false</IsPackable>

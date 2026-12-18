@@ -46,6 +46,12 @@
  *                                       (1.2.840.113549.1.1.11) whose
  *                                       parameters are SET { SET { UTF8String
  *                                       "A" } }, alone
+ *   three-element-issuer-attribute-then-genuine.der
+ *                                       Apple's SignerInfo with its sid set to
+ *                                       serial 7 under an issuer of one
+ *                                       commonName attribute of three elements,
+ *                                       SEQUENCE { 2.5.4.3, UTF8String "x",
+ *                                       UTF8String "y" }, then Apple's
  *
  *   certificates/rsa-pss-huge-salt-stranger.der
  *                                       the receipt with one more bag entry
@@ -254,6 +260,15 @@ const crowded = wrap(0x30, Buffer.concat([
   wrap(0x03, Buffer.alloc(257)), // no unused bits, 256 zero octets
 ]));
 const malformedUnsigned = wrap(0x30, Buffer.concat([...parts, Buffer.from('a103020105', 'hex')]));
+// A commonName AttributeTypeAndValue of three elements, where the grammar has
+// two: SEQUENCE { 2.5.4.3, UTF8String "x", UTF8String "y" }, alone in its RDN.
+const threeElementName = wrap(0x30, wrap(0x31, wrap(0x30, Buffer.from('0603550403' + '0c0178' + '0c0179', 'hex'))));
+// Apple's SignerInfo naming that issuer and serial 7: it names no certificate.
+const threeElementIssuer = wrap(0x30, Buffer.concat([
+  parts[0],
+  wrap(0x30, Buffer.concat([threeElementName, Buffer.from('020107', 'hex')])),
+  ...parts.slice(2),
+]));
 
 const files = {
   'signer-infos/unknown-digest-alone.der': receipt(unknownDigest),
@@ -264,6 +279,7 @@ const files = {
   'signer-infos/rsa-pss-huge-salt-label-alone.der': receipt(pssHugeSalt),
   'signer-infos/generic-composite-label-alone.der': receipt(genericComposite),
   'signer-infos/set-parameters-label-alone.der': receipt(setParameters),
+  'signer-infos/three-element-issuer-attribute-then-genuine.der': receipt(threeElementIssuer, genuine),
   'certificates/rsa-pss-huge-salt-stranger.der': withBagEntry(stranger),
   'certificates/rsa-pss-negative-salt-stranger.der': withBagEntry(negativeSaltStranger),
   'certificates/generic-composite-stranger.der': withBagEntry(compositeStranger),

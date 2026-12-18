@@ -1,0 +1,67 @@
+# with the count (main at 718ca84), BouncyCastle 1.87
+PROBE bc=1.87 bag-cert-subject-two-elements call=0 ms=639 -> ok
+PROBE bc=1.87 bag-cert-subject-two-elements call=1 ms=478 -> ok
+PROBE bc=1.87 bag-cert-subject-two-elements call=2 ms=368 -> ok
+PROBE bc=1.87 bag-cert-subject-three-elements call=0 ms=355 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-subject-three-elements call=1 ms=358 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-subject-three-elements call=2 ms=363 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=0 ms=371 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=1 ms=361 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=2 ms=326 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 signer-id-issuer-alone call=0 ms=340 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-alone call=1 ms=317 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-alone call=2 ms=369 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=0 ms=321 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=1 ms=322 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=2 ms=314 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+
+# with the count, BouncyCastle 1.86
+PROBE bc=1.86 bag-cert-subject-two-elements call=0 ms=627 -> ok
+PROBE bc=1.86 bag-cert-subject-two-elements call=1 ms=408 -> ok
+PROBE bc=1.86 bag-cert-subject-two-elements call=2 ms=438 -> ok
+PROBE bc=1.86 bag-cert-subject-three-elements call=0 ms=399 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-subject-three-elements call=1 ms=351 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-subject-three-elements call=2 ms=421 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=0 ms=404 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=1 ms=371 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=2 ms=403 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 signer-id-issuer-alone call=0 ms=428 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.86 signer-id-issuer-alone call=1 ms=471 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.86 signer-id-issuer-alone call=2 ms=380 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.86 signer-id-issuer-then-genuine call=0 ms=351 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.86 signer-id-issuer-then-genuine call=1 ms=327 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.86 signer-id-issuer-then-genuine call=2 ms=391 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+
+# without the count (the five lines removed in a scratch edit), BouncyCastle 1.87
+PROBE bc=1.87 bag-cert-subject-two-elements call=0 ms=592 -> ok
+PROBE bc=1.87 bag-cert-subject-two-elements call=1 ms=356 -> ok
+PROBE bc=1.87 bag-cert-subject-two-elements call=2 ms=394 -> ok
+PROBE bc=1.87 bag-cert-subject-three-elements call=0 ms=351 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-subject-three-elements call=1 ms=330 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-subject-three-elements call=2 ms=376 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=0 ms=356 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=1 ms=337 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 bag-cert-issuer-three-elements call=2 ms=322 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.87 signer-id-issuer-alone call=0 ms=327 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-alone call=1 ms=353 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-alone call=2 ms=381 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=0 ms=354 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=1 ms=322 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+PROBE bc=1.87 signer-id-issuer-then-genuine call=2 ms=335 -> MALFORMED: unexpected java.lang.IllegalArgumentException
+
+# without the count, BouncyCastle 1.86
+PROBE bc=1.86 bag-cert-subject-two-elements call=0 ms=680 -> ok
+PROBE bc=1.86 bag-cert-subject-two-elements call=1 ms=448 -> ok
+PROBE bc=1.86 bag-cert-subject-two-elements call=2 ms=413 -> ok
+PROBE bc=1.86 bag-cert-subject-three-elements call=0 ms=2527 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-subject-three-elements call=1 ms=2635 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-subject-three-elements call=2 ms=2463 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=0 ms=2717 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=1 ms=2443 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 bag-cert-issuer-three-elements call=2 ms=2266 -> MALFORMED: an embedded certificate is not a valid certificate
+PROBE bc=1.86 signer-id-issuer-alone call=0 ms=362 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root
+PROBE bc=1.86 signer-id-issuer-alone call=1 ms=330 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root
+PROBE bc=1.86 signer-id-issuer-alone call=2 ms=323 -> UNTRUSTED_CHAIN: signer certificate is not issued under a pinned Apple root
+PROBE bc=1.86 signer-id-issuer-then-genuine call=0 ms=336 -> ok
+PROBE bc=1.86 signer-id-issuer-then-genuine call=1 ms=320 -> ok
+PROBE bc=1.86 signer-id-issuer-then-genuine call=2 ms=328 -> ok

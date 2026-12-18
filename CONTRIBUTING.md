@@ -28,10 +28,10 @@ rust/bindings/abi/build.sh "$OUT"
 ```
 
 `tools/wasm-toolchain.sh` downloads and checks, by SHA-256, the pinned
-wasi-sdk (34.0), wasm-tools (1.262.0), wit-bindgen (0.63.0) and the
-OpenSSL 4.0.3 source, builds OpenSSL for `wasm32-wasip1`, and prints the
+wasi-sdk (34.0), wasm-tools (1.264.0), wit-bindgen (0.64.0) and the
+OpenSSL 4.0.4 source, builds OpenSSL for `wasm32-wasip1`, and prints the
 variables `build.sh` reads. The Rust compiler is the one
-`rust/rust-toolchain.toml` pins (1.99.1, with the `wasm32-wasip1`
+`rust/rust-toolchain.toml` pins (1.100.1, with the `wasm32-wasip1`
 target); the released module's hash depends on it. `build.sh` writes
 `aprv.wasm`, `aprv.component.wasm`, `aprv.wit` and `SHA256SUMS` into
 `$OUT`, and fails when the module imports anything but `random-get`,
@@ -87,7 +87,8 @@ APRV_TEST_COMPONENT="$OUT/aprv.component.wasm" \
 # The module alone, through a host that traps on any import but random-get
 node tools/wasm-trap-host.mjs cases "$OUT/aprv.wasm" fixtures/cases.json
 
-# Java, the independent implementation (Java 8 target, any modern JDK)
+# Java, the independent implementation (Java 8 target, any modern JDK;
+# Maven 3.9.0 or later, which build-helper-maven-plugin 3.7.0 requires)
 mvn -B -f java/pom.xml verify
 
 # Java -wasm (Endive on Java 11+; the server-engine tests need the binary)
@@ -108,7 +109,9 @@ go -C go test ./...
 # Swift (6.3+; the manifest lives at the repository root)
 swift test -c release -Xswiftc -enable-testing --force-resolved-versions
 
-# .NET (SDK 8.0+; from dotnet/, whose global.json selects the test runner)
+# .NET (the exact SDK dotnet/global.json pins, with the 8.0 and 10.0
+# runtimes for the other two test targets; from dotnet/, whose global.json
+# also selects the test runner)
 (cd dotnet && dotnet test -c Release)
 
 # PHP (8.2+; the suite runs against a real aprv binary)
@@ -272,9 +275,11 @@ publish date before you commit the lockfile change:
 npm view <package>@<version> time.modified
 ```
 
-Under seven days old: wait, or say in the commit body why it cannot. CI
-installs npm packages with `--ignore-scripts`; a dependency that needs its
-install script to work is a reason to look for another dependency.
+Under seven days old: wait, or say in the commit body why it cannot. A
+release that fixes a security advisory may move once it is 12 hours old
+(SECURITY.md, "Dependency policy"); name the advisory in the commit body.
+CI installs npm packages with `--ignore-scripts`; a dependency that needs
+its install script to work is a reason to look for another dependency.
 
 A bump of a toolchain the module depends on (the Rust compiler, wasi-sdk,
 wasm-tools, wit-bindgen, OpenSSL) changes the module's bytes, and a bump
@@ -304,21 +309,31 @@ when you change a manifest:
 
 | Package | Lockfile | Regenerate with |
 |---|---|---|
-| node | `node/package-lock.json` | `npm install` |
+| node | `node/package-lock.json` | `npm install` with npm 11 or later; under Node 22 or older, whose bundled npm is 10, `npx npm@11 install`. npm 10 drops the `libc` fields npm 11 (and Dependabot) writes, so its lockfile diff is all churn |
 | rust | `rust/Cargo.lock` (the workspace: the core, the adapter, the bindings and the C ABI) | `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo +stable generate-lockfile` in `rust/`; a plain `cargo update` ignores `rust-version` and can lock crates the declared floor cannot build |
 | rust | `rust/server/Cargo.lock` (`aprv-server`, outside the workspace) | `cargo generate-lockfile` in `rust/server` |
 | rust | `rust/bindings/abi/tests/Cargo.lock` (the Wasmtime ABI tests) | `cargo generate-lockfile` in `rust/bindings/abi/tests` |
 | rust | `rust/fuzz/Cargo.lock` | `cargo generate-lockfile` in `rust/fuzz` |
-| tools | `tools/package-lock.json` | `npm install` in `tools/` |
+| tools | `tools/package-lock.json` | `npm install` in `tools/`, with npm 11 as for node |
 | python | `python/uv.lock` | `uv lock` |
 | php | `php/composer.lock` | `composer update` (resolves at the 8.2 floor, see below) |
 | ruby | `ruby/Gemfile.lock`, `ruby/gemfiles/tools/Gemfile.lock`, `ruby/gemfiles/fuzz/Gemfile.lock` | `bundle lock` in `ruby/`, with `BUNDLE_GEMFILE` set to the bundle's `Gemfile` for the two under `gemfiles/` |
-| dotnet | `dotnet/**/packages.lock.json` | `dotnet restore --force-evaluate` under the newest SDK line `ci.yml` installs (10.0.x); an older band asks for a different implicit ILLink version and fails locked mode |
+| dotnet | `dotnet/**/packages.lock.json` | `dotnet restore --force-evaluate` in `dotnet/`, `dotnet/fuzz`, `dotnet/bench` and `dotnet/tools/CorpusRun`, under the exact SDK `dotnet/global.json` pins; any other SDK build asks for a different implicit ILLink version and fails locked mode |
 | swift | `Package.resolved`, `swift/bench/Package.resolved`, `swift/fuzz/Package.resolved` | `swift package update` |
 | go | `go/go.sum`, `go/tools/go.sum` | `go get` then `go mod tidy` in the module's directory |
 
 `php/composer.json` sets `config.platform.php` to 8.2.0, so a `composer
 update` on any machine resolves the graph the PHP 8.2 leg has to install.
+
+`dotnet/global.json` pins one exact .NET SDK (`rollForward: disable`), and
+every job that restores installs it from that file. The lock files record
+the implicit `Microsoft.NET.ILLink.Tasks` version that SDK build asks for,
+so the pin and the lock files move in one commit: change `sdk.version`,
+install that SDK, rerun the four restores above, commit both. Dependabot's
+`dotnet-sdk` entry opens the pull request for a new SDK and edits only
+`global.json`; its CI stays red until the lock files are pushed to the same
+branch. Its `nuget` entry needs no help: the updater installs the pinned SDK
+and writes the lock files itself.
 The Java builds pin exact versions in their poms and Maven has no lockfile
 format.
 

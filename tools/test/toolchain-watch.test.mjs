@@ -17,6 +17,9 @@ import {
   readPins,
   registryOf,
   releasesFeed,
+  request,
+  retry,
+  retryAfterMs,
   rustupStable,
 } from '../toolchain-watch.mjs';
 
@@ -44,7 +47,7 @@ test('reads every other pin from the files that hold it', () => {
   assert.deepEqual(Object.keys(others), [
     'cbindgen', 'spectral-cli', 'Gradle', 'rustup', 'symfony/process', 'schemathesis', 'zizmor', 'ty',
     'cargo-deny', 'cargo-fuzz', 'cargo-cyclonedx', 'Maven', 'build', 'setuptools', 'Spring Boot', 'bun',
-    'deno', 'workerd', 'minimatch', 'sharp', 'uv', 'age', 'palantir-java-format',
+    'deno', 'workerd', 'minimatch', 'tar', 'sharp', 'uv', 'age', 'palantir-java-format',
     'openssl-sys',
   ]);
   for (const version of Object.values(others)) assert.match(version, /^\d+(\.\d+)+$/);
@@ -68,6 +71,8 @@ test('reads the pins whose shape a regex could misread', () => {
   // Spring Boot: the first entry may be a Boot line or not.
   assert.equal(readPin('        boot: ["4.0.8", "4.1.1"]\n', pin('Spring Boot')), '4.1.1');
   assert.equal(readPin('        boot: ["pom", "4.1.1"]\n', pin('Spring Boot')), '4.1.1');
+  // With two Boot lines named, the newest, the last, is the one watched.
+  assert.equal(readPin('        boot: ["pom", "4.1.3", "4.2.0"]\n', pin('Spring Boot')), '4.2.0');
   // ...and java-wasm-consumers' boot-<version> leg must name the same one.
   const boot = (javaBoot, consumer) =>
     `        boot: ["pom", "${javaBoot}"]\n` +
@@ -76,6 +81,11 @@ test('reads the pins whose shape a regex could misread', () => {
     '            if [ "$CONSUMER" != boot-pom ]; then boot=("-Dspring-boot.version=${CONSUMER#boot-}"); fi\n' +
     '            mvn -B -f java/samples/spring-boot-smoke/pom.xml test\n';
   assert.equal(readPin(boot('4.1.1', ', boot-4.1.1'), pin('Spring Boot')), '4.1.1');
+  assert.equal(readPin(boot('4.1.3", "4.2.0', ', boot-4.1.3, boot-4.2.0'), pin('Spring Boot')), '4.2.0');
+  assert.throws(
+    () => readPin(boot('4.1.3", "4.2.1', ', boot-4.1.3, boot-4.2.0'), pin('Spring Boot')),
+    /pins Spring Boot at 4\.2\.1 and 4\.2\.0/,
+  );
   assert.throws(() => readPin(boot('4.1.2', ', boot-4.1.1'), pin('Spring Boot')), /pins Spring Boot at 4\.1\.2 and 4\.1\.1/);
   // A consumer matrix that lost its Boot version is not a quiet pass.
   assert.throws(() => readPin(boot('4.1.1', ''), pin('Spring Boot')), /runs Spring Boot 2 times and names its version 1 times/);
@@ -348,15 +358,17 @@ const current = () => ({
 });
 
 async function run(fake) {
-  const saved = { fetch: globalThis.fetch, log: console.log };
+  const saved = { fetch: globalThis.fetch, log: console.log, wait: retry.wait };
   const lines = [];
   globalThis.fetch = fake;
   console.log = (line) => lines.push(line);
+  retry.wait = async () => {};
   try {
     return { code: await main(root), out: lines.join('\n') };
   } finally {
     globalThis.fetch = saved.fetch;
     console.log = saved.log;
+    retry.wait = saved.wait;
   }
 }
 
@@ -443,4 +455,40 @@ test('a PyPI version is dated by its first upload that is not yanked', () => {
   };
   assert.deepEqual(pypiReleases(body), [{ version: '1.0.0', date: '2026-11-01T00:00:00Z' }]);
   assert.equal(latest(pypiReleases(body), Date.parse('2026-11-04T00:00:00Z')), null);
+});
+
+// A 429 or a 5xx is retried, any other refusal is not: one 429 from Maven
+// Central used to end the whole weekly run with no report (2026-12-15).
+test('request retries a 429 and a 5xx, and gives up on other statuses at once', async () => {
+  const real = globalThis.fetch;
+  const answer = (status, headers = {}) => new Response(status === 200 ? '{}' : '', { status, headers });
+  try {
+    let calls = 0;
+    const waits = [];
+    globalThis.fetch = async () => [answer(429, { 'retry-after': '2' }), answer(503), answer(200)][calls++];
+    const ok = await request('https://example.invalid/a', { wait: async (ms) => waits.push(ms) });
+    assert.equal(ok.status, 200);
+    assert.equal(calls, 3);
+    assert.deepEqual(waits, [2000, 10000]);
+
+    calls = 0;
+    globalThis.fetch = async () => (calls++, answer(429));
+    await assert.rejects(request('https://example.invalid/b', { attempts: 3, wait: async () => {} }), /HTTP 429 after 3 attempts/);
+    assert.equal(calls, 3);
+
+    calls = 0;
+    globalThis.fetch = async () => (calls++, answer(404));
+    await assert.rejects(request('https://example.invalid/c', { wait: async () => {} }), /HTTP 404$/);
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test('retryAfterMs reads seconds and caps them at a minute', () => {
+  assert.equal(retryAfterMs('3'), 3000);
+  assert.equal(retryAfterMs('600'), 60000);
+  assert.equal(retryAfterMs(null), null);
+  assert.equal(retryAfterMs(''), null);
+  assert.equal(retryAfterMs('Wed, 21 Oct 2026 07:28:00 GMT'), null);
 });

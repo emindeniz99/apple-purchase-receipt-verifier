@@ -5,6 +5,15 @@
 # after a release before proposing it, so a version pulled or patched in its
 # first week (the common shape of a hijacked package) never reaches a PR.
 #
+# Every entry groups its minor and patch updates, so a week brings at most
+# one pull request per entry for them instead of one per package (the week
+# of 2026-11-14 opened 26). Dependabot cannot group across entries or
+# ecosystems, so that is the floor. A major update stays a pull request of
+# its own, so one breaking release cannot hold the rest back; where an entry
+# already had a group (actions, the Wasmtime pins, the bundler and NuGet
+# group-by), that group still decides, and a major there moves every
+# directory of the entry together.
+#
 # Every manifest that pins a third-party version has an entry below, with
 # one deliberate exception: tools/cross/requirements.txt holds the wheels
 # the 2026-10-31 cross-build spike measured
@@ -37,14 +46,19 @@ updates:
         patterns: ["*"]
   # Dependabot rewrites a package.json `overrides` entry only while it
   # updates that package, and version updates cover direct dependencies
-  # only, so the exact override pin of minimatch (node/CI-NOTES.md says
-  # why it exists) is not moved by this entry; toolchain-watch reports it.
+  # only, so the exact override pins of minimatch and tar (node/CI-NOTES.md
+  # says why each exists) are not moved by this entry; toolchain-watch
+  # reports them.
   - package-ecosystem: npm
     directory: /node
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # @types/node deliberately tracks the ENGINES FLOOR (node >=20), not
       # the newest Node: typing against a newer API surface would let code
@@ -64,12 +78,20 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: maven
     directory: /java
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # JUnit 6 raised its baseline above Java 8/11 while this suite must
       # execute on a real JDK 8 JVM (the java-runtime-8 CI leg) — the
@@ -87,6 +109,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # java-bench (the JMH benchmarks) is a third standalone pom, pinning JMH and
   # its Maven plugins, and dependabot watches only the directories it is told
   # about.
@@ -96,6 +122,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The Spring Boot smoke is a standalone pom too. Its spring-boot.version
   # is the oldest supported Boot line and ci.yml's matrix names every line,
   # so only patch releases of the BOM are proposed here; a new Boot line is
@@ -106,6 +136,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: "org.springframework.boot:spring-boot-dependencies"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -120,6 +154,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: "org.junit.jupiter:junit-jupiter"
         update-types: ["version-update:semver-major"]
@@ -129,6 +167,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The Elixir consumer of the C ABI. It has no Hex dependencies today
   # (mix.exs says why), so this entry proposes nothing yet; it is here so a
   # dependency added later is watched from the start rather than drifting
@@ -140,6 +182,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The fuzz harnesses are packages of their own (a separate SwiftPM
   # package, a separate crate) and dependabot only watches the directories
   # it is told about. Same cooldown: a fuzz job runs the dependency's code
@@ -151,6 +197,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # The same openssl-sys, openssl-src and foreign-types pins as /rust,
       # whose entry says why.
@@ -165,6 +215,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # swift/bench is the benchmark's own SwiftPM package, shaped like
   # swift/fuzz: the library by path plus a committed Package.resolved that
   # nothing else here updates. ci.yml's swift-fuzz job builds it with
@@ -175,6 +229,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The library module has no requirements and only follows the toolchain
   # directive; /go/tools tracks staticcheck and govulncheck. Separate entries
   # are what stops a linter bump from touching the published module graph.
@@ -184,6 +242,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # The go.mod floor (Go 1.25, set by wazero 1.12) is a tested claim.
       # wazero's one requirement, golang.org/x/sys, raised its own go
@@ -199,6 +261,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # Three bundles, each with a committed lock: the test bundle (ruby/), the
   # lint and type toolchain (rubocop, rbs, steep) and the fuzzer (ruzzy).
   # The bundler ecosystem only discovers a manifest named Gemfile or gems.rb,
@@ -217,6 +283,9 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
       gems:
         group-by: dependency-name
   # The MSRV floor is a claim this repository tests (the rust job's 1.85.0
@@ -230,8 +299,12 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
-      # rust/vendor/openssl-sys is a patched copy of openssl-sys 0.9.117; a
+      # rust/vendor/openssl-sys is a patched copy of openssl-sys 0.9.118; a
       # newer openssl-sys leaves the patch unused and brings back
       # openssl-src 300.x (OpenSSL 3), which aprv-openssl refuses. Both move
       # by hand with rust/vendor/refresh-openssl-sys.sh (rust/openssl/CI-NOTES.md).
@@ -270,6 +343,9 @@ updates:
         patterns:
           - "wasmtime"
           - "wasmtime-*"
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The one pinned compiler (rust/rust-toolchain.toml) that builds
   # aprv.wasm and aprv-server. A bump changes the module's bytes, so it
   # passes the full cross-host run like any toolchain bump (CONTRIBUTING.md).
@@ -281,6 +357,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The server image's two bases (rust slim for the build, distroless
   # static for the runtime) are pinned by digest. The cooldown dates only
   # Docker Hub images: for distroless, on gcr.io, Dependabot opens the PR
@@ -293,6 +373,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # No ignore rule: the multi-line PHPUnit constraint already lets each
   # runtime resolve its own line, so the @types/node and JUnit pattern has no
   # analogue here.
@@ -302,6 +386,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The root composer.json is the manifest Packagist reads (BOOTSTRAP.md,
   # layout A). It has no lockfile and two runtime requirements, psr/clock
   # and symfony/process; this entry keeps those constraints watched like
@@ -312,6 +400,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # /dotnet discovers its projects through ApplePurchaseReceiptVerifier.sln.
   # Three projects sit outside that solution on purpose: fuzz/ (SharpFuzz,
   # pinned inline in its csproj, and the sharpfuzz tool in
@@ -322,6 +414,19 @@ updates:
   # directory's lock in one pull request; a bump that rewrote only the
   # solution's locks would fail the locked restore of fuzz/ and bench/ in
   # CI, and leave CorpusRun's (run by hand) stale.
+  #
+  # Two things let the updater write those locks at all. It installs the
+  # exact SDK dotnet/global.json pins, so its implicit ILLink versions are
+  # the ones CI asks for. And Directory.Build.props leaves locked mode off
+  # when DEPENDABOT_JOB_ID is set: the updater runs on Actions, and locked
+  # mode there refused every restore after a version edit (NU1004), so until
+  # 2026-12 this entry never opened a pull request.
+  #
+  # The prefix is spelled out here and nowhere else. Dependabot reads the
+  # Conventional Commits prefix off the repository's history for every
+  # other entry, and for this one, with its four directories, it did not:
+  # its first pull request was titled "Bump System.Text.Json in /dotnet"
+  # (#624), which release-please cannot file under a heading.
   - package-ecosystem: nuget
     directories:
       - /dotnet
@@ -332,9 +437,26 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
       nuget:
         group-by: dependency-name
+  # The SDK pin in dotnet/global.json. Every job that restores installs
+  # that exact SDK, so nothing else moves it. This entry only edits
+  # global.json: each SDK build bundles other implicit ILLink versions, so
+  # its pull request fails locked restore until the lock files are rewritten
+  # with the new SDK on the same branch (CONTRIBUTING.md, "Lockfiles").
+  - package-ecosystem: dotnet-sdk
+    directory: /dotnet
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   # tools/ has its own lockfile for the CI tools (ajv, for the wire-schema
   # check); a bump there changes what CI validates answers with.
   - package-ecosystem: npm
@@ -343,10 +465,14 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # The Cloudflare Worker example: wrangler and the published package it
   # deploys. One weekly PR, so a release does not open one per package.
-  # Its `overrides` pin of sharp is not moved by this entry either (see
-  # /node above).
+  # Its `overrides` pins of sharp and ws are not moved by this entry either
+  # (see /node above).
   - package-ecosystem: npm
     directory: /node/examples/cloudflare-worker
     schedule:
@@ -364,3 +490,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

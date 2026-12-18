@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured. -->
 <!--
   Spike only (2026-09-29, round 13; round 12's pom plus a second module).
   The canonical-ABI aprv.wasm compiled by Endive's build-time compiler (as
@@ -17,7 +18,7 @@
   <version>0.0.0-spike</version>
   <packaging>jar</packaging>
   <properties>
-    <endive.version>1.1.0</endive.version>
+    <endive.version>1.3.0</endive.version>
     <maven.compiler.release>11</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <cabi.wasm>MISSING-pass-Dcabi.wasm</cabi.wasm>

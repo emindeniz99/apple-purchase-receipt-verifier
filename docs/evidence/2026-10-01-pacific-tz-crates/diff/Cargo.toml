@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "tzspike-diff"
 version = "0.0.0"
@@ -13,9 +14,9 @@ publish = false
 [dependencies]
 chrono = { version = "=0.4.45", default-features = false }
 chrono-tz = { version = "=0.10.4", default-features = false, features = ["filter-by-regex"] }
-jiff = { version = "=0.2.37", default-features = false, features = ["alloc", "static"] }
+jiff = { version = "=1.1.0", default-features = false, features = ["alloc", "static"] }
 tz-rs = { version = "=0.7.3" }
-tzdb_data = { version = "=0.2.5" }
+tzdb_data = { version = "=0.2.6" }
 time = { version = "0.3", default-features = false }
 time-tz = { version = "=2.0.0" }
 

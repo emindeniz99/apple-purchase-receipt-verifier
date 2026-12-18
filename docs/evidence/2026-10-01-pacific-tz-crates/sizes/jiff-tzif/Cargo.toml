@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "tzspike-jiff-tzif"
 version = "0.0.0"
@@ -7,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-jiff = { version = "=0.2.37", default-features = false, features = ["alloc"] }
+jiff = { version = "=1.1.0", default-features = false, features = ["alloc"] }
 
 # Same as rust/Cargo.toml [profile.wasm] (opt-level 3, lto, 1 CGU, abort),
 # plus strip, since build.sh strips the name section from aprv.wasm.

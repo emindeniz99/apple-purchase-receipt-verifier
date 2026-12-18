@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-wasmi-capi"
 version = "0.0.0"
@@ -13,7 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # The official C API crate at the version matching wasmi 2.0.0, with its
 # default features: std, memory64, auto-dispatch (it adds wasmi's validate).
-wasmi_c_api = { package = "wasmi_c_api_impl", version = "=2.0.0" }
+wasmi_c_api = { package = "wasmi_c_api_impl", version = "=2.0.5" }
 
 [profile.release]
 opt-level = 3

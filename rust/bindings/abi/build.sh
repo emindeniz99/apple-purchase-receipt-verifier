@@ -19,8 +19,8 @@
 # Reads, as tools/wasm-toolchain.sh prints them:
 #
 #   WASI_SDK_DIR       wasi-sdk 34.0 (clang, the wasip1 sysroot)
-#   OPENSSL_WASM_DIR   OpenSSL 4.0.3 built for wasm32-wasip1 (lib/, include/)
-#   PATH               wasm-tools 1.262.0 and wit-bindgen 0.63.0, and the
+#   OPENSSL_WASM_DIR   OpenSSL 4.0.4 built for wasm32-wasip1 (lib/, include/)
+#   PATH               wasm-tools 1.264.0 and wit-bindgen 0.64.0, and the
 #                      cargo and rustc of rust/rust-toolchain.toml with the
 #                      wasm32-wasip1 target
 #
@@ -54,7 +54,7 @@ mkdir -p "$1"
 OUT="$(cd "$1" && pwd)"
 rm -f "$OUT/aprv.wasm" "$OUT/aprv.component.wasm" "$OUT/aprv.wit" "$OUT/SHA256SUMS"
 : "${WASI_SDK_DIR:?set WASI_SDK_DIR to wasi-sdk 34.0 (tools/wasm-toolchain.sh)}"
-: "${OPENSSL_WASM_DIR:?set OPENSSL_WASM_DIR to OpenSSL 4.0.3 for wasm32-wasip1 (tools/wasm-toolchain.sh)}"
+: "${OPENSSL_WASM_DIR:?set OPENSSL_WASM_DIR to OpenSSL 4.0.4 for wasm32-wasip1 (tools/wasm-toolchain.sh)}"
 for tool in cargo rustc wasm-tools wit-bindgen sha256sum; do
   command -v "$tool" > /dev/null || { echo "build.sh: $tool is not on PATH" >&2; exit 1; }
 done
@@ -118,7 +118,12 @@ if [[ -n "${RUSTUP_HOME:-}" ]]; then REMAP+=("--remap-path-prefix=$RUSTUP_HOME=/
 # The flags of every measured module (the canonical-ABI final round): the
 # reactor start file and its `_initialize`, wasi-libc's four emulation
 # libraries that OpenSSL's no-asm build needs, and the C file above.
+# link-self-contained=no keeps the crt and libc wasi-sdk's: without it
+# rustc adds its own bundled copies too, and from Rust 1.100 that includes
+# its crt1-reactor.o, a second `_initialize` the link refuses
+# (rust/openssl/CI-NOTES.md 16 already gives this flag).
 FLAGS=(
+  -C link-self-contained=no
   -L "native=$LIBDIR"
   -l static=wasi-emulated-signal
   -l static=wasi-emulated-process-clocks

@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-rt-host"
 version = "0.0.0"
@@ -30,9 +31,9 @@ wt = ["dep:wasmtime"]
 
 [dependencies]
 wasmi_v1 = { package = "wasmi", version = "=1.1.0", default-features = false, features = ["std"], optional = true }
-wasmi_v2 = { package = "wasmi", version = "=2.0.0", default-features = false, features = ["std", "validate", "memory64"], optional = true }
-wasmtime = { version = "=49.0.1", default-features = false, features = ["runtime", "std", "cranelift", "winch", "pulley", "parallel-compilation"], optional = true }
-getrandom = "0.3"
+wasmi_v2 = { package = "wasmi", version = "=2.0.5", default-features = false, features = ["std", "validate", "memory64"], optional = true }
+wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "std", "cranelift", "winch", "pulley", "parallel-compilation"], optional = true }
+getrandom = "0.4"
 libc = "0.2"
 
 # Wasmi's usage guide (docs/usage.md at v2.0.0): "Use the following profile

@@ -241,7 +241,7 @@ jobs:
 
       - if: env.ANALYZE == 'true'
         name: Initialize CodeQL
-        uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -260,11 +260,12 @@ jobs:
       # bytecode (maven.compiler.release=8) and builds on any JDK 9+.
       - name: Set up Java for the CodeQL build
         if: env.ANALYZE == 'true' && matrix.language == 'java-kotlin'
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - if: env.ANALYZE == 'true' && matrix.language == 'java-kotlin'
+        uses: ./.github/actions/maven-cache
 
       # `-Dmaven.test.skip=true` rather than ci.yml's `-DskipTests`: skipTests
       # still COMPILES java/src/test, which would put the whole conformance
@@ -310,21 +311,22 @@ jobs:
       # Scala. There is no Kotlin in this repository outside that test, so
       # nothing shipped goes unscanned.
 
-      # The same SDK set ci.yml's `dotnet` job installs. Three lines rather
-      # than one because the library multi-targets netstandard2.0 and
-      # net8.0, and because packages.lock.json was written by the 10.0 SDK:
-      # restoring the committed lock graph under an older SDK trips locked
-      # mode with NU1004 (see ci.yml's dotnet-mono job). No `cache:` — the
+      # The same SDK set ci.yml's `dotnet` job installs. Three rather than
+      # one because the library multi-targets netstandard2.0 and net8.0,
+      # and because packages.lock.json was written by the SDK
+      # dotnet/global.json pins: restoring the committed lock graph under
+      # any other SDK trips locked mode with NU1004 (see ci.yml's
+      # dotnet-mono job). No `cache:` — the
       # default is off and a scan has nothing to gain from a warm NuGet
       # cache it would also have to trust.
       - name: Set up .NET for the CodeQL build
         if: env.ANALYZE == 'true' && matrix.language == 'csharp'
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
             10.0.x
+          global-json-file: dotnet/global.json
           cache: false
 
       # The library project alone, by path — not `dotnet build` on the
@@ -344,6 +346,6 @@ jobs:
 
       - if: env.ANALYZE == 'true'
         name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:${{ matrix.language }}"

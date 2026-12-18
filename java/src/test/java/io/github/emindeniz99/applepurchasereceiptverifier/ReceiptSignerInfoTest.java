@@ -278,13 +278,18 @@ class ReceiptSignerInfoTest {
     }
 
     /**
-     * A stranger SignerInfo's issuer name is the sender's bytes, and only
-     * BouncyCastle reads it: a name the JDK would refuse (here an attribute
-     * of three elements) is no match, not an exception, so the genuine
-     * SignerInfo behind it still verifies.
+     * A stranger SignerInfo's issuer name is the sender's bytes. One that is
+     * not a name (here an attribute of three elements, where the grammar has
+     * a type and one value) makes the receipt MALFORMED, though a genuine
+     * SignerInfo stands behind it: the core decodes no CMS that holds such a
+     * name, and Java answers as the core does. BouncyCastle 1.87 refuses the
+     * attribute itself; 1.86 reads it as its first two elements, so
+     * PreTrustScreen counts them and both releases refuse. The shared case
+     * receipt/reject-a-stranger-signer-info-whose-issuer-attribute-has-three-elements
+     * holds the same shape on a genuine receipt.
      */
     @Test
-    void aStrangerSignerInfoWithAnOddIssuerNameIsNoMatchNotAnError() throws Exception {
+    void aStrangerSignerInfoWhoseIssuerIsNotANameIsMalformed() throws Exception {
         KeyPair signerKey = rsaKeyPair();
         X509Certificate signer = signerUnderTheIntermediate(signerKey);
         SignedData signedData = signedData(signAs(signerKey, "SHA256withRSA", signer));
@@ -302,10 +307,11 @@ class ReceiptSignerInfoTest {
                 genuine.getEncryptedDigest(),
                 genuine.getUnauthenticatedAttributes());
 
-        assertEquals(
-                BUNDLE,
-                verify(withSignerInfos(signedData, new DLSet(new ASN1Encodable[] {stranger, genuine})))
-                        .bundleId());
+        for (ASN1Encodable[] order : new ASN1Encodable[][] {{stranger, genuine}, {genuine, stranger}}) {
+            VerificationException e = assertThrows(
+                    VerificationException.class, () -> verify(withSignerInfos(signedData, new DLSet(order))));
+            assertEquals(Reason.MALFORMED, e.reason(), e.getMessage());
+        }
     }
 
     private static X509Certificate stranger(KeyPair strangerKey) throws Exception {

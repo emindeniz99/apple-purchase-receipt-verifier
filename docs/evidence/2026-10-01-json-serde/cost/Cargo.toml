@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "json-cost"
 version = "0.0.0"
@@ -5,7 +6,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-serde_json = { version = "=1.0.151", features = ["raw_value"] }
+serde_json = { version = "=1.0.157", features = ["raw_value"] }
 
 [profile.release]
 debug = false

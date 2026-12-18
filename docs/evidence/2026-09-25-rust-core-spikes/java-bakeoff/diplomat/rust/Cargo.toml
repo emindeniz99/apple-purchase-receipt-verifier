@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-09 (owner); docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-diplomat"
 version = "0.0.0"
@@ -10,8 +11,8 @@ name = "aprv_diplomat"
 
 [dependencies]
 aprv = { package = "apple-purchase-receipt-verifier", path = "$REPO/rust" }
-diplomat = "=0.16.1"
-diplomat-runtime = "=0.16.0"
+diplomat = "=0.17.0"
+diplomat-runtime = "=0.16.1"
 
 [profile.release]
 panic = "unwind"

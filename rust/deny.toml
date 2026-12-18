@@ -52,6 +52,11 @@ deny = [
 [advisories]
 version = 2
 yanked = "deny"
+# cargo-deny 0.22 reports an unmaintained crate only when the workspace
+# depends on it directly, unless told otherwise. Every crate in the graph
+# is compiled into the core, so a transitive one counts, as it did by
+# default through 0.21.
+unmaintained = "all"
 ignore = []
 
 [licenses]

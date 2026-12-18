@@ -274,7 +274,12 @@ that ships it.
   later, or at once if a security fix reaches 4.1 alone. Three things come
   before the move: a shared case for the CMS digest-OID refusal, a trial wasm
   build, and ARCHITECTURE.md's `random-get` line
-  (docs/evidence/2026-10-31-openssl-4.1-review.md).
+  (docs/evidence/2026-10-31-openssl-4.1-review.md). Looked at again on
+  2026-12-02, the day after 4.0.4 and 4.1.1 came out: the two fix the same 16
+  CVEs, so 4.1 has no security fix 4.0.4 lacks, and crates.io has no
+  `openssl-src` 401.x, which the native build needs. The core moved to
+  4.0.4. Looked at again on 2026-12-09: still no `openssl-src` 401.x (the
+  newest is 400.0.3+4.0.4), and the three prerequisites are still open.
 - **Endpoint result API, base64 fast path and input caps: done ✅**
   (2026-09-22, #114 to #133; the 0.6 endpoint result object this added is
   gone in 0.7, which returns the response JSON). Every port decodes canonical base64
@@ -532,7 +537,7 @@ for a production receipt and 0.78 to 0.87 ms for a sandbox one.
 |---|---|---|---|---|
 | 1 | One verification that yields the status, Apple's JSON for the receipt's own environment, and the `Failure` with its cause | True. On an internal error `Endpoint.respond` answers 21009 and drops the exception, so a caller's log has no stack trace | See below; the core, Java and every package | Do, as a renderer, not a fourth verify method |
 | 2 | Take the raw base64, not a request body the library parses back | True | Covered by 1 | Folded into 1 |
-| 3 | Declare the real dependency floors: jackson-core 2.16 (the pom says 2.22.2, which a BOM managing 2.21 turns into a `RequireUpperBoundDeps` failure) and the real BouncyCastle floor | True for Jackson. BouncyCastle: floor = pin = 1.86, declared for all three jars and enforced at `Verifier.create` since PR #253 (docs/evidence/2026-10-04-java-bc-floor.md) | Small for Jackson, plus a CI leg on the floor and a Dependabot rule so bumps do not undo it | Jackson: the CI leg on the floor is done (`java-jackson-floor`, `-Djackson.version=2.16.1`); no Dependabot rule, since the leg overrides the pin. BouncyCastle: done; when Dependabot moves the pin past 1.86, add a CI leg with `-Dbouncycastle.version=1.86` (floors are tested claims) |
+| 3 | Declare the real dependency floors: jackson-core 2.16 (the pom says 2.22.2, which a BOM managing 2.21 turns into a `RequireUpperBoundDeps` failure) and the real BouncyCastle floor | True for Jackson. BouncyCastle: floor 1.86, declared for all three jars and enforced at `Verifier.create` since PR #253 (docs/evidence/2026-10-04-java-bc-floor.md); the pin moved to 1.87 on 2026-12-01 | Small for Jackson, plus a CI leg on the floor and a Dependabot rule so bumps do not undo it | Jackson: the CI leg on the floor is done (`java-jackson-floor`, `-Djackson.version=2.16.1`); no Dependabot rule, since the leg overrides the pin. BouncyCastle: done; the pin is past the floor since 2026-12-01, and the CI leg on the floor is `java-bouncycastle-floor`, `-Dbouncycastle.version=1.86` |
 | 4 | A public `TestPki` builder: set the receipt type (the public `receiptPayload` always writes `ProductionSandbox`), omit `web_order_line_item_id` (always 42 today), set cancellation date (1712) and receipt expiration (21), no forced unknown attribute 9999; named setters instead of `inAppPurchase(long, String, String, String, String, String)`, where the two date strings cannot be told apart | True | About 150 lines, test-jar only, plus a sources jar for it | Do. Closes "Test signer fields" above |
 | 5 | `AppleStatus.isAppleRetryable(status, isRetryable)`: 21005, Apple's 21009 and 21100 to 21199, unless `is_retryable` is false | The class doc already says this in prose | About 20 lines | Do; decide whether other ports get it |
 | 6 | Say that `ReceiptPayload.toJson()` is not a verifyReceipt body | True. The class doc's "one vocabulary" line misled them into a wrong diff | One sentence | Do |

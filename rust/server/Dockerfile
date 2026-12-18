@@ -23,8 +23,13 @@
 # stage runs natively per platform (buildx with QEMU or native runners), so
 # the full build precompiles for the platform's own baseline target.
 
-# rust:1.99.1-slim-trixie
-FROM rust:1.99.1-slim-trixie@sha256:ea0999ff67355d958b8799b6751c879a6d770076d26047dca66f6e51e77930d3 AS build
+# rust:1.100.1-slim-trixie, the index Docker Hub lists as pushed
+# 2026-12-01T01:44Z (image config created 2026-11-30T20:18Z). The tag is
+# rebuilt about weekly, so its newest digest is soon inside the cooldown
+# again and image-age-check may report its age as unknown. Checked by hand
+# as that warning asks: seven days old on 2026-12-08, and the index fetched
+# by digest hashes to this pin and sets RUST_VERSION=1.100.1.
+FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
 ARG COMPONENT_SHA256
 ARG TARGETARCH
 WORKDIR /src
@@ -50,7 +55,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends binutils musl-t
 # gcr.io/distroless/static-debian13:nonroot: no shell, no package manager,
 # no libc (the binary needs none), uid 65532. Shared by the two final
 # stages below, which differ only in where the binary comes from.
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:25ac8f0c3b2334a9eb05452266bd4697864a8c8ef0ef71e5e6480d7f92868329 AS runtime
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS runtime
 ARG VERSION=unknown
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="aprv-server" \

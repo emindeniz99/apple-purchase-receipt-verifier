@@ -78,12 +78,16 @@ run built (`rust-wasm`), never one from an earlier run.
 
 | Line | Type | Status | Ends | CI |
 |---|---|---|---|---|
-| 8.0 | LTS | active | 2026-11-10 | `dotnet` (ubuntu, windows, macOS), `dotnet-checks` (smoke-nuget) |
-| 9.0 | STS | active | 2026-11-10 | `dotnet`, `dotnet-checks` (dotnet-trim) |
+| 8.0 | LTS, floor | ended | 2026-11-10 | `dotnet` (ubuntu, windows, macOS), `dotnet-checks` (smoke-nuget) |
 | 10.0 | LTS | active | 2028-11-14 | `dotnet`, `dotnet-fuzz` |
+| 11.0 | STS | active | 2028-11-14 | `dotnet`, `dotnet-checks` (dotnet-trim) |
 | netstandard2.0 | floor | n/a | while the library ships it | `dotnet-checks` (dotnet-mono) |
 
-.NET 11 ships in November 2026, the same day 8 and 9 end.
+8.0 is a floor (rule 2): `net8.0` is the newer of the library's two target
+frameworks, the asset a .NET 8 or later consumer loads. .NET 11 shipped on
+2026-11-10, the day 8 and 9 ended, and took 9.0's place in the test
+projects and the trim sample. The 11.0 SDK is the one that writes every
+`packages.lock.json` (CONTRIBUTING.md).
 
 ### Node
 
@@ -149,8 +153,9 @@ are not tested.
 |---|---|---|---|---|
 | 4.0 | active | 2026-12-31 | 17 to 25 | `java-spring-boot` (17, 21, 25) |
 | 4.1 | active | 2027-07-31 | 17 to 26 | `java-spring-boot` (17, 21, 25) |
+| 4.2 | active | not yet published | 17 and later | `java-spring-boot` (17, 21, 25), from 4.2.0 |
 
-When 4.0 ends, drop its leg; when 4.2 ships, add it.
+When 4.0 ends, drop its leg.
 
 ### Go
 
@@ -185,8 +190,9 @@ Ruby 4.1 ships in December 2026. 0.7 raised the floor from 3.1 to 3.3 for
 | 8.3 | security | 2027-12-31 | `php` |
 | 8.4 | active | 2028-12-31 | `php` (also over HTTP), `php-symfony-process-8`, `php-checks` (php-static), `php-fuzz` |
 | 8.5 | active | 2029-12-31 | `php` |
+| 8.6 | active | 2030-12-31 | `php` |
 
-PHP 8.6 ships in November 2026. 0.7 raised the floor from 8.1 to 8.2 for
+PHP 8.6 shipped on 2026-11-19. 0.7 raised the floor from 8.1 to 8.2 for
 `readonly class` (rule 2), and 8.1, past EOL, left the matrix with it. The
 PHP jobs run against the static Linux `aprv` binary the same CI run built.
 
@@ -197,7 +203,7 @@ Rust supports the current stable only.
 | Line | Status | CI |
 |---|---|---|
 | 1.85.0 | floor (`rust-version`) | `rust` |
-| 1.99.1 | the pinned toolchain that builds `aprv.wasm` and `aprv-server` (`rust/rust-toolchain.toml`) | `rust-wasm`, `rust-wasm-checks`, `aprv-server` |
+| 1.100.1 | the pinned toolchain that builds `aprv.wasm` and `aprv-server` (`rust/rust-toolchain.toml`) | `rust-wasm`, `rust-wasm-checks`, `aprv-server` |
 | stable | active | `rust`, `rust-lint`, `rust-supply-chain`, `rust-fuzz` (nightly), `smoke-crates` (held with crates.io) |
 | beta | next stable | `rust` |
 
@@ -225,7 +231,7 @@ WasmKit sets.
 
 | Line | Status | CI |
 |---|---|---|
-| 6.3 | floor | `swift` (Linux container), `swift-crypto-floor`, `swift-macos`, `swift-ios`, `swift-format`, `swift-fuzz`, `smoke-swiftpm` |
+| 6.3 | floor | `swift` (Linux container), `swift-crypto-floor`, `swift-wasmkit-floor`, `swift-macos`, `swift-ios`, `swift-format`, `swift-fuzz`, `smoke-swiftpm` |
 | 6.4 | current | `swift` (Linux container) |
 
 ## Platforms per package
@@ -322,14 +328,12 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| October 2026 | Python 3.15 joins `python:` and `python-musl` | ci.yml `python` jobs |
-| November 2026 | .NET 11 joins `dotnet-version:` and the test projects' `TargetFrameworks` | ci.yml `dotnet` jobs, `dotnet/tests/*/*.csproj` |
-| November 2026 | PHP 8.6 joins `php:` | ci.yml `php` job |
+| January 2027 | Spring Boot 4.0 leaves `boot:` after its end on 2026-12-31 (4.2 joined on 2026-12-08) | ci.yml `java-spring-boot`, `java-wasm-consumers` |
 | Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |
 
 Vendor ends that change nothing here, because floors stay: Java 17 at Oracle
-on 2026-09-30, .NET 8 and 9 on 2026-11-10, PHP 8.2
+on 2026-09-30, .NET 8 on 2026-11-10, PHP 8.2
 on 2026-12-31.

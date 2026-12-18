@@ -101,8 +101,8 @@ decoded last.** Each line is check → attack it stops → `Reason` on failure:
    flooding, and an attacker's 16384-bit RSA key costing seconds to decode,
    even one signed by a developer certificate → `MALFORMED` over the cap;
    strangers are just ignored
-5. PKIX chain from the signer to a pinned root, valid at the instant, at
-   most 7 below the root (BouncyCastle's path builder refuses an eighth) →
+5. PKIX chain from the signer to a pinned root, valid at the instant, of
+   any length the cap of step 4 admits →
    forged, foreign or expired chains →
    `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE`
 6. Marker OIDs on leaf and intermediate → a developer certificate signing

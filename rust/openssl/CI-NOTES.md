@@ -9,7 +9,7 @@ here; the workflow files belong to the integration of this branch.
    rust`** (or `rust/ffi`, `rust/fuzz`), as the jobs do today.
    `rust/.cargo/config.toml` sets `OPENSSL_CONFIG_DIR`, and Cargo reads it
    by working directory only.
-2. **The default build compiles OpenSSL 4.0.3 from source** (openssl-src,
+2. **The default build compiles OpenSSL 4.0.4 from source** (openssl-src,
    about 5 to 7 minutes on two cores, once per cache key). It needs `perl`,
    `make` and a C compiler, all on the GitHub Linux and macOS images. Test
    jobs keep caching `target/` (publish jobs still never cache).
@@ -90,12 +90,18 @@ here; the workflow files belong to the integration of this branch.
 
 ## Dependabot
 
-14. `rust/vendor/openssl-sys` is a patched copy of openssl-sys 0.9.117. A
-    Dependabot bump of `openssl-sys` past 0.9.117 leaves the patch unused
+14. `rust/vendor/openssl-sys` is a patched copy of openssl-sys 0.9.118. A
+    Dependabot bump of `openssl-sys` past 0.9.118 leaves the patch unused
     and brings back openssl-src 300.x, which the build refuses. Ignore
     `openssl-sys` (and keep `openssl-src` on 400.x) in the three cargo
     ecosystems; move it with `rust/vendor/refresh-openssl-sys.sh`, which
     downloads the release, checks its SHA-256 and changes the one line.
+    A bump of the `openssl` crate does the same when its own openssl-sys
+    floor passes the copy: openssl 0.10.82 needs openssl-sys 0.9.118, and
+    Dependabot's #561 resolved that from crates.io, put the copy under
+    `[[patch.unused]]` and failed every rust leg on OpenSSL 3.6. Refresh
+    the copy first, then `cargo update -p openssl-sys` points the lock
+    back at it.
 15. `aprv-openssl` imports `ForeignType` and `ForeignTypeRef` from
     foreign-types 0.3 to reach the raw pointers behind the openssl crate's
     `X509` and CMS types. Those types implement the traits of the
