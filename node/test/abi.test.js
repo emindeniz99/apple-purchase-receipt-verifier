@@ -285,7 +285,14 @@ test('the facade copies at most one byte over the cap, and the module still answ
     ready().verifyReceiptEndpoint('sandbox', now(), utf8.encode(body)),
   );
 
-  // Linear memory holds the capped copy, not the 4 MiB input.
+  // Linear memory holds the capped copy, not the 4 MiB input. The whole
+  // input's growth is compared with the capped one's, not with 4 MiB: an
+  // instance grows by an input's size less whatever init left free at the
+  // top of its heap, and that moves with the build. The 4 MiB input grew
+  // the 0.13.0 module by 64 pages; it grows by 63 a module whose init
+  // also reads the built-in revocation list. Both instances start from
+  // the same state, so the two growths differ by the bytes the cap cut
+  // off, to the page.
   const grown = (bytes) => {
     let memory;
     const b = ready(DEFAULTS, { onCore: (instance) => (memory = instance.exports.memory) });
@@ -294,8 +301,13 @@ test('the facade copies at most one byte over the cap, and the module still answ
     return memory.buffer.byteLength - before;
   };
   const MiB = 1024 * 1024;
-  assert.ok(grown(inputBytes(huge, max)) < 4 * MiB, 'the capped input grows memory by under 4 MiB');
-  assert.ok(grown(utf8.encode(huge)) >= 4 * MiB, 'the whole input would have grown it by 4 MiB');
+  const PAGE = 65536;
+  const capped = grown(inputBytes(huge, max));
+  assert.ok(capped < 4 * MiB, 'the capped input grows memory by under 4 MiB');
+  assert.ok(
+    grown(utf8.encode(huge)) - capped >= huge.length - max - PAGE,
+    'the whole input would have grown it by the megabyte the cap cut off',
+  );
 });
 
 test('an input of exactly the cap is passed whole; one code point over it is not', async () => {
