@@ -2827,17 +2827,57 @@ checks later".
     root the caller parsed with BouncyCastle is re-encoded before Java
     sees it, so its issuer id is computed over DER; the JDK's parser
     keeps the original bytes.
-  - **Open, not decided** (found 2026-12-18, merging `main` into the
-    branch): a list signed by an accepted issuer that holds a time
-    BouncyCastle refuses as it reads it. Java decodes the whole list
-    before any field, so the configuration does not build. The core
-    refuses only for `thisUpdate`; it ignores the list for `nextUpdate`
-    and holds it for a `revocationDate`, which it never reads. Measured
-    with 30 February, which 1.87, the pin since 2026-12-01, refuses and
-    1.86 rolled into March: under 1.86 Java builds with all three lists,
-    the one the core refuses included. No shared case holds such a
-    list, revocation.md §4 names neither time, and Apple's four lists
-    carry none ([the merge probes][revmerge]).
+  - A list signed by an accepted issuer whose times or lengths OpenSSL
+    and BouncyCastle read differently. **Recorded and accepted for
+    0.14.0, to be revisited** (owner, 2026-12-18; ROADMAP.md,
+    "Revocation (0.14.0): open after #535"). Found on 2026-12-18 while
+    merging `main` into the branch, and listed here as open until a
+    review the same day minted 30 such lists from a test PKI and ran
+    each through the core and through Java under BouncyCastle 1.87, the
+    pin, and 1.86, the tested floor. Twenty-one answer alike under both
+    releases and nine differ ([the list shapes][revshapes]). The
+    difference is older than 1.87: eight of the nine rows differ under
+    1.86 too. Three kinds:
+    - *Java refuses a list the core builds with.* Java decodes the
+      whole list before any field, and BouncyCastle refuses a time it
+      cannot read. The core refuses only for `thisUpdate`. A
+      `nextUpdate` that does not read puts the list outside the
+      profile, so the core ignores it; the core never reads a
+      `revocationDate`, so it holds the list and revokes. Under both
+      releases: a month of 13, or thirteen letters, in a
+      `revocationDate` (the core holds the list) or in `nextUpdate`
+      (the core ignores it), and a 15-octet GeneralizedTime
+      `nextUpdate` that ends in a letter other than `Z` (ignored).
+      Under 1.87 alone: 30 February in a `revocationDate` and
+      29 February 2027 in `nextUpdate`, which 1.86 rolls into March.
+    - *Java holds a list the core ignores, and the verify verdict
+      changes.* A `nextUpdate` written as the GeneralizedTime
+      `20270101000000.0`, a fraction and no zone, does not read in
+      OpenSSL: the core ignores the list, and a certificate the list
+      names verifies. BouncyCastle reads it under both releases, so
+      Java holds the list and answers `CERTIFICATE_REVOKED`. Under 1.86
+      the 29 February 2027 `nextUpdate` is a second such row: Java
+      rolls it to 1 March, holds the list and revokes. Also under 1.86,
+      Java builds with a list whose `thisUpdate` is 30 February, which
+      the core refuses ([the merge probes][revmerge]).
+    - *A BER indefinite length inside the list,* on
+      `revokedCertificates`. OpenSSL reads it, so the core holds the
+      list and revokes; Java refuses the list under both releases.
+
+    Accepted because every row needs a list signed by a configured root
+    or an accepted issuer (revocation.md §4), which under the default
+    roots means Apple, and Apple's four lists as downloaded on
+    2026-12-18 hold none of these shapes: both implementations build
+    around them and state the same `revocationValidUntil`, and the
+    refresh tool, which refuses a time outside the RFC 5280 form and an
+    indefinite length, read all four that day. Nothing unsigned changes
+    a verdict. R20's rule calls a divergence that changes an
+    Apple-signed input's verdict a bug, and the second kind is one:
+    given such a list from Apple, a receipt whose signer the list names
+    verifies in the core and is revoked in Java. It stays for now
+    on the owner's decision, with no case made port-defined, since no
+    shared case holds such a list. The fix is one rule for both
+    implementations, with shared cases for the nine rows.
 - **Cases:** 105 shared cases under `revocation/` in
   `fixtures/cases.json` (schema version 3), from the test PKI that
   `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
@@ -2924,6 +2964,7 @@ One table for everything the plan measured or considered and rejected.
 [enumlift]: ../evidence/2026-11-02-abi-0.2-enum-lift.md
 [revsurvey]: ../evidence/2026-11-05-apple-revocation-survey.md
 [revmerge]: ../evidence/2026-12-18-revocation-merge-with-main.md
+[revshapes]: ../evidence/2026-12-18-revocation-merge-with-main/list-shapes/README.md
 [api07]: ../design/0.7-api.md
 [cms]: ../evidence/2026-09-26-openssl-cms-everywhere.md
 [dotnet]: ../evidence/2026-09-26-dotnet-wasmtime.md

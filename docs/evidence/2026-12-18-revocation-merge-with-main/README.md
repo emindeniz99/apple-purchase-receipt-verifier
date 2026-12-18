@@ -10,6 +10,7 @@
 | `corelists.mjs` | The same question for the core module. |
 | `AppleListsProbe.java`, `coreapple.mjs` | Do both implementations build around Apple's four lists as downloaded, with the default roots, and state the same `revocationValidUntil`? |
 | `probe-output.txt` | The output of all of them. |
+| `list-shapes/` | Which of 30 signed lists, each with one time, reason code or length out of the ordinary, do the core and Java answer alike? Its own README lists the files and the commands. |
 
 Reproduce, from `$REPO` at the merge commit. `$SCRATCH` holds every
 output.

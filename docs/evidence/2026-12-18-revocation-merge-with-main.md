@@ -77,10 +77,74 @@ nor an unreadable `revocationDate`. Only an issuer the configuration
 accepts can sign one. Apple's four lists as downloaded on 2026-12-18
 carry no such date: the core and Java, under both releases, build around
 them and state the same `revocationValidUntil`, 2026-12-31T20:46:18Z
-(`AppleListsProbe.java`, `coreapple.mjs`). Not decided: DECISIONS.md R47
-lists it as open.
+(`AppleListsProbe.java`, `coreapple.mjs`). DECISIONS.md R47 listed this
+as open until the wider result below.
 
-Not measured: a month of 13 and the other values both releases refuse.
-`rawTime` in the generator reads its text with BouncyCastle, so the
-scratch copy cannot write them. By `TimeProbe.java` Java refuses such a
-list under either release, as it does the 30 February ones under 1.87.
+Not measured by these probes: a month of 13 and the other values both
+releases refuse. `rawTime` in the generator reads its text with
+BouncyCastle, so the scratch copy cannot write them. By `TimeProbe.java`
+Java refuses such a list under either release, as it does the
+30 February ones under 1.87. The next section measures them.
+
+## Thirty list shapes
+
+A review of the pull request the same day asked the wider question: which
+signed lists do the two implementations answer differently, under either
+BouncyCastle release? It minted 30 lists from the Rust test PKI, each the
+same control list with one time, reason code or length out of the
+ordinary, and ran each through the core (`core_probe.rs`) and through
+Java (`JProbe.java`). Each probe builds a configuration around one list
+and verifies a receipt whose signer the list names. The lists, the three
+output files and all 30 rows are in `list-shapes/`. Twenty-one rows are
+the same in the core and under both releases. Nine differ:
+
+| Row | The list's odd field | Core | Java, 1.86 | Java, 1.87 |
+|---|---|---|---|---|
+| 02 | `revocationDate`, month 13 | held, revoked | refused | refused |
+| 03 | `revocationDate`, 30 February | held, revoked | held, revoked | refused |
+| 04 | `nextUpdate`, month 13 | ignored, ok | refused | refused |
+| 05 | `nextUpdate` `20270101000000.0` | ignored, ok | held, revoked | held, revoked |
+| 09 | `nextUpdate`, thirteen letters | ignored, ok | refused | refused |
+| 19 | `revokedCertificates`, indefinite length | held, revoked | refused | refused |
+| 21 | `nextUpdate` `20270101000000Q` | ignored, ok | refused | refused |
+| 22 | `revocationDate`, thirteen letters | held, revoked | refused | refused |
+| 30 | `nextUpdate`, 29 February 2027 | ignored, ok | held, revoked | refused |
+
+"Refused" means the configuration does not build. "Ignored" means it
+builds, states no `revocationValidUntil` and the receipt verifies.
+
+The 30 February finding above is one case of something older than the
+1.87 pin. Under 1.86, the tested floor, Java already refuses six lists
+the core builds with (rows 02, 04, 09, 19, 21, 22). The difference also
+runs the other way, and there the verdict changes. Row 05's `nextUpdate`
+has a fraction and no zone. OpenSSL does not read it, so the core
+ignores the list and the listed certificate verifies; BouncyCastle reads
+it, so Java holds the list and answers `CERTIFICATE_REVOKED`. Under 1.86
+row 30 does the same, because that release rolls 29 February 2027 into
+1 March. Row 19 is a third kind: a BER indefinite length inside the
+list, which OpenSSL reads and Java refuses.
+
+Two rows that agree show how far docs/design/revocation.md §4's "without
+seconds or without a zone" reaches. Row 08's `thisUpdate` is the UTCTime
+`2611040000+0000`, with no seconds, and both implementations build with
+it. Both enforce the sentence through the length floors alone (13 octets
+for a UTCTime, 15 for a GeneralizedTime), and row 05 has no zone and is
+refused by neither.
+
+Every row needs a list signed by a configured root or an accepted
+issuer. Apple's four lists hold none of these shapes: the probes above
+build around them, and `tools/refresh-apple-revocations.mjs`, which
+refuses a time outside the RFC 5280 form and an indefinite length, read
+all four on 2026-12-18.
+
+The owner decided the same day to leave both implementations as they are
+for 0.14.0 and to record the divergence (DECISIONS.md R47); ROADMAP.md
+holds the rule that would close it.
+
+All three output files came out again byte for byte from the committed
+lists, after that day's refresh of the built-in list, with Rust 1.100.1
+and OpenJDK 21.0.13. The lists themselves cannot be minted again: the
+review kept neither the test that wrote them nor the PKI's keys
+(`list-shapes/README.md`). Not measured: a JWS in place of the receipt,
+and the same shapes on a root's list, where they decide whether an
+issuer is accepted.

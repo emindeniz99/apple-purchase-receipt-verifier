@@ -250,6 +250,24 @@ that ships it.
   up. It touches `rust/ffi/src/lib.rs`, the committed header
   (`cbindgen.toml`, `check-header.sh`), `exported-symbols.txt`, the tests,
   the C++ and ctypes examples and `rust/ffi/README.md`.
+- **One rule for a list's times and lengths (owner, 2026-12-18: recorded
+  for 0.14.0, revisit).** The core and Java answer nine of 30 signed list
+  shapes differently, and on one the verify verdict changes: the core
+  ignores a list whose `nextUpdate` is `20270101000000.0` and Java revokes
+  through it (DECISIONS.md R47;
+  docs/evidence/2026-12-18-revocation-merge-with-main/list-shapes/). Each
+  needs a list signed by an accepted issuer, and Apple's lists hold none.
+  The rule to write, for both implementations: refuse, as not a DER CRL, a
+  list whose `thisUpdate`, `nextUpdate` or any `revocationDate` does not
+  read, or that uses a length DER does not allow. It ships with shared
+  cases for the nine shapes and for a `thisUpdate` of 30 February, which
+  Java under BouncyCastle 1.86 builds with and the core refuses.
+  revocation.md §4 already says a time "without seconds or without a
+  zone" makes a list not a DER CRL. Both implementations meet that only
+  through the length floors, a UTCTime under 13 octets and a
+  GeneralizedTime under 15: the UTCTime `2611040000+0000` has no seconds
+  and builds in both, and the zoneless `20270101000000.0` is refused by
+  neither. The rule settles what §4 means there, and the cases pin it.
 - **`aprv-server` managed mode keeps the last value of a repeated key** in
   its configuration line before `init` sees it, so a duplicate is not
   refused the way the module refuses one. Found in passing; not fixed.
