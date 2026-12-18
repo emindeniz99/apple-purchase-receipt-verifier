@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "AprvWasm", targets: ["AprvWasm"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftwasm/WasmKit.git", exact: "0.5.0"),
+        .package(url: "https://github.com/swiftwasm/WasmKit.git", exact: "0.5.1"),
     ],
     targets: [
         .target(

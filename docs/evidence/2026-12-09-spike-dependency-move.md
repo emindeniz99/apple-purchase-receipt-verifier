@@ -246,6 +246,37 @@ each spike reports results for.
 | Date | Spike | Manifest | Dependency | From | To | Built here |
 |---|---|---|---|---|---|---|
 | 2026-12-15 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | System.Text.Json (netstandard2.0 only) | `11.0.0` | `11.0.1` | built (.NET SDK 11.0.101) |
+| 2026-12-18 | 2026-09-25-rust-core-spikes | `enterprise/spring-boot/boot-jni/pom.xml` | tomcat.version (org.apache.tomcat.embed:tomcat-embed-*) | `11.0.29` | `11.0.30` | not built: needs the spike's own binding jar |
+| 2026-12-18 | 2026-09-25-rust-core-spikes | `enterprise/spring-boot/boot-uniffi/pom.xml` | tomcat.version (org.apache.tomcat.embed:tomcat-embed-*) | `11.0.29` | `11.0.30` | not built: needs the spike's own binding jar |
+| 2026-12-18 | 2026-09-25-rust-core-spikes | `javadoc-screenshot/package.json` | playwright-core | `^1.65.2` | `^1.66.0` | resolves (npm 10) |
+| 2026-12-18 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261201.1` | `^1.20261209.1` | resolves (npm 10) |
+| 2026-12-18 | 2026-09-26-endive-build-time-jvm | `lib/pom.xml` | endive.version (run.endive:runtime, endive-compiler-maven-plugin) | `1.3.0` | `1.3.1` | built (the repository's aprv.wasm as the module) |
+| 2026-12-18 | 2026-09-26-endive-build-time-jvm | `trap/pom.xml` | endive.version (run.endive:runtime, endive-compiler-maven-plugin) | `1.3.0` | `1.3.1` | built (trap.wat assembled with wabt) |
+| 2026-12-18 | 2026-09-26-ruby-wasmtime | `gem/aprv_wasm_spike.gemspec` | wasmtime gem (exact; missed on 2026-12-09) | `= 48.0.1` | `= 50.0.0` | not run: the gem exists on RubyGems (2026-10-28) and is what `ruby/` requires |
+| 2026-12-18 | 2026-09-26-swift-wasmkit | `AprvWasm/Package.swift` | WasmKit (exact) | `0.5.0` | `0.5.1` | not built: no Swift toolchain |
+| 2026-12-18 | 2026-09-26-wasm-abi-v1 | `endive/pom.xml` | endive.version (run.endive:runtime, endive-compiler-maven-plugin) | `1.3.0` | `1.3.1` | built (the repository's aprv.wasm as the module) |
+| 2026-12-18 | 2026-09-26-wasm-abi-v1 | `scripts/endive.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-26-wasm-speed | `scripts/bench.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-26-wasm-speed | `scripts/endive-parity.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-26-wasm-speed | `scripts/nistp-endive.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-26-wasm-speed | `scripts/scale.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-29-canonical-abi-final | `hosts/endive/pom.xml` | endive.version (run.endive:runtime, endive-compiler-maven-plugin) | `1.3.0` | `1.3.1` | built (the repository's aprv.wasm as the module) |
+| 2026-12-18 | 2026-09-29-canonical-abi-final | `hosts/wasmkit/Package.swift` | WasmKit (exact) | `0.5.0` | `0.5.1` | not built: no Swift toolchain |
+| 2026-12-18 | 2026-09-29-canonical-abi-final | `scripts/endive.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-09-29-canonical-abi-spike | `hosts/endive/pom.xml` | endive.version (run.endive:runtime, endive-compiler-maven-plugin) | `1.3.0` | `1.3.1` | built (the repository's aprv.wasm as the module) |
+| 2026-12-18 | 2026-09-29-canonical-abi-spike | `scripts/endive.sh` | Endive jar paths (run.endive:runtime, wasm) | `1.3.0` | `1.3.1` | not run |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | time-tz | `=2.0.0` | `=4.1.1` | checked |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/chrono-tz-filtered-config/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/chrono-tz-filtered-dyn/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/chrono-tz-filtered/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/chrono-tz-full-dyn/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/chrono-tz-full/Cargo.toml` | chrono | `=0.4.45` | `=0.4.46` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/jiff-posix/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/jiff-static/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/jiff-tzif/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked (host target only) |
+| 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/time-tz/Cargo.toml` | time-tz | `=2.0.0` | `=4.1.1` | checked (host target only) |
 
 ## Where this stops holding
 

@@ -11,5 +11,5 @@ Gem::Specification.new do |s|
   s.license = "MIT"
   s.required_ruby_version = ">= 3.1"
   s.files = ["lib/aprv_wasm.rb", "lib/aprv_wasm/aprv.wasm"]
-  s.add_dependency "wasmtime", "= 48.0.1"
+  s.add_dependency "wasmtime", "= 50.0.0"
 end
