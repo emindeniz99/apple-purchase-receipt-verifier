@@ -620,15 +620,16 @@ lists of 1 MiB each and 100,000 entries in all.
 *What it does not do.* These limits are stated in the contract (§11) and
 hold for every package:
 
-- **The built-in list starts empty for APRV's chains.** On 2026-11-05 it
-  holds nineteen entries, one on Apple Root CA's list and eighteen on WWDR
-  G6's. None is a certificate APRV has seen on a genuine chain: the Apple
-  Root CA entry is not a WWDR intermediate, and neither the current JWS
-  signing leaf nor any receipt signer in `fixtures/` is listed. A list
-  carries only serials, so what the eighteen WWDR G6 certificates were is
-  not known here; they are keyCompromise entries from 2026. It protects
-  against what Apple revokes next, not against anything known to sign
-  App Store data today.
+- **The built-in list starts empty for APRV's chains.** On 2026-12-18 it
+  holds twenty entries, one on Apple Root CA's list and nineteen on WWDR
+  G6's; it held nineteen when it was first written on 2026-11-05, and
+  Apple revoked one more WWDR G6 certificate on 2026-11-23. None is a
+  certificate APRV has seen on a genuine chain: the Apple Root CA entry
+  is not a WWDR intermediate, and neither the JWS signing leaf nor any
+  receipt signer in `fixtures/` is listed. A list carries only serials,
+  so what the nineteen WWDR G6 certificates were is not known here; they
+  are keyCompromise entries from 2026. It protects against what Apple
+  revokes next, not against anything known to sign App Store data today.
 - **It moves at the speed of releases.** A revocation reaches a consumer
   through the weekly `apple-revocation-watch` workflow, a pull request, a
   release and the consumer's upgrade. Apple's CDN caches each list for an

@@ -110,7 +110,7 @@ class RevocationTest {
         assertNull(AppleRevocations.certificate("certs/AppleRootCA-G3.cer"));
     }
 
-    /** The compiled-in list reads as the file says: four issuers in order, nineteen entries. */
+    /** The compiled-in list reads as the file says: four issuers in order, twenty entries. */
     @Test
     void theBuiltInListReadsAsDocumented() {
         BuiltInRevocations apple = BuiltInRevocations.apple();
@@ -132,9 +132,9 @@ class RevocationTest {
         assertNull(apple.issuers.get(1).certificate);
         assertNotNull(apple.issuers.get(2).certificate);
         assertNotNull(apple.issuers.get(3).certificate);
-        assertEquals(new BigInteger("0857", 16), apple.issuers.get(3).newestNumber);
+        assertEquals(new BigInteger("08AB", 16), apple.issuers.get(3).newestNumber);
         assertNull(apple.issuers.get(0).newestNumber);
-        assertEquals(19, apple.revoked.size());
+        assertEquals(20, apple.revoked.size());
         assertTrue(apple.revoked.contains(BuiltInRevocations.key(APPLE_ROOT_CA, "3EDF4E5729AECD39")));
         assertTrue(apple.revoked.contains(BuiltInRevocations.key(WWDR_G6, "37D34791D02A56160329892A81C5A0EA")));
     }

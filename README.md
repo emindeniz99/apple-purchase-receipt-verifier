@@ -346,7 +346,7 @@ count, all checked offline:
 
 - **The built-in list**, `certs/revocations.json`, compiled into the core
   and into Java. It is always on and is updated by releases. On
-  2026-11-05 none of its nineteen entries is a certificate seen on a
+  2026-12-18 none of its twenty entries is a certificate seen on a
   genuine App Store chain; it is there for what Apple revokes next.
 - **Apple's lists**, which you download yourself and pass in `Config`
   (`revocationLists`). Each `Verifier` reports the URLs to fetch

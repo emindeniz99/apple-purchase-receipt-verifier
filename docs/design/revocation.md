@@ -185,9 +185,11 @@ certificates as base64), pinned byte for byte to `certs/` by `RevocationTest`. F
 - `rust/certs/` mirrors `certs/` recursively (`revocation-issuers/`, `revocations.json`); `tools/check-cert-copies.mjs`
   walks subdirectories; tests that list root certificates (`rust/server/src/roots.rs` `DEFAULT_ROOT_SHA256`) read
   only the top-level `.cer` files.
-- Shipped content on 2026-11-05: nineteen entries (one on Apple Root CA's list, eighteen on WWDR G6's). None is a
-  certificate seen on a genuine App Store chain: the Apple Root CA entry is not a WWDR intermediate on an APRV path,
-  and the current JWS signing leaf and the receipt signers in `fixtures/` are not listed. A list carries only
+- Shipped content, as refreshed on 2026-12-18: twenty entries (one on Apple Root CA's list, nineteen on WWDR G6's).
+  The file first written on 2026-11-05 held nineteen; the refresh appended one WWDR G6 entry (keyCompromise, revoked
+  on 2026-11-23) and moved `newest` to the lists of 2026-12-01 for the two roots and of 2026-12-17 for WWDR G5 and
+  G6. None is a certificate seen on a genuine App Store chain: the Apple Root CA entry is not a WWDR intermediate on
+  an APRV path, and the JWS signing leaf and the receipt signers in `fixtures/` are not listed. A list carries only
   serials, so what the WWDR G6 certificates were is not known.
 
 ## 6. Issuers of lists

@@ -890,7 +890,7 @@ mod tests {
         );
         assert!(built_in.issuers[0].certificate.is_none());
         assert!(built_in.issuers[2].certificate.is_some());
-        assert_eq!(built_in.revoked.len(), 19);
+        assert_eq!(built_in.revoked.len(), 20);
         assert!(built_in.revoked.contains(&(
             "0274fe858b04726bb2c6fd7ba73fe4c63a1d076f6eff78373bdb81498151c86e".to_owned(),
             "3EDF4E5729AECD39".to_owned()
