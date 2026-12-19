@@ -10,7 +10,7 @@ gem "rbs", "~> 4.3"
 gem "rubocop", "~> 1.93"
 gem "rubocop-minitest", "~> 0.35"
 gem "rubocop-rake", "~> 0.6"
-gem "steep", "~> 2.1"
+gem "steep", "~> 2.2"
 
 # wasmtime is the library's one runtime dependency, named here so `ruby -Ilib`
 # under this bundle (CI's bench load check) can require the library.
