@@ -2792,14 +2792,17 @@ checks later".
   its key leaked. Until then every reason but `removeFromCRL` revoked, so
   the day Apple listed a replaced signing certificate, every genuine
   receipt and JWS it had signed would have failed, on every host with
-  that list. Apple does list for such reasons: 18,267 of the 56,006
-  entries on WWDR G1's frozen list are `keyCompromise` ([the revocation
-  survey][revsurvey]). An entry with no reason, `unspecified` or an
+  that list. Apple does list for such reasons: of the 56,006 entries on
+  WWDR G1's frozen list 18,267 are `keyCompromise` ([the revocation
+  survey][revsurvey]) and the other 37,739 all `superseded`. That is
+  also the measure of the cost below: `superseded` was Apple's only other
+  label there, not a finding that a key is safe. An entry with no reason, `unspecified` or an
   unknown reason still revokes. The rule covers a leaf, an intermediate
   and an issuer of lists alike, and the built-in list takes no such
   entry; one already built in keeps revoking if Apple later relabels it.
   Accepted cost: a leaked key that Apple lists under one of the three is
-  caught only by `distrust`. Rejected: revoking on them for payloads
+  caught only by `distrust`, and the weekly watch reports each such entry
+  once so that someone judges it. Rejected: revoking on them for payloads
   dated after `revocationDate` only. The holder of a leaked key picks
   the date, so it stops nobody, and it would make both implementations
   judge a field neither uses today.
@@ -2895,7 +2898,12 @@ checks later".
     on the owner's decision, with no case made port-defined, since no
     shared case holds such a list. The fix is one rule for both
     implementations, with shared cases for the nine rows.
-- **Cases:** 147 shared cases under `revocation/` in
+- **Under BouncyCastle's `org.bouncycastle.asn1.allow_unsafe_integer`,**
+  a JVM-wide property a host may set, Java reads a reasonCode with a
+  padding octet (`0A 02 00 04`) as its value, where the core and a
+  default Java do not read it and revoke. It needs such a code in a list
+  Apple signed; recorded, not handled.
+- **Cases:** 153 shared cases under `revocation/` in
   `fixtures/cases.json` (schema version 3), from the test PKI that
   `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
   and Apple's two stale lists under `fixtures/apple-crls/`. The 1 MiB,

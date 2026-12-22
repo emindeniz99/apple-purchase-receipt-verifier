@@ -626,7 +626,7 @@ and before the payload is read. The contract is
 - **The built-in list.** `AppleRevocations` holds the repository's
   `certs/revocations.json`, compiled in, so no classpath resource can
   replace it, and it cannot be turned off. It grows with releases. On
-  2026-12-18 none of its nineteen entries is a certificate seen on a
+  2026-12-22 none of its nineteen entries is a certificate seen on a
   genuine App Store chain.
 - **Apple's lists**, passed as `revocationLists`: CRL files exactly as you
   downloaded them (DER), any order, at most 16 of 1 MiB each.

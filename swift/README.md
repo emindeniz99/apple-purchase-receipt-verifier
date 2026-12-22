@@ -339,6 +339,10 @@ A revoked certificate on the path fails the call with
 states: whoever holds a leaked key chooses that date. A missing or stale
 list never fails a call.
 
+An entry whose reason says that the certificate only went out of use
+(superseded, cessation of operation, affiliation changed) revokes nothing:
+what it signed before stays genuine. `distrust` always revokes.
+
 ```swift
 let config = Config(
     revocationLists: [crl],  // CRL files exactly as downloaded (DER)

@@ -170,6 +170,10 @@ A revoked certificate on the path fails the call with
 payload states: whoever holds a leaked key chooses that date. A missing or
 stale list never fails a call.
 
+An entry whose reason says that the certificate only went out of use
+(superseded, cessation of operation, affiliation changed) revokes nothing:
+what it signed before stays genuine. `distrust` always revokes.
+
 ```python
 from apple_purchase_receipt_verifier import Config, RevokedCertificate, Verifier
 

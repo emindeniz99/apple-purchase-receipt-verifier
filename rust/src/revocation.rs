@@ -44,10 +44,9 @@ const FRESHEST_CRL: &str = "2.5.29.46";
 const CERTIFICATE_ISSUER: &str = "2.5.29.29";
 
 /// `CRLReason` values with a meaning of their own here (RFC 5280 section
-/// 5.3.1); every other value, and none, revokes.
-/// The reasons that say a certificate went out of use, not that its key
-/// leaked. They revoke nothing (§3): what the key signed before stays
-/// genuine, and no one else holds the key.
+/// 5.3.1); every other value, and none, revokes. The first three say that a
+/// certificate went out of use and state no leak, so they revoke nothing
+/// (§3).
 const AFFILIATION_CHANGED: i64 = 3;
 const SUPERSEDED: i64 = 4;
 const CESSATION_OF_OPERATION: i64 = 5;

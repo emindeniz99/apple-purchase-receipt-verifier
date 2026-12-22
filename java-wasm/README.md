@@ -264,6 +264,9 @@ the endpoint). Here the module decides everything: the lists, issuers
 and distrust entries go to its `init` as they are (on the server engine,
 through the child's handshake), and the two reported values are what
 `init` answered (on the server engine, what `GET /v1/info` states of it).
+As in the main artifact, an entry whose reason says that the certificate
+only went out of use (superseded, cessation of operation, affiliation
+changed) revokes nothing, and `distrust` always does.
 Nothing in this jar reads a certificate or a list. To use fresh lists,
 create a new verifier and swap it in; on the server engine that starts a
 new child (or needs a `url()` server restarted with the new lists).

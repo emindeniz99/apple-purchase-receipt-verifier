@@ -238,7 +238,10 @@ $verifier->revocationValidUntil();    // ?DateTimeImmutable: alert when null or 
   the SHA-256 of the issuing CA's subject Name and public key as they
   appear in its certificate) and the serial in hex. At most 1,000.
 - A revoked certificate fails the call with `Reason::CertificateRevoked`
-  (21003 at the endpoint), before the payload is read.
+  (21003 at the endpoint), before the payload is read. An entry whose
+  reason says that the certificate only went out of use (superseded,
+  cessation of operation, affiliation changed) revokes nothing;
+  `distrust` always does.
 - `revocationValidUntil()` is the earliest `nextUpdate` of the lists held,
   or null when an expected list is missing. A stale or missing list never
   fails a call: an outage at Apple must not stop your verifications.

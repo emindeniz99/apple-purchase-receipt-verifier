@@ -343,6 +343,10 @@ A revoked certificate on the path fails the call with `CERTIFICATE_REVOKED`
 (21003 at the endpoint), whatever date the payload states: whoever holds a
 leaked key chooses that date. A missing or stale list never fails a call.
 
+An entry whose reason says that the certificate only went out of use
+(superseded, cessation of operation, affiliation changed) revokes nothing:
+what it signed before stays genuine. `distrust` always revokes.
+
 ```js
 const config = createConfig({
   revocationLists: [crlBytes],     // CRL files exactly as downloaded (DER)

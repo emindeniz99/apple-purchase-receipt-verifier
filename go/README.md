@@ -274,6 +274,10 @@ A revoked certificate on the path fails the call with
 payload states: whoever holds a leaked key chooses that date. A missing or
 stale list never fails a call.
 
+An entry whose reason says that the certificate only went out of use
+(superseded, cessation of operation, affiliation changed) revokes nothing:
+what it signed before stays genuine. `Distrust` always revokes.
+
 ```go
 config := applereceipt.NewConfig(applereceipt.ConfigOptions{
     RevocationLists:   [][]byte{crl},           // CRL files exactly as downloaded (DER)

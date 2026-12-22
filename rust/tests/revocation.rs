@@ -19,6 +19,9 @@ use openssl::sha::sha256;
 const REASON_CODE: &str = "2.5.29.21";
 const CRL_NUMBER: &str = "2.5.29.20";
 const KEY_COMPROMISE: u8 = 1;
+const AFFILIATION_CHANGED: u8 = 3;
+const SUPERSEDED: u8 = 4;
+const CESSATION_OF_OPERATION: u8 = 5;
 const CERTIFICATE_HOLD: u8 = 6;
 
 /// The issuer id of a certificate (§2): SHA-256 over its `subject` and
@@ -227,6 +230,34 @@ fn each_layer_revokes_and_names_itself_and_the_serial() {
 }
 
 #[test]
+fn a_built_in_entry_keeps_revoking_when_apple_relabels_it() {
+    // §5: a leak, once built in, is not taken back. The live list names the
+    // same certificate as out of use, which by itself revokes nothing.
+    let setup = setup();
+    let leaf = serial_hex(&setup.pki.leaf);
+    let json = setup.built_in(
+        r#"{"crlNumber":null,"thisUpdate":"2026-01-01T00:00:00Z"}"#,
+        &[(issuer_id(&setup.pki.intermediate), leaf.clone())],
+    );
+    for reason in [AFFILIATION_CHANGED, SUPERSEDED, CESSATION_OF_OPERATION] {
+        let live = |builder: ConfigBuilder| {
+            builder
+                .revocation_lists([setup.intermediate_list(1, &[&setup.leaf_serial()], reason)])
+                .revocation_issuers([common::anchor_from_der(&setup.pki.intermediate)])
+        };
+        assert_eq!(setup.verify(live(setup.builder())), Ok(()), "{reason}");
+        assert_eq!(
+            setup.verify(live(setup.builder().built_in_revocations(&json, &[]))),
+            Err((
+                Reason::CertificateRevoked,
+                format!("revoked: built-in list, serial {leaf}")
+            )),
+            "{reason}"
+        );
+    }
+}
+
+#[test]
 fn the_built_in_newest_refuses_an_older_list_and_takes_an_equal_or_newer_one() {
     let setup = setup();
     let root_name = subject(&setup.pki.root);
@@ -431,8 +462,8 @@ fn refusals_are_reported_lists_first_then_issuers_then_distrust() {
 #[test]
 fn a_revoked_added_issuer_and_its_own_list_are_set_aside_not_refused() {
     // The build has no clock (§6), so an issuer on its root's list is not
-    // accepted whatever the entry's reason, certificateHold included; only
-    // removeFromCRL lets it through. A revoked added issuer is set aside as
+    // accepted when the entry's reason revokes, certificateHold included;
+    // removeFromCRL and the three out-of-use reasons let it through. A revoked added issuer is set aside as
     // a revoked built-in one is: the configuration builds, its own list is
     // neither held nor refused, it is not an expected issuer of
     // revocationValidUntil, and its path fails on the issuer itself.
@@ -447,6 +478,9 @@ fn a_revoked_added_issuer_and_its_own_list_are_set_aside_not_refused() {
         (Some(CERTIFICATE_HOLD), Some("Apple's list")),
         (None, Some("Apple's list")),
         (Some(8), None),
+        (Some(AFFILIATION_CHANGED), None),
+        (Some(SUPERSEDED), None),
+        (Some(CESSATION_OF_OPERATION), None),
     ] {
         let root_list = list(
             &subject(&setup.pki.root),

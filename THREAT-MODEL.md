@@ -607,8 +607,9 @@ entry never does. Neither does an entry whose reason is
 `affiliationChanged`, `superseded` or `cessationOfOperation`: it says the
 certificate went out of use, not that its key leaked, and revoking on it
 would refuse every genuine payload the certificate ever signed. If Apple
-lists a leaked key under one of those three reasons, this check misses it
-and only `distrust` catches it.
+lists a leaked key under one of those three reasons, or relabels one so
+before a release has built it in, this check misses it and only
+`distrust` catches it. The weekly watch reports each such entry once.
 
 A list is authenticated by its signature, never by its transport. Only a
 configured root, a built-in WWDR issuer or an added issuer that chains to
@@ -674,8 +675,12 @@ siblings; a genuine Apple chain revoked by `distrust`:
 ignored and freshness: `revocation/stale-list-still-revokes`,
 `revocation/stale-list-passes-an-unlisted-chain`,
 `revocation/missing-list-passes`,
-`revocation/certificate-hold-on-a-stale-list-does-not-revoke`. The
-check's place: `revocation/revoked-leaf-signing-an-unreadable-payload`
+`revocation/certificate-hold-on-a-stale-list-does-not-revoke`. Reasons:
+`revocation/superseded-does-not-revoke`,
+`revocation/superseded-intermediate-verifies`,
+`revocation/superseded-leaf-in-distrust-is-revoked`,
+`revocation/unknown-reason-revokes` and their siblings. The check's
+place: `revocation/revoked-leaf-signing-an-unreadable-payload`
 and `revocation/two-signers-first-revoked-second-genuine`. Lists that
 cannot speak: `revocation/refuse-list-bad-signature`,
 `revocation/refuse-list-unknown-issuer`,

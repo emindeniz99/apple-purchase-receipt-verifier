@@ -13,7 +13,10 @@
 //   - an entry on the list and not in the file is appended, with the CRL
 //     Number of the list it was first seen on. An entry whose reason is in
 //     NOT_ADDED (a hold, a removal, or a certificate that went out of use
-//     with no word of a leaked key) is reported and never added;
+//     with no word of a leaked key) is never added. It goes into its
+//     issuer's `notAdded` with its reason, so the watch reports it once,
+//     when it appears or changes reason: distrust is then the only layer
+//     that can refuse it, and that takes someone who has judged it;
 //   - an entry in the file is never removed (the file is append-only).
 //     When it is no longer on its issuer's list it gains a `delisted`
 //     member naming the first list without it, so the watch reports a
@@ -30,8 +33,9 @@
 // neither in `issuers` nor in NOT_LIST_ISSUERS below. Exit status: 0 when
 // the file is current or the only difference is a newer list (WWDR G6's is
 // reissued daily); 1 on a new, vanished or reappearing entry, a changed
-// reason, a refused list, or an unknown WWDR intermediate; 2 on a network
-// failure or a bug in this script. Without --check it writes the file, its
+// reason, an entry not added that is new or changed, a refused list, or an
+// unknown WWDR intermediate; 2 when there is none of these but something
+// could not be read, or on a bug in this script. Without --check it writes the file, its
 // copy in rust/certs/, the file's SHA-256 pin in rust/src/roots.rs and the
 // JSON_LINES constant in Java's AppleRevocations.java, which must all
 // change together or the core and Java refuse the built-in list, and exits
@@ -439,16 +443,23 @@ export function applyList(doc, issuer, crl) {
       delete r.listedAs;
     }
   }
+  const known = new Map((issuer.notAdded ?? []).map((e) => [e.serial, e.reason]));
+  const notAdded = [];
   for (const e of crl.entries) {
     if (recordedSerials.has(e.serial)) continue;
     if (NOT_ADDED.has(e.reason)) {
-      notices.push(`${label}: ${e.serial} is listed with ${e.reason}, not added`);
+      const line = `${label}: ${e.serial} is listed with ${e.reason}, not added`;
+      if (known.get(e.serial) === e.reason) notices.push(line);
+      else changes.push(`${line}; if its key is known to have leaked, only distrust refuses it`);
+      notAdded.push({ serial: e.serial, reason: e.reason });
       continue;
     }
     changes.push(`${label}: new entry ${e.serial} (${e.reason ?? 'no reason'}, ${e.revocationDate})`);
     doc.revoked.push({ issuer: issuer.id, serial: e.serial, reason: e.reason, revocationDate: e.revocationDate, crlNumber: crl.crlNumber });
   }
   issuer.newest = { crlNumber: crl.crlNumber, thisUpdate: crl.thisUpdate };
+  if (notAdded.length > 0) issuer.notAdded = notAdded.sort((a, b) => (a.serial < b.serial ? -1 : 1));
+  else delete issuer.notAdded;
   return { changes, notices };
 }
 
@@ -548,9 +559,20 @@ export async function main(argv, { repoRoot = fileURLToPath(new URL('..', import
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const changes = [];
   const notices = [];
+  const unread = [];
   for (const issuer of doc.issuers) {
     const issuerDer = issuerCertificate(repoRoot, issuer);
-    const { bytes: der, from } = await download(issuer.list);
+    // A list that cannot be read must not hide what the others say: --check
+    // goes on and still ends with a failure. Write mode stops, as before.
+    let downloaded;
+    try {
+      downloaded = await download(issuer.list);
+    } catch (error) {
+      if (!values.check) throw error;
+      unread.push(`${issuer.name}: ${error.message}`);
+      continue;
+    }
+    const { bytes: der, from } = downloaded;
     try {
       const crl = parseCrl(der, from);
       verifyCrl(der, crl, issuerDer, from);
@@ -562,11 +584,19 @@ export async function main(argv, { repoRoot = fileURLToPath(new URL('..', import
       changes.push(`refused: ${error.message}`);
     }
   }
-  if (values.check) changes.push(...(await unknownWwdrIntermediates(doc)));
+  if (values.check) {
+    try {
+      changes.push(...(await unknownWwdrIntermediates(doc)));
+    } catch (error) {
+      unread.push(error.message);
+    }
+  }
 
   for (const line of notices) console.log(`note: ${line}`);
   for (const line of changes) console.log(`${values.check ? 'CHANGE' : 'changed'}: ${line}`);
   if (values.check) {
+    for (const line of unread) console.log(`UNREAD: ${line}`);
+    if (changes.length === 0 && unread.length > 0) return 2;
     if (changes.length === 0) console.log('certs/revocations.json matches Apple\'s lists');
     else console.log('Run node tools/refresh-apple-revocations.mjs, review the diff and open a pull request.');
     return changes.length === 0 ? 0 : 1;

@@ -133,8 +133,11 @@ impl ConfigBuilder {
     /// entries, an unknown critical extension, a repeated serial) is
     /// ignored and counts as missing. Of several lists for one issuer, the
     /// one with the highest CRL Number is kept, or, when any lacks one, the
-    /// latest `thisUpdate`. A list that is stale still revokes what it
-    /// lists, and a missing or stale list fails no call:
+    /// latest `thisUpdate`. A list revokes what it lists also when it is
+    /// stale, except an entry on hold, and never an entry whose reason says
+    /// the certificate only went out of use (superseded, cessation of
+    /// operation, affiliation changed) or was removed from the list. A
+    /// missing or stale list fails no call:
     /// [`Verifier::revocation_valid_until`](crate::Verifier::revocation_valid_until)
     /// tells. To refresh, build a new verifier (docs/design/revocation.md).
     #[must_use]

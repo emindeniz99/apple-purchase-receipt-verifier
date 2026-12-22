@@ -2751,6 +2751,12 @@
       "codec": "raw",
       "contentSha256": "20abb7a9b4ed4ecbcfd4669ed32b51c4317f2405e9de8f899180c5ea5d18d11d"
     },
+    "revocation-crl-other-reasons-revoke": {
+      "path": "generated-0.7/revocation/crl-other-reasons-revoke.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "5ef87e9da77d369f3a65500db594aba014abfa50772a0fdc8815e1166c09552c"
+    },
     "revocation-crl-revokes-first-signer": {
       "path": "generated-0.7/revocation/crl-revokes-first-signer.der",
       "role": "revocation-list",
@@ -2990,6 +2996,18 @@
       "role": "revocation-list",
       "codec": "raw",
       "contentSha256": "aee0c493c29a2985ec9483507dc5553835f2e532cd882c31901201bc448c637d"
+    },
+    "revocation-root-crl-retires-intermediate": {
+      "path": "generated-0.7/revocation/root-crl-retires-intermediate.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "37575c2e7d3321b43af6c3670e8ba87cea053ed5545777aba8f4d117b8f5d02e"
+    },
+    "revocation-root-crl-intermediate-affiliation-changed": {
+      "path": "generated-0.7/revocation/root-crl-intermediate-affiliation-changed.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "8380570e5dfc35ec2336ba6a92e65b4705af181e102a05aff12b631486885a02"
     },
     "revocation-intermediate-issuer-name-other-spelling": {
       "path": "generated-0.7/revocation/intermediate-issuer-name-other-spelling.der",
@@ -18585,6 +18603,244 @@
         "build-config",
         "positive",
         "issuer",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/unknown-reason-revokes",
+      "description": "An entry for the JWS leaf with reasonCode 7, which RFC 5280 leaves unassigned: revoked, since it does not rule a leak out (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-other-reasons-revoke"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/aa-compromise-revokes",
+      "description": "An entry for the receipt signer (serial 03) with reason aACompromise (10): revoked (\u00a73).",
+      "operation": "verifyReceipt",
+      "input": {
+        "fixture": "revocation-receipt"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-other-reasons-revoke"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "receipt",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/reason-past-the-last-assigned-revokes",
+      "description": "An entry for the leaf with serial zero with reasonCode 11, past the last code RFC 5280 assigns: revoked (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws-serial-00"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-other-reasons-revoke"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "serial",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/reason-whose-low-bits-spell-superseded-revokes",
+      "description": "An entry for the leaf with serial 0x80 with reasonCode 2^32 + 4: revoked. Folded to 32 bits it would read as superseded (4).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws-serial-80"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-other-reasons-revoke"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "serial",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/retired-intermediate-verifies",
+      "description": "The root's list names the intermediate (serial 1A) with cessationOfOperation: the JWS it leads to still verifies, and it is still accepted as an issuer of lists (\u00a73, \u00a76).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-root-crl-retires-intermediate",
+            "revocation-crl-fresh-empty"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/affiliation-changed-intermediate-verifies",
+      "description": "The root's list names the intermediate (serial 1A) with affiliationChanged: the JWS it leads to still verifies, and it is still accepted as an issuer of lists (\u00a73, \u00a76).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-root-crl-intermediate-affiliation-changed",
+            "revocation-crl-fresh-empty"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
         "new-in-0-14"
       ]
     },

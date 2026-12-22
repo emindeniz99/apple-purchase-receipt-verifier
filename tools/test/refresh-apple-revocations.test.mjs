@@ -19,6 +19,7 @@ import {
   integerHex,
   issuerCertificate,
   issuerId,
+  main,
   normaliseHex,
   parseCertificate,
   parseCrl,
@@ -212,12 +213,48 @@ test('an entry that is a hold, a removal or names no leaked key is not added', (
     { serial: '7', reason: 5 },
   ]));
   assert.deepEqual(doc.revoked.map((e) => e.serial), ['04']);
-  assert.equal(r.changes.length, 1);
-  assert.equal(r.notices.filter((n) => /not added/.test(n)).length, 5);
+  assert.equal(r.changes.filter((c) => /new entry/.test(c)).length, 1);
+  assert.equal(r.changes.filter((c) => /not added; if its key/.test(c)).length, 5);
+  assert.deepEqual(doc.issuers[0].notAdded, [
+    { serial: '02', reason: 'certificateHold' }, { serial: '03', reason: 'removeFromCRL' },
+    { serial: '05', reason: 'affiliationChanged' }, { serial: '06', reason: 'superseded' },
+    { serial: '07', reason: 'cessationOfOperation' },
+  ]);
   assert.deepEqual(doc.revoked[0], {
     issuer: ISSUER, serial: '04', reason: 'keyCompromise', revocationDate: '2026-03-06T23:59:00Z', crlNumber: '0A',
   });
   assert.deepEqual(doc.issuers[0].newest, { crlNumber: '0A', thisUpdate: '2026-11-05T13:36:46Z' });
+});
+
+test('an entry not added is a change once, again when its reason changes, and is added when it leaks', () => {
+  const doc = fresh();
+  const superseded = [{ serial: '2', reason: 4 }];
+  assert.equal(applyList(doc, doc.issuers[0], listOf('10', superseded)).changes.length, 1);
+  const again = applyList(doc, doc.issuers[0], listOf('11', superseded));
+  assert.deepEqual(again.changes, []);
+  assert.match(again.notices.join('\n'), /02 is listed with superseded, not added/);
+  assert.match(applyList(doc, doc.issuers[0], listOf('12', [{ serial: '2', reason: 5 }])).changes.join('\n'), /cessationOfOperation, not added/);
+  const leaked = applyList(doc, doc.issuers[0], listOf('13', [{ serial: '2', reason: KEY_COMPROMISE }]));
+  assert.match(leaked.changes.join('\n'), /new entry 02 \(keyCompromise/);
+  assert.deepEqual(doc.revoked.map((e) => e.serial), ['02']);
+  assert.equal(doc.issuers[0].notAdded, undefined);
+});
+
+test('--check reads every source even when one fails, and exits 2', async () => {
+  const real = globalThis.fetch;
+  const lines = [];
+  const log = console.log;
+  const asked = [];
+  globalThis.fetch = async (url) => { asked.push(String(url)); throw new Error('offline'); };
+  console.log = (line) => lines.push(line);
+  try {
+    assert.equal(await main(['--check'], { repoRoot }), 2);
+  } finally {
+    globalThis.fetch = real;
+    console.log = log;
+  }
+  assert.equal(lines.filter((line) => line.startsWith('UNREAD: ')).length, 5, lines.join('\n'));
+  assert.ok(asked.includes('http://crl.apple.com/wwdrg6.crl'));
 });
 
 test('the file is append-only: an entry dropped from a newer list stays, reported once', () => {
@@ -290,6 +327,7 @@ test('certs/revocations.json: every issuer resolves to its certificate, entries 
   ]);
   for (const issuer of doc.issuers) assert.equal(issuerId(issuerCertificate(repoRoot, issuer)), issuer.id);
   const ids = new Set(doc.issuers.map((i) => i.id));
+  for (const e of doc.issuers.flatMap((i) => i.notAdded ?? [])) assert.ok(NOT_ADDED.has(e.reason));
   for (const e of doc.revoked) {
     assert.ok(ids.has(e.issuer), `${e.serial}: unknown issuer`);
     assert.equal(normaliseHex(e.serial), e.serial);

@@ -133,7 +133,7 @@ class RevocationTest {
         assertNull(apple.issuers.get(1).certificate);
         assertNotNull(apple.issuers.get(2).certificate);
         assertNotNull(apple.issuers.get(3).certificate);
-        assertEquals(new BigInteger("08AB", 16), apple.issuers.get(3).newestNumber);
+        assertEquals(new BigInteger("08B4", 16), apple.issuers.get(3).newestNumber);
         assertNull(apple.issuers.get(0).newestNumber);
         assertEquals(19, apple.revoked.size());
         // On Apple Root CA's list for cessationOfOperation, so not built in (§5).
@@ -255,6 +255,27 @@ class RevocationTest {
         assertNotNull(failure);
         assertEquals(Reason.CERTIFICATE_REVOKED, failure.reason());
         assertEquals("x5c certificate with serial 1A is revoked: built-in list", failure.message());
+    }
+
+    /**
+     * §5: a leak, once built in, is not taken back. The live list names the
+     * same leaf as out of use, which by itself revokes nothing.
+     */
+    @Test
+    void aBuiltInEntryKeepsRevokingWhenAppleRelabelsIt() throws Exception {
+        String jws = testText("jws.jws");
+        BuiltInRevocations injected = builtIn("[]", "[{\"issuer\":\"" + TEST_INTERMEDIATE + "\",\"serial\":\"02\"}]");
+        for (String list :
+                Arrays.asList("crl-affiliation-changed.der", "crl-superseded.der", "crl-cessation-of-operation.der")) {
+            Config config =
+                    withAddedIssuer(Collections.singletonList(testBytes(list))).build();
+            assertTrue(Verifier.create(config).verifySignedData(jws).verified(), list);
+            Failure failure =
+                    new DefaultVerifier(config, injected).verifySignedData(jws).failure();
+            assertNotNull(failure, list);
+            assertEquals(Reason.CERTIFICATE_REVOKED, failure.reason(), list);
+            assertTrue(failure.message().endsWith("is revoked: built-in list"), failure.message());
+        }
     }
 
     /**

@@ -25,6 +25,7 @@ import java.util.Date;
 import java.util.List;
 import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.ASN1EncodableVector;
+import org.bouncycastle.asn1.ASN1Enumerated;
 import org.bouncycastle.asn1.ASN1GeneralizedTime;
 import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
@@ -928,6 +929,33 @@ public final class RevocationFixtures {
                         .times(FRESH_THIS, ROOT_NEXT)
                         .entry(new Entry(inter.getSerialNumber()).reason(CRLReason.superseded))
                         .build());
+        write(
+                "root-crl-retires-intermediate.der",
+                list(root, rootKeys)
+                        .number(7)
+                        .times(FRESH_THIS, ROOT_NEXT)
+                        .entry(new Entry(inter.getSerialNumber()).reason(CRLReason.cessationOfOperation))
+                        .build());
+        write(
+                "root-crl-intermediate-affiliation-changed.der",
+                list(root, rootKeys)
+                        .number(8)
+                        .times(FRESH_THIS, ROOT_NEXT)
+                        .entry(new Entry(inter.getSerialNumber()).reason(CRLReason.affiliationChanged))
+                        .build());
+
+        // Codes that must not read as one of the three: 7 (unassigned), aACompromise (10), 11 (past the last
+        // one assigned) and 2^32 + 4, whose low 32 bits spell superseded.
+        write(
+                "crl-other-reasons-revoke.der",
+                list(inter, interKeys)
+                        .number(47)
+                        .entry(new Entry(jwsSerial).raw(reasonCode(BigInteger.valueOf(7))))
+                        .entry(new Entry(receiptLeaf.getSerialNumber()).raw(reasonCode(BigInteger.TEN)))
+                        .entry(new Entry(zeroLeaf.getSerialNumber()).raw(reasonCode(BigInteger.valueOf(11))))
+                        .entry(new Entry(eightyLeaf.getSerialNumber())
+                                .raw(reasonCode(BigInteger.valueOf((1L << 32) + 4))))
+                        .build());
 
         System.out.println("issuer id, root: " + issuerId(root.getEncoded()));
         System.out.println("issuer id, intermediate: " + issuerId(inter.getEncoded()));
@@ -1071,6 +1099,11 @@ public final class RevocationFixtures {
         return new JcaX509CertificateConverter()
                 .getCertificate(
                         builder.build(new JcaContentSignerBuilder("SHA256withRSA").build(issuerKeys.getPrivate())));
+    }
+
+    /** A reasonCode extension holding any number, which {@link CRLReason} would refuse or fold. */
+    private static ASN1Encodable reasonCode(BigInteger code) throws Exception {
+        return extension(Extension.reasonCode, false, new ASN1Enumerated(code));
     }
 
     private KeyPair rsa() throws Exception {
