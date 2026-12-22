@@ -16,7 +16,7 @@ chrono = { version = "=0.4.46", default-features = false }
 chrono-tz = { version = "=0.10.4", default-features = false, features = ["filter-by-regex"] }
 jiff = { version = "=1.1.1", default-features = false, features = ["alloc", "static"] }
 tz-rs = { version = "=0.7.3" }
-tzdb_data = { version = "=0.2.6" }
+tzdb_data = { version = "=0.2.7" }
 time = { version = "0.3", default-features = false }
 time-tz = { version = "=4.1.1" }
 

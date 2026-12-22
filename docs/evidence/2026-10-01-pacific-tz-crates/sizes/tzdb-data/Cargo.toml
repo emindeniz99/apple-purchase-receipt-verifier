@@ -8,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-tzdb_data = { version = "=0.2.6" }
+tzdb_data = { version = "=0.2.7" }
 tz-rs = { version = "0.7", default-features = false }
 
 # Same as rust/Cargo.toml [profile.wasm] (opt-level 3, lto, 1 CGU, abort),

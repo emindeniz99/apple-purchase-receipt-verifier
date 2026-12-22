@@ -197,7 +197,7 @@ jobs:
       - run: .github/scripts/place-module.sh "$RUNNER_TEMP/aprv" python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
           python-version: "3.13"
           enable-cache: false
       - run: uv sync --locked
@@ -226,7 +226,7 @@ jobs:
       # The bundle, for the wasmtime gem the library runs the module on.
       # bundler-cache is off like every cache here; bundle install runs
       # from the committed Gemfile.lock.
-      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
           bundler-cache: false

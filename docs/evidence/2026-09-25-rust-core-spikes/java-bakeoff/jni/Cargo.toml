@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-22; docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 [package]
 name = "aprv-jni"
 version = "0.0.0"
@@ -10,7 +11,7 @@ name = "aprv_jni"
 
 [dependencies]
 aprv = { package = "apple-purchase-receipt-verifier", path = "$REPO/rust" }
-jni = { version = "0.22.4", default-features = false }
+jni = { version = "0.22.5", default-features = false }
 
 [profile.release]
 panic = "unwind"

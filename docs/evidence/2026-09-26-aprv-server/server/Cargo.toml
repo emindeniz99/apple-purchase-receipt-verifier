@@ -35,7 +35,7 @@ crash = []
 # B (runtime-only) is this line with no features added: "runtime" and "std"
 # only; no cranelift, winch, cache, component-model, gc, wat, async, threads,
 # profiling, coredump, addr2line, demangle, debug-builtins, pooling-allocator.
-wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "std"] }
+wasmtime = { version = "=51.0.2", default-features = false, features = ["runtime", "std"] }
 getrandom = "0.4"
 sha2 = { version = "0.11", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"], optional = true }
