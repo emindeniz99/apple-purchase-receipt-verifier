@@ -5,7 +5,8 @@
 # certificate in certs/, and fails (= notifies) on a new or vanished
 # entry, a changed reason, an entry it does not add, a list it refuses, or a WWDR intermediate on
 # Apple's PKI page that is not one of the issuers. A newer list alone is
-# written to the job summary and passes: WWDR G6's is reissued daily.
+# written to the job summary and passes: WWDR G6's is reissued daily. A
+# list past its nextUpdate fails too: nothing newer can be seen behind it.
 #
 # It only reports. The owner runs the tool without --check, reviews the
 # diff to certs/revocations.json and rust/certs/revocations.json, and
@@ -16,7 +17,9 @@ name: apple-revocation-watch
 
 on:
   schedule:
-    - cron: "17 7 * * 1" # weekly, Monday 07:17 UTC
+    # Daily, 07:17 UTC. WWDR G6's list is reissued daily and drops expired
+    # certificates, so a weekly run could miss an entry for good.
+    - cron: "17 7 * * *"
   workflow_dispatch:
 
 permissions:

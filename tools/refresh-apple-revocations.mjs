@@ -20,11 +20,11 @@
 //   - an entry in the file is never removed (the file is append-only).
 //     When it is no longer on its issuer's list it gains a `delisted`
 //     member naming the first list without it, so the watch reports a
-//     disappearance once and not every week after;
+//     disappearance once and not every day after;
 //   - a changed reason is reported and recorded. A change to
 //     a reason in NOT_ADDED leaves the entry revoked with its
 //     reason and gains a `listedAs` member naming the reason and the first
-//     list that shows it, so it is reported once and not every week after;
+//     list that shows it, so it is reported once and not every day after;
 //     `listedAs` goes, reported, when the recorded reason comes back;
 //   - `newest` moves to the downloaded list.
 //
@@ -35,7 +35,7 @@
 // reissued daily); 1 on a new, vanished or reappearing entry, a changed
 // reason, an entry not added that is new or changed, a refused list, or an
 // unknown WWDR intermediate; 2 when there is none of these but something
-// could not be read, or on a bug in this script. Without --check it writes the file, its
+// could not be read or is past its nextUpdate, or on a bug in this script. Without --check it writes the file, its
 // copy in rust/certs/, the file's SHA-256 pin in rust/src/roots.rs and the
 // JSON_LINES constant in Java's AppleRevocations.java, which must all
 // change together or the core and Java refuse the built-in list, and exits
@@ -532,6 +532,15 @@ async function unknownWwdrIntermediates(doc) {
   return found;
 }
 
+/**
+ * Why a list says nothing about today, or null: Apple reissues every list
+ * before its nextUpdate, so one past it is a frozen or replayed copy, and a
+ * new entry could be missing from it.
+ */
+export function expired(crl, now) {
+  return Date.parse(crl.nextUpdate) < now ? `the list expired at ${crl.nextUpdate}; a newer one may name more certificates` : null;
+}
+
 // ---------------------------------------------------------------- main
 
 // The pin of certs/revocations.json in rust/src/roots.rs, rewritten to
@@ -579,6 +588,8 @@ export async function main(argv, { repoRoot = fileURLToPath(new URL('..', import
       const r = applyList(doc, issuer, crl);
       changes.push(...r.changes);
       notices.push(...r.notices);
+      const stale = expired(crl, Date.now());
+      if (stale) unread.push(`${issuer.name}: ${stale}`);
     } catch (error) {
       if (!(error instanceof Refused) || !values.check) throw error;
       changes.push(`refused: ${error.message}`);

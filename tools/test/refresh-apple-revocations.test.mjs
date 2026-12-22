@@ -16,6 +16,7 @@ import {
   Refused,
   applyList,
   compareLists,
+  expired,
   integerHex,
   issuerCertificate,
   issuerId,
@@ -139,6 +140,13 @@ test('a genuine list parses and verifies; serials and the CRL Number are normali
     ['37D34791D02A56160329892A81C5A0EA', null],
   ]);
   assert.equal(crl.entries[0].revocationDate, '2026-03-06T23:59:00Z');
+});
+
+test('a list past its nextUpdate is reported, a current one is not', () => {
+  const crl = parseCrl(makeCrl({}));
+  const end = Date.parse('2026-11-19T13:36:45Z');
+  assert.equal(expired(crl, end), null);
+  assert.match(expired(crl, end + 1000), /expired at 2026-11-19T13:36:45Z/);
 });
 
 test('serial normalisation follows §2', () => {
@@ -286,7 +294,7 @@ test('a changed reason is reported and recorded; to certificateHold it is report
   assert.equal(superseded.revoked[0].reason, 'keyCompromise');
   assert.equal(superseded.revoked[0].listedAs.reason, 'superseded');
   // To certificateHold: the entry stays revoked with its reason, and the
-  // change is recorded so the weekly --check does not fail on it again.
+  // change is recorded so the daily --check does not fail on it again.
   const hold = applyList(doc, doc.issuers[0], listOf('12', [{ serial: '2', reason: HOLD }]));
   assert.match(hold.changes.join('\n'), /changed reason from keyCompromise to certificateHold; the entry stays revoked/);
   assert.equal(doc.revoked[0].reason, 'keyCompromise');
