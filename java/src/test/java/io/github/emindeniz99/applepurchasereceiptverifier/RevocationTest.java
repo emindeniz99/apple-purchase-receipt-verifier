@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -21,6 +22,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -30,8 +32,19 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.ASN1EncodableVector;
+import org.bouncycastle.asn1.ASN1Enumerated;
+import org.bouncycastle.asn1.ASN1Integer;
+import org.bouncycastle.asn1.DERBitString;
+import org.bouncycastle.asn1.DERSequence;
+import org.bouncycastle.asn1.DERTaggedObject;
+import org.bouncycastle.asn1.DERUTCTime;
 import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.Extensions;
+import org.bouncycastle.asn1.x9.X9ObjectIdentifiers;
 import org.bouncycastle.cert.X509v2CRLBuilder;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.jspecify.annotations.Nullable;
@@ -224,6 +237,57 @@ class RevocationTest {
     }
 
     /** More than 1,000 distrust entries are refused; 1,000 build. */
+    /**
+     * An unsigned list close to the size bound that repeats one extension
+     * some 65,000 times is read in linear time: it is parsed before any
+     * signature is checked, and lists come over plain HTTP. Counting the
+     * repeats once per repeat took 24 s for the reasonCode and more for the
+     * CRL Number (docs/evidence/2026-12-22-revocation-review.md).
+     */
+    @Test
+    void aRepeatedExtensionIsReadInLinearTime() throws Exception {
+        ASN1EncodableVector many = new ASN1EncodableVector();
+        ASN1EncodableVector reasons = new ASN1EncodableVector();
+        for (int i = 0; i < 65_000; i++) {
+            many.add(new Extension(Extension.cRLNumber, false, new ASN1Integer(5).getEncoded()));
+            reasons.add(new Extension(Extension.reasonCode, false, new ASN1Enumerated(1).getEncoded()));
+        }
+        byte[] numbers = unsignedList(new DERSequence(), new DERSequence(many));
+        byte[] entry = unsignedList(
+                new DERSequence(new DERSequence(new ASN1Encodable[] {
+                    new ASN1Integer(2), new DERUTCTime("261104000000Z"), new DERSequence(reasons)
+                })),
+                new DERSequence());
+        assertTrue(numbers.length < 1024 * 1024 && entry.length < 1024 * 1024);
+
+        // Tenths of a second each; the quadratic count took over ten.
+        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
+            assertEquals("its CRL Number is repeated", RevocationList.parse(numbers).unsupported);
+            RevocationList list = RevocationList.parse(entry);
+            int reason = list.entries.get("02");
+            assertTrue(RevocationList.revokes(reason), "a repeated reasonCode revokes");
+        });
+    }
+
+    /** A version 2 list with these entries and list extensions, and a signature nobody made. */
+    private static byte[] unsignedList(DERSequence revoked, DERSequence extensions) throws Exception {
+        AlgorithmIdentifier algorithm = new AlgorithmIdentifier(X9ObjectIdentifiers.ecdsa_with_SHA256);
+        return new DERSequence(new ASN1Encodable[] {
+                    new DERSequence(new ASN1Encodable[] {
+                        new ASN1Integer(1),
+                        algorithm,
+                        new X500Name("CN=nobody"),
+                        new DERUTCTime("261104000000Z"),
+                        new DERUTCTime("261118000000Z"),
+                        revoked,
+                        new DERTaggedObject(true, 0, extensions)
+                    }),
+                    algorithm,
+                    new DERBitString(new byte[] {1, 2, 3})
+                })
+                .getEncoded();
+    }
+
     @Test
     void moreThanOneThousandDistrustEntriesAreRefused() {
         List<RevokedCertificate> entries = new ArrayList<RevokedCertificate>();

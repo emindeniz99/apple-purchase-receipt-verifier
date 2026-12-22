@@ -202,6 +202,9 @@ final class RevocationList {
         boolean hasAki = false;
         BigInteger number = null;
         List<Extension> extensions = extensions(listExtensions);
+        // Counted once, outside the loop: this runs before the signature is
+        // checked, and a count per repeated extension is quadratic.
+        boolean numberRepeated = count(extensions, Extension.cRLNumber) > 1;
         for (Extension extension : extensions) {
             ASN1ObjectIdentifier oid = extension.getExtnId();
             if (oid.equals(Extension.authorityKeyIdentifier)) {
@@ -217,7 +220,7 @@ final class RevocationList {
                 // A CRL Number that is repeated, negative or does not read
                 // puts the list outside the profile, and the list then has
                 // no number for its age and for choosing the kept list.
-                if (count(extensions, oid) > 1) {
+                if (numberRepeated) {
                     unsupported = "its CRL Number is repeated";
                 } else {
                     try {
@@ -264,6 +267,7 @@ final class RevocationList {
             int reason = NO_REASON;
             List<Extension> entryExtensions =
                     extensions(entry.size() == 3 ? ASN1Sequence.getInstance(entry.getObjectAt(2)) : null);
+            boolean reasonRepeated = count(entryExtensions, Extension.reasonCode) > 1;
             for (Extension extension : entryExtensions) {
                 ASN1ObjectIdentifier oid = extension.getExtnId();
                 if (oid.equals(Extension.reasonCode)) {
@@ -271,7 +275,7 @@ final class RevocationList {
                     // as an unknown code and no reason do; only 3 to 6 and 8
                     // are treated apart, so a large value must not wrap onto them.
                     reason = UNREADABLE_REASON;
-                    if (count(entryExtensions, oid) == 1) {
+                    if (!reasonRepeated) {
                         try {
                             BigInteger code = ASN1Enumerated.getInstance(extension.getParsedValue())
                                     .getValue();
