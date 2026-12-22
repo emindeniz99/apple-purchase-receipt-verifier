@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.0](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.13.1...v0.14.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **repo:** there is a ninth reason, CERTIFICATE_REVOKED, which verifyReceipt answers as status 21003. Code that lists every reason, such as a Swift switch without a default, needs a case for it, and a .NET class that implements IVerifier needs the new members. Node's createConfig throws a TypeError for an option it does not know.
+
+### Features
+
+* **repo:** check certificate revocation offline ([576901d](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/576901d469de3059e60c00b8dee3ece56ec2ca46))
+
+
+### Bug Fixes
+
+* **java:** read a list's repeated extensions in linear time ([c281ee6](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/c281ee64b252e109c081010155811668af05eb04))
+* **node:** refuse an option createConfig does not know ([3ba181a](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/3ba181a1ff1819a810ce82314b75f5228dc2fb08))
+
 ## [0.13.1](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.13.0...v0.13.1) (2026-12-22)
 
 
