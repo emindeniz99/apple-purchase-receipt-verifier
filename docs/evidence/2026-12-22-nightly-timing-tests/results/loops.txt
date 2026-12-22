@@ -1,0 +1,222 @@
+loop.sh summaries. Shared 4-vCPU Intel Xeon @ 2.10GHz, another job's Maven build running throughout (load average 3 to 14).
+old = the two test classes at aaff4251; new = after the change. Rows starting 'digest-rh8-pinned-' and 'digest-rh8-pinned2-' are the same condition (30 runs per side).
+The new digest runs before the last edit printed an older wording of the failure message; the rule was the same.
+
+depth-rh8-normal-old run 1: pass | cap-sized nested SETs 59 deep: 416 ms
+depth-rh8-normal-old run 2: pass | cap-sized nested SETs 59 deep: 442 ms
+depth-rh8-normal-old run 3: pass | cap-sized nested SETs 59 deep: 434 ms
+depth-rh8-normal-old run 4: pass | cap-sized nested SETs 59 deep: 439 ms
+depth-rh8-normal-old run 5: pass | cap-sized nested SETs 59 deep: 415 ms
+depth-rh8-normal-old run 6: pass | cap-sized nested SETs 59 deep: 458 ms
+depth-rh8-normal-old run 7: pass | cap-sized nested SETs 59 deep: 427 ms
+depth-rh8-normal-old run 8: pass | cap-sized nested SETs 59 deep: 405 ms
+depth-rh8-normal-old run 9: pass | cap-sized nested SETs 59 deep: 418 ms
+depth-rh8-normal-old run 10: pass | cap-sized nested SETs 59 deep: 403 ms
+depth-rh8-normal-old: 10 passed, 0 failed
+depth-rh8-normal-new run 1: pass | cap-sized nested SETs 59 deep: 387 ms|cap-sized nested SETs: per level 6.3 ms from 2 to 32 deep, 4.4 ms from 32 to 59 deep; 59 deep over 2 deep 5.0
+depth-rh8-normal-new run 2: pass | cap-sized nested SETs 59 deep: 389 ms|cap-sized nested SETs: per level 5.0 ms from 2 to 32 deep, 5.3 ms from 32 to 59 deep; 59 deep over 2 deep 4.1
+depth-rh8-normal-new run 3: pass | cap-sized nested SETs 59 deep: 449 ms|cap-sized nested SETs: per level 4.9 ms from 2 to 32 deep, 7.3 ms from 32 to 59 deep; 59 deep over 2 deep 4.3
+depth-rh8-normal-new run 4: pass | cap-sized nested SETs 59 deep: 394 ms|cap-sized nested SETs: per level 6.4 ms from 2 to 32 deep, 3.9 ms from 32 to 59 deep; 59 deep over 2 deep 4.1
+depth-rh8-normal-new run 5: pass | cap-sized nested SETs 59 deep: 417 ms|cap-sized nested SETs: per level 6.0 ms from 2 to 32 deep, 5.1 ms from 32 to 59 deep; 59 deep over 2 deep 4.3
+depth-rh8-normal-new run 6: pass | cap-sized nested SETs 59 deep: 431 ms|cap-sized nested SETs: per level 6.5 ms from 2 to 32 deep, 5.4 ms from 32 to 59 deep; 59 deep over 2 deep 4.9
+depth-rh8-normal-new run 7: pass | cap-sized nested SETs 59 deep: 409 ms|cap-sized nested SETs: per level 6.6 ms from 2 to 32 deep, 5.0 ms from 32 to 59 deep; 59 deep over 2 deep 5.4
+depth-rh8-normal-new run 8: pass | cap-sized nested SETs 59 deep: 392 ms|cap-sized nested SETs: per level 5.0 ms from 2 to 32 deep, 5.5 ms from 32 to 59 deep; 59 deep over 2 deep 4.3
+depth-rh8-normal-new run 9: pass | cap-sized nested SETs 59 deep: 407 ms|cap-sized nested SETs: per level 5.0 ms from 2 to 32 deep, 6.1 ms from 32 to 59 deep; 59 deep over 2 deep 4.4
+depth-rh8-normal-new run 10: pass | cap-sized nested SETs 59 deep: 399 ms|cap-sized nested SETs: per level 4.7 ms from 2 to 32 deep, 5.6 ms from 32 to 59 deep; 59 deep over 2 deep 3.7
+depth-rh8-normal-new: 10 passed, 0 failed
+depth-j21-normal-old run 1: pass | cap-sized nested SETs 59 deep: 438 ms
+depth-j21-normal-old run 2: pass | cap-sized nested SETs 59 deep: 597 ms
+depth-j21-normal-old run 3: pass | cap-sized nested SETs 59 deep: 512 ms
+depth-j21-normal-old run 4: pass | cap-sized nested SETs 59 deep: 492 ms
+depth-j21-normal-old run 5: pass | cap-sized nested SETs 59 deep: 566 ms
+depth-j21-normal-old run 6: pass | cap-sized nested SETs 59 deep: 536 ms
+depth-j21-normal-old run 7: pass | cap-sized nested SETs 59 deep: 482 ms
+depth-j21-normal-old run 8: pass | cap-sized nested SETs 59 deep: 427 ms
+depth-j21-normal-old run 9: pass | cap-sized nested SETs 59 deep: 452 ms
+depth-j21-normal-old run 10: pass | cap-sized nested SETs 59 deep: 476 ms
+depth-j21-normal-old: 10 passed, 0 failed
+depth-j21-normal-new run 1: pass | cap-sized nested SETs 59 deep: 491 ms|cap-sized nested SETs: per level 6.5 ms from 2 to 32 deep, 6.3 ms from 32 to 59 deep; 59 deep over 2 deep 3.9
+depth-j21-normal-new run 2: pass | cap-sized nested SETs 59 deep: 525 ms|cap-sized nested SETs: per level 7.2 ms from 2 to 32 deep, 6.1 ms from 32 to 59 deep; 59 deep over 2 deep 3.6
+depth-j21-normal-new run 3: pass | cap-sized nested SETs 59 deep: 429 ms|cap-sized nested SETs: per level 5.7 ms from 2 to 32 deep, 5.0 ms from 32 to 59 deep; 59 deep over 2 deep 3.4
+depth-j21-normal-new run 4: pass | cap-sized nested SETs 59 deep: 479 ms|cap-sized nested SETs: per level 7.9 ms from 2 to 32 deep, 4.8 ms from 32 to 59 deep; 59 deep over 2 deep 4.3
+depth-j21-normal-new run 5: pass | cap-sized nested SETs 59 deep: 465 ms|cap-sized nested SETs: per level 6.0 ms from 2 to 32 deep, 5.1 ms from 32 to 59 deep; 59 deep over 2 deep 3.2
+depth-j21-normal-new run 6: pass | cap-sized nested SETs 59 deep: 528 ms|cap-sized nested SETs: per level 7.1 ms from 2 to 32 deep, 6.1 ms from 32 to 59 deep; 59 deep over 2 deep 3.5
+depth-j21-normal-new run 7: pass | cap-sized nested SETs 59 deep: 559 ms|cap-sized nested SETs: per level 5.9 ms from 2 to 32 deep, 9.3 ms from 32 to 59 deep; 59 deep over 2 deep 4.3
+depth-j21-normal-new run 8: pass | cap-sized nested SETs 59 deep: 498 ms|cap-sized nested SETs: per level 7.4 ms from 2 to 32 deep, 6.4 ms from 32 to 59 deep; 59 deep over 2 deep 4.8
+depth-j21-normal-new run 9: pass | cap-sized nested SETs 59 deep: 603 ms|cap-sized nested SETs: per level 9.5 ms from 2 to 32 deep, 7.9 ms from 32 to 59 deep; 59 deep over 2 deep 5.7
+depth-j21-normal-new run 10: pass | cap-sized nested SETs 59 deep: 486 ms|cap-sized nested SETs: per level 7.4 ms from 2 to 32 deep, 6.0 ms from 32 to 59 deep; 59 deep over 2 deep 4.8
+depth-j21-normal-new: 10 passed, 0 failed
+depth-rh8-starved-old run 1: FAIL | cap-sized nested SETs 59 deep: 2260 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2260 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 2: FAIL | cap-sized nested SETs 59 deep: 2525 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2525 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 3: FAIL | cap-sized nested SETs 59 deep: 2045 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2045 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 4: FAIL | cap-sized nested SETs 59 deep: 2116 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2116 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 5: FAIL | cap-sized nested SETs 59 deep: 2726 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2726 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 6: FAIL | cap-sized nested SETs 59 deep: 2085 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2085 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 7: FAIL | cap-sized nested SETs 59 deep: 2039 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2039 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 8: FAIL | cap-sized nested SETs 59 deep: 2340 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2340 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 9: FAIL | cap-sized nested SETs 59 deep: 2096 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2096 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old run 10: FAIL | cap-sized nested SETs 59 deep: 2194 ms| => org.opentest4j.AssertionFailedError: depth 59 took 2194 ms ==> expected: <true> but was: <false>
+depth-rh8-starved-old: 0 passed, 10 failed
+depth-rh8-starved-new run 1: pass | cap-sized nested SETs 59 deep: 2208 ms|cap-sized nested SETs: per level 32.2 ms from 2 to 32 deep, 26.5 ms from 32 to 59 deep; 59 deep over 2 deep 4.2
+depth-rh8-starved-new run 2: pass | cap-sized nested SETs 59 deep: 2150 ms|cap-sized nested SETs: per level 28.9 ms from 2 to 32 deep, 27.2 ms from 32 to 59 deep; 59 deep over 2 deep 3.9
+depth-rh8-starved-new run 3: pass | cap-sized nested SETs 59 deep: 2047 ms|cap-sized nested SETs: per level 28.3 ms from 2 to 32 deep, 22.0 ms from 32 to 59 deep; 59 deep over 2 deep 3.4
+depth-rh8-starved-new run 4: pass | cap-sized nested SETs 59 deep: 2119 ms|cap-sized nested SETs: per level 31.9 ms from 2 to 32 deep, 22.3 ms from 32 to 59 deep; 59 deep over 2 deep 3.8
+depth-rh8-starved-new run 5: pass | cap-sized nested SETs 59 deep: 2242 ms|cap-sized nested SETs: per level 31.0 ms from 2 to 32 deep, 27.2 ms from 32 to 59 deep; 59 deep over 2 deep 3.9
+depth-rh8-starved-new run 6: pass | cap-sized nested SETs 59 deep: 2106 ms|cap-sized nested SETs: per level 29.1 ms from 2 to 32 deep, 24.0 ms from 32 to 59 deep; 59 deep over 2 deep 3.6
+depth-rh8-starved-new run 7: pass | cap-sized nested SETs 59 deep: 2044 ms|cap-sized nested SETs: per level 31.1 ms from 2 to 32 deep, 21.0 ms from 32 to 59 deep; 59 deep over 2 deep 3.8
+depth-rh8-starved-new run 8: pass | cap-sized nested SETs 59 deep: 2027 ms|cap-sized nested SETs: per level 29.1 ms from 2 to 32 deep, 22.9 ms from 32 to 59 deep; 59 deep over 2 deep 3.8
+depth-rh8-starved-new run 9: pass | cap-sized nested SETs 59 deep: 2084 ms|cap-sized nested SETs: per level 30.9 ms from 2 to 32 deep, 22.3 ms from 32 to 59 deep; 59 deep over 2 deep 3.8
+depth-rh8-starved-new run 10: pass | cap-sized nested SETs 59 deep: 2164 ms|cap-sized nested SETs: per level 26.6 ms from 2 to 32 deep, 25.8 ms from 32 to 59 deep; 59 deep over 2 deep 3.2
+depth-rh8-starved-new: 10 passed, 0 failed
+digest-rh8-normal-old run 1: pass | 
+digest-rh8-normal-old run 2: pass | 
+digest-rh8-normal-old run 3: pass | 
+digest-rh8-normal-old run 4: pass | 
+digest-rh8-normal-old run 5: pass | 
+digest-rh8-normal-old run 6: pass | 
+digest-rh8-normal-old run 7: pass | 
+digest-rh8-normal-old run 8: pass | 
+digest-rh8-normal-old run 9: pass | 
+digest-rh8-normal-old run 10: pass | 
+digest-rh8-normal-old: 10 passed, 0 failed
+digest-rh8-normal-new run 1: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.9 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 3.34|1.3.36.3.3.1.2 3.00
+digest-rh8-normal-new run 2: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.0 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.48|1.3.36.3.3.1.2 2.43
+digest-rh8-normal-new run 3: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.2 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.35|1.3.36.3.3.1.2 2.40
+digest-rh8-normal-new run 4: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.7 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.32|1.3.36.3.3.1.2 2.37
+digest-rh8-normal-new run 5: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.33
+digest-rh8-normal-new run 6: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.4 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.34|1.3.36.3.3.1.2 2.38
+digest-rh8-normal-new run 7: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.38
+digest-rh8-normal-new run 8: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.25|1.3.36.3.3.1.2 2.37
+digest-rh8-normal-new run 9: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.35|1.3.36.3.3.1.2 2.37
+digest-rh8-normal-new run 10: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.4 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.43|1.3.36.3.3.1.2 2.35
+digest-rh8-normal-new: 10 passed, 0 failed
+digest-j21-normal-old run 1: pass | 
+digest-j21-normal-old run 2: pass | 
+digest-j21-normal-old run 3: pass | 
+digest-j21-normal-old run 4: pass | 
+digest-j21-normal-old run 5: pass | 
+digest-j21-normal-old run 6: pass | 
+digest-j21-normal-old run 7: pass | 
+digest-j21-normal-old run 8: pass | 
+digest-j21-normal-old run 9: pass | 
+digest-j21-normal-old run 10: pass | 
+digest-j21-normal-old: 10 passed, 0 failed
+digest-j21-normal-new run 1: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.4 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.32|1.3.36.3.3.1.2 3.01
+digest-j21-normal-new run 2: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.12|1.3.36.3.3.1.2 2.18
+digest-j21-normal-new run 3: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.23|1.3.36.3.3.1.2 2.60
+digest-j21-normal-new run 4: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.0 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.20|1.3.36.3.3.1.2 2.20
+digest-j21-normal-new run 5: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.9 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.79|1.3.36.3.3.1.2 2.40
+digest-j21-normal-new run 6: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.2 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.05|1.3.36.3.3.1.2 2.31
+digest-j21-normal-new run 7: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.00|1.3.36.3.3.1.2 2.38
+digest-j21-normal-new run 8: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.1 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.28|1.3.36.3.3.1.2 1.87
+digest-j21-normal-new run 9: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.4 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.03|1.3.36.3.3.1.2 2.10
+digest-j21-normal-new run 10: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 2.9 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.66|1.3.36.3.3.1.2 2.08
+digest-j21-normal-new: 10 passed, 0 failed
+digest-rh8-pinned-old run 1: pass | 
+digest-rh8-pinned-old run 2: pass | 
+digest-rh8-pinned-old run 3: pass | 
+digest-rh8-pinned-old run 4: pass | 
+digest-rh8-pinned-old run 5: pass | 
+digest-rh8-pinned-old run 6: pass | 
+digest-rh8-pinned-old run 7: pass | 
+digest-rh8-pinned-old run 8: pass | 
+digest-rh8-pinned-old run 9: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 1.48
+digest-rh8-pinned-old run 10: pass | 
+digest-rh8-pinned-old: 9 passed, 1 failed
+digest-rh8-pinned-new run 1: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.7 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.65|1.3.36.3.3.1.2 3.26
+digest-rh8-pinned-new run 2: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.76|1.3.36.3.3.1.2 2.58
+digest-rh8-pinned-new run 3: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.1 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.37|1.3.36.3.3.1.2 2.49
+digest-rh8-pinned-new run 4: pass | best time over 2.16.840.1.101.3.4.2.1's, 8 rounds of 524288 bytes in 3.9 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.77|1.3.36.3.3.1.2 2.52
+digest-rh8-pinned-new run 5: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.38
+digest-rh8-pinned-new run 6: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.37|1.3.36.3.3.1.2 2.37
+digest-rh8-pinned-new run 7: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.3 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.32|1.3.36.3.3.1.2 3.21
+digest-rh8-pinned-new run 8: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.02|1.3.36.3.3.1.2 2.36
+digest-rh8-pinned-new run 9: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.0 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.45|1.3.36.3.3.1.2 2.39
+digest-rh8-pinned-new run 10: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.40|1.3.36.3.3.1.2 2.36
+digest-rh8-pinned-new: 10 passed, 0 failed
+digest-j21-delayed-old run 1: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 19.12 <-- wrong side
+digest-j21-delayed-old run 2: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 19.76 <-- wrong side
+digest-j21-delayed-old run 3: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 18.97 <-- wrong side
+digest-j21-delayed-old run 4: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 18.79 <-- wrong side
+digest-j21-delayed-old run 5: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 18.59 <-- wrong side
+digest-j21-delayed-old run 6: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 16.19 <-- wrong side
+digest-j21-delayed-old run 7: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 18.96 <-- wrong side
+digest-j21-delayed-old run 8: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 19.62 <-- wrong side
+digest-j21-delayed-old run 9: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 19.27 <-- wrong side
+digest-j21-delayed-old run 10: FAIL |  => org.opentest4j.AssertionFailedError: best time over 2.16.840.1.101.3.4.2.1's, 20 rounds of 524288 bytes, refused above 2.4, allowed belo|1.3.36.3.2.1 19.37 <-- wrong side
+digest-j21-delayed-old: 0 passed, 10 failed
+digest-j21-delayed-new run 1: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 12.3 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.85|1.3.36.3.3.1.2 1.72
+digest-j21-delayed-new run 2: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 10.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 3.23|1.3.36.3.3.1.2 1.72
+digest-j21-delayed-new run 3: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 10.9 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.81|1.3.36.3.3.1.2 1.70
+digest-j21-delayed-new run 4: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 11.2 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.77|1.3.36.3.3.1.2 1.68
+digest-j21-delayed-new run 5: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 11.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.82|1.3.36.3.3.1.2 1.70
+digest-j21-delayed-new run 6: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 11.0 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.78|1.3.36.3.3.1.2 1.77
+digest-j21-delayed-new run 7: pass | best time over 2.16.840.1.101.3.4.2.1's, 33 rounds of 524288 bytes in 11.4 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.74|1.3.36.3.3.1.2 1.71
+digest-j21-delayed-new run 8: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 10.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.79|1.3.36.3.3.1.2 1.75
+digest-j21-delayed-new run 9: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 11.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 3.02|1.3.36.3.3.1.2 1.76
+digest-j21-delayed-new run 10: pass | best time over 2.16.840.1.101.3.4.2.1's, 34 rounds of 524288 bytes in 11.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.10|1.3.36.3.3.1.2 1.78
+digest-j21-delayed-new: 10 passed, 0 failed
+BATCH DONE
+
+digest-rh8-pinned2-old run 1: pass | 
+digest-rh8-pinned2-old run 2: pass | 
+digest-rh8-pinned2-old run 3: pass | 
+digest-rh8-pinned2-old run 4: pass | 
+digest-rh8-pinned2-old run 5: pass | 
+digest-rh8-pinned2-old run 6: pass | 
+digest-rh8-pinned2-old run 7: pass | 
+digest-rh8-pinned2-old run 8: pass | 
+digest-rh8-pinned2-old run 9: pass | 
+digest-rh8-pinned2-old run 10: pass | 
+digest-rh8-pinned2-old run 11: pass | 
+digest-rh8-pinned2-old run 12: pass | 
+digest-rh8-pinned2-old run 13: pass | 
+digest-rh8-pinned2-old run 14: pass | 
+digest-rh8-pinned2-old run 15: pass | 
+digest-rh8-pinned2-old run 16: pass | 
+digest-rh8-pinned2-old run 17: pass | 
+digest-rh8-pinned2-old run 18: pass | 
+digest-rh8-pinned2-old run 19: pass | 
+digest-rh8-pinned2-old run 20: pass | 
+digest-rh8-pinned2-old: 20 passed, 0 failed
+digest-rh8-pinned2-new run 1: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.38
+digest-rh8-pinned2-new run 2: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.39|1.3.36.3.3.1.2 2.43
+digest-rh8-pinned2-new run 3: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.3 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.40|1.3.36.3.3.1.2 2.57
+digest-rh8-pinned2-new run 4: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.35|1.3.36.3.3.1.2 2.32
+digest-rh8-pinned2-new run 5: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.29|1.3.36.3.3.1.2 2.36
+digest-rh8-pinned2-new run 6: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.50
+digest-rh8-pinned2-new run 7: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.36|1.3.36.3.3.1.2 2.42
+digest-rh8-pinned2-new run 8: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.34|1.3.36.3.3.1.2 2.39
+digest-rh8-pinned2-new run 9: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.7 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.41|1.3.36.3.3.1.2 2.21
+digest-rh8-pinned2-new run 10: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.34|1.3.36.3.3.1.2 2.54
+digest-rh8-pinned2-new run 11: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.0 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.38|1.3.36.3.3.1.2 2.37
+digest-rh8-pinned2-new run 12: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.2 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 1.78|1.3.36.3.3.1.2 2.40
+digest-rh8-pinned2-new run 13: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.1 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.05|1.3.36.3.3.1.2 2.71
+digest-rh8-pinned2-new run 14: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.42|1.3.36.3.3.1.2 2.37
+digest-rh8-pinned2-new run 15: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.2 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.71|1.3.36.3.3.1.2 2.74
+digest-rh8-pinned2-new run 16: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.3 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.21|1.3.36.3.3.1.2 2.29
+digest-rh8-pinned2-new run 17: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.6 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.39|1.3.36.3.3.1.2 2.49
+digest-rh8-pinned2-new run 18: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.74|1.3.36.3.3.1.2 2.42
+digest-rh8-pinned2-new run 19: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 4.5 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.61|1.3.36.3.3.1.2 2.38
+digest-rh8-pinned2-new run 20: pass | best time over 2.16.840.1.101.3.4.2.1's, 7 rounds of 524288 bytes in 3.8 s, refused above 2.4, allowed below 4.0:|1.3.36.3.2.1 2.29|1.3.36.3.3.1.2 2.71
+digest-rh8-pinned2-new: 20 passed, 0 failed
+BATCH2 DONE
+
+== Mutations (temporary edits to the new tests, reverted; JDK 21, CPUs 1-3), one run each
+depth, Thread.sleep(depth * depth) inside the timed call: FAIL: the cost grows faster than linearly with depth: per level 39.3 ms from 2 to 32 deep, 98.0 ms from 32 to 59 deep; 59 deep over 2 deep 35.5
+depth, Thread.sleep(5000) at 59 deep only: FAIL: the cost grows faster than linearly with depth: per level 5.9 ms from 2 to 32 deep, 191.7 ms from 32 to 59 deep; 59 deep over 2 deep 56.2
+digest, GOST R 34.11-94 (1.2.643.2.2.9) treated as allowed:
+FAIL: best time over 2.16.840.1.101.3.4.2.1's, 95 rounds of 524288 bytes in 30.4 s, refused above 2.4, allowed below 4.0:
+1.2.643.2.2.9                 18.38  <-- wrong side
+settled: neither a wrong-side row nor the baseline fell by more than 2% in the last 10 rounds; JIT compilation time 1424 ms when the rounds began, 4276 ms now
+real	0m31.565s
+digest, SHA-512 (2.16.840.1.101.3.4.2.3) treated as refused:
+FAIL: best time over 2.16.840.1.101.3.4.2.1's, 97 rounds of 524288 bytes in 30.1 s, refused above 2.4, allowed below 4.0:
+2.16.840.1.101.3.4.2.3         0.64  refused  <-- wrong side
+settled: neither a wrong-side row nor the baseline fell by more than 2% in the last 10 rounds; JIT compilation time 1322 ms when the rounds began, 3817 ms now
+real	0m31.251s
+digest, no edit, -XX:CompileCommand=exclude,org.bouncycastle.crypto.digests.RIPEMD160Digest::processBlock:
+FAIL: best time over 2.16.840.1.101.3.4.2.1's, 80 rounds of 524288 bytes in 30.3 s, refused above 2.4, allowed below 4.0:
+1.3.36.3.2.1                  18.98  <-- wrong side
+settled: neither a wrong-side row nor the baseline fell by more than 2% in the last 10 rounds; JIT compilation time 1472 ms when the rounds began, 3676 ms now
+real	0m31.516s

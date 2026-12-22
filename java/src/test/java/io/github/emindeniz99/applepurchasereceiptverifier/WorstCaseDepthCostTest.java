@@ -52,32 +52,109 @@ class WorstCaseDepthCostTest {
     /** The largest receipt DER whose base64 fits the cap. */
     private static final int CAP_DER = ReceiptCore.MAX_RECEIPT_BYTES / 4 * 3;
 
+    /** Interleaved rounds over the depths before the first verdict; each depth keeps its best. */
+    private static final int DEPTH_ROUNDS = 3;
+
+    /** Rounds after which a shape that still does not hold fails; noise fades from a best, a real cost stays. */
+    private static final int MAX_DEPTH_ROUNDS = 10;
+
+    /**
+     * The cost per level from 32 to 59 deep over the cost per level from 2 to
+     * 32 deep. Linear growth gives 1 and quadratic growth 2.7; 150 nightly
+     * legs measured 0.53 to 1.37.
+     */
+    private static final double MAX_SLOPE_GROWTH = 2.0;
+
+    /**
+     * The 59-deep tree's cost over the 2-deep tree's, the same bytes; 150
+     * nightly legs measured 3.1 to 11.8.
+     */
+    private static final double MAX_DEEPEST_OVER_FLATTEST = 24.0;
+
+    /** A backstop against a pathologically slow parse, ten times the bound it replaced; not a budget. */
+    private static final long HANG_MS = 20_000;
+
     /**
      * The floor's shape held flat at the cap, the depth walked up to the
      * deepest a receipt can carry. Each level of nesting costs the same
      * linear share of the cap's bytes, so the floor grows with the depth
      * and stops where the parser's own budget stops it; the numbers print
      * one line per depth for the ledger.
+     *
+     * <p>The claim is the shape of the growth, so it is asserted as ratios
+     * measured in this run: the depths are timed in interleaved rounds and
+     * each keeps its best, for up to {@link #MAX_DEPTH_ROUNDS} rounds while
+     * the shape does not hold; the cost per level from 32 to 59 deep may be at
+     * most {@link #MAX_SLOPE_GROWTH} times the cost per level from 2 to 32
+     * (linear growth gives 1, quadratic growth 2.7); and the 59-deep tree
+     * may cost at most {@link #MAX_DEEPEST_OVER_FLATTEST} times the 2-deep
+     * tree of the same bytes. The absolute bound this replaced, 2,000 ms at
+     * every depth, failed on the Red Hat 8 nightly leg in a JVM that was not
+     * slow at this parse: the same 59-deep shape cost 512 ms in
+     * {@link WorstCaseDosCostTest} earlier in that JVM and 2,011 ms here. On
+     * two other days it cost 430 and 626 ms there and 1,520 and 1,424 ms
+     * here. On those three days the cost per level was 22.6 to 29.4 ms,
+     * against 5.1 to 7.4 on the leg's other three, and the line stayed
+     * straight, the ratio above at 0.85 to 0.94
+     * (docs/evidence/2026-12-22-nightly-timing-tests.md). How fast the
+     * 59-deep parse runs stays pinned in WorstCaseDosCostTest, at 2,000 ms;
+     * {@link #HANG_MS} here is only a backstop.</p>
      */
     @Test
     void theFloorGrowsLinearlyWithNestingDepth() throws Exception {
         Verifier verifier = Checks.verifier(SyntheticReceipts.pki());
         SignedData genuine = signedData(SyntheticReceipts.der());
         int[] depths = {2, 16, 32, 59};
-        for (int depth : depths) {
-            byte[] receipt = worstShapeAt(genuine, depth);
-            long best = Long.MAX_VALUE;
-            VerificationException refused = null;
-            for (int i = 0; i < 2; i++) {
-                long start = System.nanoTime();
-                refused = assertThrows(VerificationException.class, () -> Checks.receipt(verifier, receipt));
-                best = Math.min(best, (System.nanoTime() - start) / 1_000_000);
-            }
-            System.out.println("cap-sized nested SETs " + depth + " deep: " + best + " ms");
-            assertEquals(Reason.MALFORMED, refused.reason(), refused.getMessage());
-            assertEquals("an embedded certificate is not a valid certificate", refused.getMessage());
-            assertTrue(best < 2000, "depth " + depth + " took " + best + " ms");
+        byte[][] receipts = new byte[depths.length][];
+        long[] best = new long[depths.length];
+        for (int i = 0; i < depths.length; i++) {
+            receipts[i] = worstShapeAt(genuine, depths[i]);
+            best[i] = Long.MAX_VALUE;
         }
+        for (int round = 0; round < DEPTH_ROUNDS || (round < MAX_DEPTH_ROUNDS && !linear(best)); round++) {
+            for (int i = 0; i < depths.length; i++) {
+                byte[] receipt = receipts[i];
+                long start = System.nanoTime();
+                VerificationException refused =
+                        assertThrows(VerificationException.class, () -> Checks.receipt(verifier, receipt));
+                best[i] = Math.min(best[i], (System.nanoTime() - start) / 1_000_000);
+                assertEquals(Reason.MALFORMED, refused.reason(), refused.getMessage());
+                assertEquals("an embedded certificate is not a valid certificate", refused.getMessage());
+            }
+        }
+        for (int i = 0; i < depths.length; i++) {
+            System.out.println("cap-sized nested SETs " + depths[i] + " deep: " + best[i] + " ms");
+        }
+        long flattest = best[0];
+        long deepest = best[3];
+        double early = early(best);
+        double late = late(best);
+        String ledger = String.format(
+                "per level %.1f ms from 2 to 32 deep, %.1f ms from 32 to 59 deep; 59 deep over 2 deep %.1f",
+                early, late, deepest / (double) flattest);
+        System.out.println("cap-sized nested SETs: " + ledger);
+        assertTrue(deepest < HANG_MS, "depth " + depths[3] + " took " + deepest + " ms");
+        assertTrue(early > 0, "nesting stopped adding cost, so the linear pin no longer applies: " + ledger);
+        assertTrue(late <= MAX_SLOPE_GROWTH * early, "the cost grows faster than linearly with depth: " + ledger);
+        assertTrue(
+                deepest <= MAX_DEEPEST_OVER_FLATTEST * flattest,
+                "the deepest tree costs too much over the flattest of the same bytes: " + ledger);
+    }
+
+    /** The cost per level from 2 to 32 deep, of the times at 2, 16, 32 and 59 deep. */
+    private static double early(long[] best) {
+        return (best[2] - best[0]) / 30.0;
+    }
+
+    /** The cost per level from 32 to 59 deep, of the same times. */
+    private static double late(long[] best) {
+        return (best[3] - best[2]) / 27.0;
+    }
+
+    private static boolean linear(long[] best) {
+        return early(best) > 0
+                && late(best) <= MAX_SLOPE_GROWTH * early(best)
+                && best[3] <= MAX_DEEPEST_OVER_FLATTEST * best[0];
     }
 
     /**
