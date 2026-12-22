@@ -144,6 +144,7 @@ A move of this job to a 6.4 image needs a change in `run.sh` first. With
 Swift 6.4.3, whose default build system is Swift Build, `run.sh build`
 compiles everything and then fails to link `jws` and `endpoint-json`:
 `multiple definition of 'main'`, against libFuzzer's own `main`.
-`receipt-der` and `receipt-base64` link. The same command with
-`--build-system native` links all four, and 6.4 prints that this flag is
-deprecated (measured 2026-12-22 with the committed pins).
+`receipt-der` and `receipt-base64` link. The script's own `swift build`
+line with `--build-system native` added links all four, and 6.4 prints
+that this flag is deprecated (measured 2026-12-22 with the committed
+pins). `run.sh` does not forward flags, so that line was run by hand.
