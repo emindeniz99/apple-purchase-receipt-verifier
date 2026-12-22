@@ -24,13 +24,13 @@
       },
       "Wasmtime": {
         "type": "Transitive",
-        "resolved": "50.0.1",
-        "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
+        "resolved": "50.0.5",
+        "contentHash": "wrfNPUNM7ZG9CMtLj4XAF00Dds7c6tob2Dgnz7K3Wn0igAnoMVLKS4/lQ9OYaWTr3lPKorYNB2IshJcc6Cgjag=="
       },
       "applepurchasereceiptverifier": {
         "type": "Project",
         "dependencies": {
-          "Wasmtime": "[50.0.1, )"
+          "Wasmtime": "[50.0.5, )"
         }
       }
     }

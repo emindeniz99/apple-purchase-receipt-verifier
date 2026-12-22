@@ -35,7 +35,7 @@ fn main() {
         i64::from(tz.to_offset(jiff::Timestamp::from_second(s).unwrap()).seconds())
     };
     let candidates: Vec<(&str, Box<dyn Fn(i64) -> i64>)> = vec![
-        ("chrono-tz 0.10.4 (filtered)", Box::new(|s| {
+        ("chrono-tz (filtered)", Box::new(|s| {
             let dt = DateTime::from_timestamp(s, 0).unwrap().naive_utc();
             i64::from(chrono_tz::America::Los_Angeles.offset_from_utc_datetime(&dt).fix().local_minus_utc())
         })),
@@ -45,10 +45,10 @@ fn main() {
         ("tz-rs from_tz_data (system TZif)", Box::new(move |s| {
             i64::from(tzrs.find_local_time_type(s).unwrap().ut_offset())
         })),
-        ("tzdb_data 0.2.5 LOS_ANGELES", Box::new(|s| {
+        ("tzdb_data LOS_ANGELES", Box::new(|s| {
             i64::from(tzdb_data::time_zone::america::LOS_ANGELES.find_local_time_type(s).unwrap().ut_offset())
         })),
-        ("time-tz 2.0.0", Box::new(|s| {
+        ("time-tz", Box::new(|s| {
             let odt = time::OffsetDateTime::from_unix_timestamp(s).unwrap();
             i64::from(time_tz::timezones::db::america::LOS_ANGELES.get_offset_utc(&odt).to_utc().whole_seconds())
         })),

@@ -272,9 +272,11 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Override.** 11.0.4 through 11.0.12 keep the same ESM entry point;
+- **Override.** 11.0.4 through 11.0.13 keep the same ESM entry point;
   their engines drop Node 18 only. `package.json` pins it with
-  `"minimatch": "11.0.12"` in `overrides`. `jco transpile` of one component gave byte-identical
+  `"minimatch": "11.0.13"` in `overrides` (moved from 11.0.12 on
+  2026-12-22, past the cooldown, with the same engines, exports and
+  dependencies). `jco transpile` of one component gave byte-identical
   `src/generated/` before and after (2026-11-03, at 11.0.5), and `npm audit`
   reports 0 vulnerabilities (2026-11-20, at 11.0.8).
 
@@ -304,9 +306,9 @@ update could not apply (`security_update_not_possible`).
   (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
   version, and npm's advisory endpoint lists nothing for the lock
   (2026-12-02). weval asks for 7.x and never ran against 8 here. The
-  pin moved to 8.1.0 on 2026-12-09, to 8.1.5 on 2026-12-15 and to 8.1.7
-  on 2026-12-18, each past the cooldown; all keep 8.0.4's engines,
-  exports and empty dependency list.
+  pin moved to 8.1.0 on 2026-12-09, to 8.1.5 on 2026-12-15, to 8.1.7
+  on 2026-12-18 and to 8.1.8 on 2026-12-22, each past the cooldown; all
+  keep 8.0.4's engines, exports and empty dependency list.
 
 Remove the override when weval's own range resolves to `tar` 8.0.4 or
 later and no advisory covers the resolved version. 8.0.4 is the floor

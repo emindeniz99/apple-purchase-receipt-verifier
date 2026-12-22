@@ -9,8 +9,8 @@ runs the whole re-check for a new module as one command.
 
 ## What the build needs
 
-- **A new package, `Wasmtime` from nuget.org** (48.0.2 then, 50.0.1 since
-  2026-12-01), is the library's only
+- **A new package, `Wasmtime` from nuget.org** (48.0.2 then, 50.0.1 from
+  2026-12-01, 50.0.5 since 2026-12-22), is the library's only
   dependency (`Directory.Packages.props`). It is 200 MB unpacked, all
   platforms' native libraries included, so the first restore on a runner is
   the slow step. `System.Security.Cryptography.Pkcs` and
@@ -79,13 +79,40 @@ supply the Wasm module, and the only module this assembly compiles is
 its embedded `aprv.wasm`, checked against its pinned SHA-256 before it
 loads. Caller input reaches that module as data, never as code.
 
-Wasmtime 50.0.1 is itself behind the server crate, which left it for
+Wasmtime 50.0.1 was itself behind the server crate, which left it for
 50.0.2 over RUSTSEC-2026-0566 to -0573. Their descriptions name WASI,
 the component model, builds without the `gc` or `threads` feature, the
 GC heap and a host function called from outside WebAssembly. This
 wrapper compiles one pinned core module and defines one host function,
-`random-get`, which that module calls. Move to the next `Wasmtime`
-package when nuget.org has one.
+`random-get`, which that module calls. The package left 50.0.1 for
+50.0.5 on 2026-12-22 (below), which closes these too.
+
+## Wasmtime advisories RUSTSEC-2026-0691 to -0693 (2026-12-17)
+
+GHSA-gcf4-4grr-pjg8, GHSA-pjcp-54pf-p75p and GHSA-2fwf-9c8x-wc25, fixed in
+wasmtime 36.0.25, 48.0.12, 50.0.5 and 51.0.2. nuget.org published
+`Wasmtime` 50.0.5 and 51.0.2 on 2026-12-19; `Directory.Packages.props`
+moved to 50.0.5, the patch on the line this package already shipped. 51.0.2
+is the first 51 release on nuget.org, so the whole line is younger than
+the seven-day cooldown, and it waits for a later round. OSV lists no
+advisory against crates.io `wasmtime` 50.0.5; at 50.0.1 it listed these
+three, RUSTSEC-2026-0566 to -0573 and RUSTSEC-2026-0633 to -0648.
+
+None of the three is reachable from this wrapper as written:
+
+- **-0691**, a nested Wasm entry on an async fiber, needs async support.
+  `AprvRuntime` builds `new Engine()` with no `Config`, and calls every
+  export with the synchronous `Function.Invoke`. `random-get` does
+  re-enter the module (it calls `cabi_realloc`), but on the caller's own
+  stack, not on a fiber.
+- **-0692** is in Winch. The default engine compiles with Cranelift, and
+  nothing here sets a compiler strategy.
+- **-0693** needs Wasm GC references on the stack. The pinned module's
+  68 types are all function types over numeric values: no struct, array
+  or reference type. Each `Store` belongs to one `AprvInstance`.
+
+The `dotnet list package --vulnerable` check cannot see any of these: the
+advisories are filed against the crate, not the NuGet package.
 
 ## The SDK pin and Dependabot (2026-12-01)
 
@@ -128,7 +155,7 @@ ours to configure; before the pin the same mismatch failed it with NU1004.
 
 ## Platforms and the musl note
 
-- Wasmtime 50.0.1, like 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),
+- Wasmtime 50.0.5, like 50.0.1 and 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),
   `linux-arm64` (glibc 2.18), `osx-x64`, `osx-arm64`, `win-x64` and
   `win-arm64`. There is no `linux-musl-*` build, no 32-bit build, no
   ppc64le, s390x or riscv64.

@@ -14,7 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # The official C API crate at the version matching wasmi 2.0.0, with its
 # default features: std, memory64, auto-dispatch (it adds wasmi's validate).
-wasmi_c_api = { package = "wasmi_c_api_impl", version = "=2.0.5" }
+wasmi_c_api = { package = "wasmi_c_api_impl", version = "=2.0.6" }
 
 [profile.release]
 opt-level = 3

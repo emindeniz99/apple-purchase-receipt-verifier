@@ -243,6 +243,13 @@ errors as the new ones.
 Moves after this note, one row each. **Measured** above still names what
 each spike reports results for.
 
+The 2026-12-22 moves to the `wasmtime` crate 51.0.2 and the NuGet
+`Wasmtime` 50.0.5 came inside the seven-day cooldown: both fix
+RUSTSEC-2026-0691, RUSTSEC-2026-0692 and RUSTSEC-2026-0693, published
+2026-12-17, and a release that fixes an advisory waits 12 hours. The PyPI
+`wasmtime` (51.0.0) and the `wasmtime` gem (50.0.0) had no release
+carrying those fixes on 2026-12-22, so their pins stay.
+
 | Date | Spike | Manifest | Dependency | From | To | Built here |
 |---|---|---|---|---|---|---|
 | 2026-12-15 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | System.Text.Json (netstandard2.0 only) | `11.0.0` | `11.0.1` | built (.NET SDK 11.0.101) |
@@ -277,6 +284,18 @@ each spike reports results for.
 | 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/jiff-static/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked (host target only) |
 | 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/jiff-tzif/Cargo.toml` | jiff | `=1.1.0` | `=1.1.1` | checked (host target only) |
 | 2026-12-18 | 2026-10-01-pacific-tz-crates | `sizes/time-tz/Cargo.toml` | time-tz | `=2.0.0` | `=4.1.1` | checked (host target only) |
+| 2026-12-22 | 2026-09-25-rust-core-spikes | `java-bakeoff/jni/Cargo.toml` | jni (floor) | `0.22.4` | `0.22.5` | not built: calls the 2026-09-25 core API, gone from rust/ |
+| 2026-12-22 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261209.1` | `^1.20261214.1` | resolves (npm 10) |
+| 2026-12-22 | 2026-09-26-aprv-server | `server/Cargo.toml` | wasmtime | `=51.0.1` | `=51.0.2` | checked (default features with the repository's aprv.wasm embedded, and without default features) |
+| 2026-12-22 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | Wasmtime | `50.0.1` | `50.0.5` | built (.NET SDK 11.0.101, the repository's aprv.wasm as the resource); not run |
+| 2026-12-22 | 2026-09-26-dotnet-wasmtime | `scripts/build.sh` | Wasmtime package folder (`wasmtime/50.0.1`) | `50.0.1` | `50.0.5` | not run |
+| 2026-12-22 | 2026-09-27-python-runtime-final | `wasmi-capi/Cargo.toml` | wasmi_c_api (package wasmi_c_api_impl) | `=2.0.5` | `=2.0.6` | checked |
+| 2026-12-22 | 2026-09-27-python-runtime-final | `wasmi-cdylib/Cargo.toml` | wasmi | `=2.0.5` | `=2.0.6` | checked |
+| 2026-12-22 | 2026-09-27-wasm-execution-modes | `wasmi-host/Cargo.toml` | wasmi_v2 (package wasmi) | `=2.0.5` | `=2.0.6` | checked with each stable v2 feature; v2-unstable needs nightly |
+| 2026-12-22 | 2026-09-27-wasm-execution-modes | `wasmi-host/Cargo.toml` | wasmtime | `=51.0.1` | `=51.0.2` | checked with the `wt` feature |
+| 2026-12-22 | 2026-09-29-canonical-abi-final | `hosts/wasmtime-rs/Cargo.toml` | wasmtime | `=51.0.1` | `=51.0.2` | checked with `compile,component`, with `component` and with no features |
+| 2026-12-22 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked, with a stand-in for `data/America_Los_Angeles.tzif`, which the repository does not carry |
+| 2026-12-22 | 2026-10-01-pacific-tz-crates | `sizes/tzdb-data/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked (host target only) |
 
 ## Where this stops holding
 
