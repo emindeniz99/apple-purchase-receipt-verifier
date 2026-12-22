@@ -148,6 +148,26 @@ test('createConfig copies the revocation settings and keeps the distrust strings
   }
 });
 
+test('createConfig refuses an option it does not know', async () => {
+  // Without this a misspelled revocation option is dropped and revokes
+  // nothing, with no error.
+  const names = ['revocationList', 'revocation_lists', 'distrusts', 'root'];
+  for (const name of names) {
+    const refusal = { name: 'TypeError', message: `createConfig has no option '${name}'` };
+    assert.throws(() => node.createConfig({ [name]: [] }), refusal);
+    await assert.rejects(async () => web.createConfig({ [name]: [] }), refusal);
+  }
+  // Every documented name, undefined included, is still taken.
+  const config = node.createConfig({
+    roots: undefined,
+    clock: () => 0,
+    revocationLists: [],
+    revocationIssuers: [],
+    distrust: undefined,
+  });
+  assert.equal(config.clock(), 0);
+});
+
 test('createConfig copies DER roots', () => {
   const der = new Uint8Array(gen('receipt-root.der'));
   const config = node.createConfig({ roots: [der, Buffer.from(der)] });

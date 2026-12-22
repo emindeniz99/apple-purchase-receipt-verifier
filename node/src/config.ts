@@ -124,14 +124,29 @@ function normalizeDistrust(
   );
 }
 
+const OPTIONS: ReadonlySet<string> = new Set([
+  'roots',
+  'clock',
+  'revocationLists',
+  'revocationIssuers',
+  'distrust',
+]);
+
 const systemClock = (): number => Date.now();
 
 /**
  * The one way to build a config. Anything left out takes the default, so
  * `createConfig()` is Apple's three pinned roots, the system clock, and no
- * revocation setting beyond the list built into aprv.wasm.
+ * revocation setting beyond the list built into aprv.wasm. An option it does
+ * not know is a TypeError: a misspelled `distrust` would otherwise revoke
+ * nothing and say nothing.
  */
 export function createConfig(options: CreateConfigOptions = {}): Config {
+  for (const name of Object.keys(options)) {
+    if (!OPTIONS.has(name)) {
+      throw new TypeError(`createConfig has no option '${name}'`);
+    }
+  }
   return Object.freeze({
     roots: options.roots === undefined ? null : normalizeRoots(options.roots),
     clock: options.clock ?? systemClock,
