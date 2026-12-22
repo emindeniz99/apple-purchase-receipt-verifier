@@ -603,7 +603,12 @@ path except the anchor; a root is removed with `roots`. It ignores dates:
 whoever holds a leaked key chooses the payload's date, so a listed serial
 is revoked whatever its `revocationDate`. A `certificateHold` entry
 counts only while its list is fresh at the clock, and a `removeFromCRL`
-entry never does.
+entry never does. Neither does an entry whose reason is
+`affiliationChanged`, `superseded` or `cessationOfOperation`: it says the
+certificate went out of use, not that its key leaked, and revoking on it
+would refuse every genuine payload the certificate ever signed. If Apple
+lists a leaked key under one of those three reasons, this check misses it
+and only `distrust` catches it.
 
 A list is authenticated by its signature, never by its transport. Only a
 configured root, a built-in WWDR issuer or an added issuer that chains to
@@ -621,12 +626,11 @@ lists of 1 MiB each and 100,000 entries in all.
 hold for every package:
 
 - **The built-in list starts empty for APRV's chains.** On 2026-12-18 it
-  holds twenty entries, one on Apple Root CA's list and nineteen on WWDR
-  G6's; it held nineteen when it was first written on 2026-11-05, and
-  Apple revoked one more WWDR G6 certificate on 2026-11-23. None is a
-  certificate APRV has seen on a genuine chain: the Apple Root CA entry
-  is not a WWDR intermediate, and neither the JWS signing leaf nor any
-  receipt signer in `fixtures/` is listed. A list carries only serials,
+  holds nineteen entries, all on WWDR G6's list; Apple revoked the latest
+  of them on 2026-11-23. The one entry on Apple Root CA's list is
+  `cessationOfOperation`, which revokes nothing, so it is not in the
+  file. None is a certificate APRV has seen on a genuine chain: neither
+  the JWS signing leaf nor any receipt signer in `fixtures/` is listed. A list carries only serials,
   so what the nineteen WWDR G6 certificates were is not known here; they
   are keyCompromise entries from 2026. It protects against what Apple
   revokes next, not against anything known to sign App Store data today.

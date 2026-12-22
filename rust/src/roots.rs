@@ -48,7 +48,7 @@ pub(crate) static REVOCATIONS_JSON: &[u8] = include_bytes!("../certs/revocations
 /// so a file swapped at build time is not used; a refresh of the list
 /// changes this pin in the same commit.
 pub(crate) static REVOCATIONS_JSON_SHA256: &str =
-    "a3717493c36bddb1e1f1e044261ca9a7b32ce3f1a5949998960dcf0fc0fee300";
+    "71d044e3b66c78ac6a2ba4e745adfac79858da0eb988084d90c4229808c91f2d";
 
 /// The certificates of the built-in issuers that are not roots: Apple's
 /// WWDR G5 and G6 intermediates, which sign the lists `wwdrg5.crl` and

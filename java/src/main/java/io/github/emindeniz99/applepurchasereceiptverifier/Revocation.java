@@ -50,7 +50,7 @@ final class Revocation {
     /** The list held for one issuer. */
     private static final class Held {
         final long nextUpdate;
-        /** The list's entries but its removeFromCRL ones, which revoke nothing. */
+        /** The list's entries whose reason revokes ({@link RevocationList#revokes}). */
         final Map<String, Integer> entries;
 
         Held(RevocationList list) {
@@ -58,7 +58,7 @@ final class Revocation {
             this.nextUpdate = list.nextUpdate == null ? Long.MIN_VALUE : list.nextUpdate;
             Map<String, Integer> listed = new HashMap<>();
             for (Map.Entry<String, Integer> entry : list.entries.entrySet()) {
-                if (entry.getValue() != RevocationList.REMOVE_FROM_CRL) {
+                if (RevocationList.revokes(entry.getValue())) {
                     listed.put(entry.getKey(), entry.getValue());
                 }
             }

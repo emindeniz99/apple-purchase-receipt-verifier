@@ -49,7 +49,13 @@ final class RevocationList {
     /** RFC 5280 5.3.1 reasonCode values the check treats apart. */
     static final int CERTIFICATE_HOLD = 6;
 
-    static final int REMOVE_FROM_CRL = 8;
+    /**
+     * The reasonCodes that revoke nothing (§3): affiliationChanged (3),
+     * superseded (4) and cessationOfOperation (5) say a certificate went out
+     * of use, not that its key leaked, so what it signed before stays
+     * genuine; removeFromCRL (8) says it is not revoked.
+     */
+    private static final Set<Integer> REVOKES_NOTHING = new HashSet<>(Arrays.asList(3, 4, 5, 8));
 
     /** An entry with no reasonCode. */
     static final int NO_REASON = -1;
@@ -262,8 +268,8 @@ final class RevocationList {
                 ASN1ObjectIdentifier oid = extension.getExtnId();
                 if (oid.equals(Extension.reasonCode)) {
                     // A reasonCode that is repeated or does not read revokes,
-                    // as an unknown code and no reason do; only 6 and 8 are
-                    // treated apart, so a large value must not wrap onto them.
+                    // as an unknown code and no reason do; only 3 to 6 and 8
+                    // are treated apart, so a large value must not wrap onto them.
                     reason = UNREADABLE_REASON;
                     if (count(entryExtensions, oid) == 1) {
                         try {
@@ -355,6 +361,11 @@ final class RevocationList {
             }
         }
         return extensions;
+    }
+
+    /** Whether an entry with this reasonCode, or {@link #NO_REASON}, revokes at all (§3). */
+    static boolean revokes(int reason) {
+        return !REVOKES_NOTHING.contains(reason);
     }
 
     private static int count(List<Extension> extensions, ASN1ObjectIdentifier oid) {

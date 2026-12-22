@@ -2605,7 +2605,7 @@
       "path": "generated-0.7/revocation/crl-fresh-revokes-leaves.der",
       "role": "revocation-list",
       "codec": "raw",
-      "contentSha256": "fd24b02244077aba4c5187c91c4766ea03801917a3054522e873555c881a42dc"
+      "contentSha256": "683b5ad038e239d33e3b8cf779d7823446b9662bfcbd0cd5cc4357eb7d1a8746"
     },
     "revocation-crl-ignored-critical-entry-extension-revokes": {
       "path": "generated-0.7/revocation/crl-ignored-critical-entry-extension-revokes.der",
@@ -2726,6 +2726,30 @@
       "role": "revocation-list",
       "codec": "raw",
       "contentSha256": "a1e138e3b4c7ed148949b2684101f09b4445457b76da02f7f64ad693cc6516cb"
+    },
+    "revocation-crl-affiliation-changed": {
+      "path": "generated-0.7/revocation/crl-affiliation-changed.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "cfdb0ad2d831a7c4c36470f8b740e103ee2f1156a9d76670e1386bba2cec7542"
+    },
+    "revocation-crl-superseded": {
+      "path": "generated-0.7/revocation/crl-superseded.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "225519495eb54fed7549ff62a6e03a824ec85e21a8c11e90b53148c164723ca0"
+    },
+    "revocation-crl-cessation-of-operation": {
+      "path": "generated-0.7/revocation/crl-cessation-of-operation.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "3a597ac18d6a0720230d5aeb582dcb4e63c9f8d64eb2d31bccae92ec3de2fb13"
+    },
+    "revocation-crl-unspecified-and-privilege-withdrawn-revokes": {
+      "path": "generated-0.7/revocation/crl-unspecified-and-privilege-withdrawn-revokes.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "20abb7a9b4ed4ecbcfd4669ed32b51c4317f2405e9de8f899180c5ea5d18d11d"
     },
     "revocation-crl-revokes-first-signer": {
       "path": "generated-0.7/revocation/crl-revokes-first-signer.der",
@@ -2960,6 +2984,12 @@
       "role": "revocation-list",
       "codec": "raw",
       "contentSha256": "26918902e3d250f76125bb30b6c202674f49cd9af921a03a2c9eef8cbfa81d2d"
+    },
+    "revocation-root-crl-supersedes-intermediate": {
+      "path": "generated-0.7/revocation/root-crl-supersedes-intermediate.der",
+      "role": "revocation-list",
+      "codec": "raw",
+      "contentSha256": "aee0c493c29a2985ec9483507dc5553835f2e532cd882c31901201bc448c637d"
     },
     "revocation-intermediate-issuer-name-other-spelling": {
       "path": "generated-0.7/revocation/intermediate-issuer-name-other-spelling.der",
@@ -18150,6 +18180,411 @@
         "revocation",
         "jws",
         "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/affiliation-changed-does-not-revoke",
+      "description": "An entry for the JWS leaf with reason affiliationChanged: not revoked. The certificate went out of use; the entry names no leaked key, so what it signed stays genuine (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-affiliation-changed"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/superseded-does-not-revoke",
+      "description": "An entry for the JWS leaf with reason superseded: not revoked. The certificate went out of use; the entry names no leaked key, so what it signed stays genuine (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-superseded"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/cessation-of-operation-does-not-revoke",
+      "description": "An entry for the JWS leaf with reason cessationOfOperation: not revoked. The certificate went out of use; the entry names no leaked key, so what it signed stays genuine (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-cessation-of-operation"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/superseded-receipt-signer-verifies",
+      "description": "An entry for the receipt signer (serial 03) with reason superseded: an old receipt it signed still verifies (\u00a73).",
+      "operation": "verifyReceipt",
+      "input": {
+        "fixture": "revocation-receipt"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-superseded"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundle_id": "com.example.app",
+          "/receipt_creation_date_ms": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "receipt",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/superseded-leaf-in-distrust-is-revoked",
+      "description": "The JWS leaf is listed as superseded, which revokes nothing, and is in distrust, which always revokes.",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-superseded"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ],
+          "distrust": [
+            {
+              "issuer": "a604eb835029c0019e7904b7c007eca2a68f799e9dcba0012fdd34660cbcd9fb",
+              "serial": "02"
+            }
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-distrust",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/unspecified-revokes",
+      "description": "An entry for the JWS leaf with reasonCode unspecified (0): revoked, as an entry with no reasonCode is (\u00a73).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-unspecified-and-privilege-withdrawn-revokes"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/privilege-withdrawn-revokes",
+      "description": "An entry for the receipt signer (serial 03) with reason privilegeWithdrawn: revoked (\u00a73).",
+      "operation": "verifyReceipt",
+      "input": {
+        "fixture": "revocation-receipt"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-crl-unspecified-and-privilege-withdrawn-revokes"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "receipt",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/superseded-intermediate-verifies",
+      "description": "The root's list names the intermediate (serial 1A) as superseded: the JWS it leads to still verifies, and it is still accepted as an issuer of lists (\u00a73, \u00a76).",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-root-crl-supersedes-intermediate",
+            "revocation-crl-fresh-empty"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "environment": "Sandbox",
+        "fields": {
+          "/bundleId": "com.example.app",
+          "/signedDate": 1722945600000
+        }
+      },
+      "tags": [
+        "revocation",
+        "jws",
+        "positive",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/superseded-intermediates-own-list-still-revokes",
+      "description": "The root's list names the intermediate as superseded, and the intermediate's own list revokes the JWS leaf: a superseded issuer still signs lists (\u00a76), so the leaf is revoked.",
+      "operation": "verifySignedData",
+      "input": {
+        "fixture": "revocation-jws"
+      },
+      "config": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-root-crl-supersedes-intermediate",
+            "revocation-crl-fresh-revokes-leaves"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "error",
+        "reason": "CERTIFICATE_REVOKED"
+      },
+      "fault": "leaf-revoked-by-list",
+      "tags": [
+        "revocation",
+        "jws",
+        "negative",
+        "new-in-0-14"
+      ]
+    },
+    {
+      "id": "revocation/issuer-superseded-on-the-root-list-builds",
+      "description": "An added issuer (serial 1A) that the root's list names as superseded, with its own fresh list: the issuer is accepted and its list held (\u00a76), so revocationValidUntil is that list's nextUpdate.",
+      "operation": "buildConfig",
+      "input": {
+        "trustedRoots": {
+          "source": "fixtures",
+          "fixtures": [
+            "revocation-root"
+          ]
+        },
+        "revocation": {
+          "lists": [
+            "revocation-root-crl-supersedes-intermediate",
+            "revocation-crl-fresh-empty"
+          ],
+          "issuers": [
+            "revocation-intermediate"
+          ]
+        }
+      },
+      "clock": {
+        "now": "2026-11-05T00:00:00Z"
+      },
+      "expected": {
+        "status": "ok",
+        "revocationUrls": [
+          "http://crl.example.test/aprv-test-root.crl",
+          "https://crl.example.test/aprv-test-root.crl"
+        ],
+        "revocationValidUntil": "2026-12-01T00:00:00Z"
+      },
+      "tags": [
+        "revocation",
+        "build-config",
+        "positive",
+        "issuer",
         "new-in-0-14"
       ]
     },

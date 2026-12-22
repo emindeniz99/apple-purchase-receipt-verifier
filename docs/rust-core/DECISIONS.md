@@ -2786,6 +2786,23 @@ checks later".
   while its list is fresh at the call's clock. A stale or missing list
   passes (owner: no outage when Apple's CDN is down);
   `revocationValidUntil` exposes it for monitoring.
+- **Decision, three reasons revoke nothing** (owner, 2026-12-22, before
+  0.14.0 shipped): `affiliationChanged`, `superseded` and
+  `cessationOfOperation` say that a certificate went out of use, not that
+  its key leaked. Until then every reason but `removeFromCRL` revoked, so
+  the day Apple listed a replaced signing certificate, every genuine
+  receipt and JWS it had signed would have failed, on every host with
+  that list. Apple does list for such reasons: 18,267 of the 56,006
+  entries on WWDR G1's frozen list are `keyCompromise` ([the revocation
+  survey][revsurvey]). An entry with no reason, `unspecified` or an
+  unknown reason still revokes. The rule covers a leaf, an intermediate
+  and an issuer of lists alike, and the built-in list takes no such
+  entry; one already built in keeps revoking if Apple later relabels it.
+  Accepted cost: a leaked key that Apple lists under one of the three is
+  caught only by `distrust`. Rejected: revoking on them for payloads
+  dated after `revocationDate` only. The holder of a leaked key picks
+  the date, so it stops nobody, and it would make both implementations
+  judge a field neither uses today.
 - **Decision, an issuer is a name and a key:** the issuer id hashes the
   subject and the public key as encoded, because Apple's retired "Apple
   Root Certificate Authority" shares Apple Root CA's key. That retired
@@ -2800,7 +2817,7 @@ checks later".
   reasonCode and invalidityDate on an entry. An entry whose reasonCode is
   unknown or does not read revokes.
 - **Decision, an issuer held on its root's list is not accepted,
-  whatever the reason except `removeFromCRL`.** `init` has no clock, so
+  when the entry's reason revokes.** `init` has no clock, so
   a `certificateHold` cannot be judged fresh or stale at build; both
   implementations count it.
 - **Wire:** `init` takes `revocation_lists`, `revocation_issuers` and
@@ -2878,7 +2895,7 @@ checks later".
     on the owner's decision, with no case made port-defined, since no
     shared case holds such a list. The fix is one rule for both
     implementations, with shared cases for the nine rows.
-- **Cases:** 137 shared cases under `revocation/` in
+- **Cases:** 147 shared cases under `revocation/` in
   `fixtures/cases.json` (schema version 3), from the test PKI that
   `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
   and Apple's two stale lists under `fixtures/apple-crls/`. The 1 MiB,

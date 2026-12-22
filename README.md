@@ -346,7 +346,7 @@ count, all checked offline:
 
 - **The built-in list**, `certs/revocations.json`, compiled into the core
   and into Java. It is always on and is updated by releases. On
-  2026-12-18 none of its twenty entries is a certificate seen on a
+  2026-12-18 none of its nineteen entries is a certificate seen on a
   genuine App Store chain; it is there for what Apple revokes next.
 - **Apple's lists**, which you download yourself and pass in `Config`
   (`revocationLists`). Each `Verifier` reports the URLs to fetch
@@ -358,6 +358,11 @@ count, all checked offline:
   is reissued daily, and each WWDR list is valid for two weeks.
 - **`distrust`**: issuer id and serial pairs you add in `Config` when you
   learn of a revocation before a release carries it.
+
+An entry whose reason says that the certificate only went out of use
+(superseded, cessation of operation, affiliation changed) does not
+revoke, on any list: what it signed before stays genuine. `distrust`
+always revokes.
 
 A missing or stale list does not fail a call. `revocationValidUntil`
 reports the earliest `nextUpdate` of the lists in force, or null when one

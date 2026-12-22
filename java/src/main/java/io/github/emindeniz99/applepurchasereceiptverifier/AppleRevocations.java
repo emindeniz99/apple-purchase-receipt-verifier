@@ -50,7 +50,7 @@ final class AppleRevocations {
      */
     private static final String[] JSON_LINES = {
         "{",
-        "  \"comment\": \"Certificates Apple has revoked on the lists of the issuers below, compiled into the core and into Java and always checked (docs/design/revocation.md). Written by tools/refresh-apple-revocations.mjs, never by hand. Append-only: an entry stays when Apple drops it from a later list, and then gains a delisted member naming the first list without it. certificateHold and removeFromCRL entries are not added. Serials and CRL Numbers are uppercase hex, an even number of digits, no leading 00 pair.\",",
+        "  \"comment\": \"Certificates Apple has revoked on the lists of the issuers below, compiled into the core and into Java and always checked (docs/design/revocation.md). Written by tools/refresh-apple-revocations.mjs, never by hand. Append-only: an entry stays when Apple drops it from a later list, and then gains a delisted member naming the first list without it. Entries with reason affiliationChanged, superseded or cessationOfOperation (out of use, no leaked key), certificateHold or removeFromCRL are not added. Serials and CRL Numbers are uppercase hex, an even number of digits, no leading 00 pair.\",",
         "  \"issuers\": [",
         "    {",
         "      \"id\": \"0274fe858b04726bb2c6fd7ba73fe4c63a1d076f6eff78373bdb81498151c86e\",",
@@ -94,13 +94,6 @@ final class AppleRevocations {
         "    }",
         "  ],",
         "  \"revoked\": [",
-        "    {",
-        "      \"issuer\": \"0274fe858b04726bb2c6fd7ba73fe4c63a1d076f6eff78373bdb81498151c86e\",",
-        "      \"serial\": \"3EDF4E5729AECD39\",",
-        "      \"reason\": \"cessationOfOperation\",",
-        "      \"revocationDate\": \"2024-12-12T21:48:43Z\",",
-        "      \"crlNumber\": null",
-        "    },",
         "    {",
         "      \"issuer\": \"ccb38ff9530770495de3a1cf2a9c868e7cbe76f871a46ee485699a7d32dd0bee\",",
         "      \"serial\": \"37D34791D02A56160329892A81C5A0EA\",",

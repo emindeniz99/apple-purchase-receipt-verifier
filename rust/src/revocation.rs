@@ -45,6 +45,12 @@ const CERTIFICATE_ISSUER: &str = "2.5.29.29";
 
 /// `CRLReason` values with a meaning of their own here (RFC 5280 section
 /// 5.3.1); every other value, and none, revokes.
+/// The reasons that say a certificate went out of use, not that its key
+/// leaked. They revoke nothing (§3): what the key signed before stays
+/// genuine, and no one else holds the key.
+const AFFILIATION_CHANGED: i64 = 3;
+const SUPERSEDED: i64 = 4;
+const CESSATION_OF_OPERATION: i64 = 5;
 const CERTIFICATE_HOLD: i64 = 6;
 const REMOVE_FROM_CRL: i64 = 8;
 
@@ -242,7 +248,7 @@ impl BuiltIn {
 enum Listed {
     /// `certificateHold`: revoked while the list is fresh.
     Hold,
-    /// Any other reason but `removeFromCRL`, or none: revoked.
+    /// Any other reason that revokes (§3), or none: revoked.
     Revoked,
 }
 
@@ -339,7 +345,9 @@ fn supported(list: &RevocationList) -> Option<HeldList> {
             continue;
         };
         let listed = match reason {
-            ListField::Present(REMOVE_FROM_CRL) => continue,
+            ListField::Present(
+                AFFILIATION_CHANGED | SUPERSEDED | CESSATION_OF_OPERATION | REMOVE_FROM_CRL,
+            ) => continue,
             ListField::Present(CERTIFICATE_HOLD) => Listed::Hold,
             _ => Listed::Revoked,
         };
@@ -890,8 +898,9 @@ mod tests {
         );
         assert!(built_in.issuers[0].certificate.is_none());
         assert!(built_in.issuers[2].certificate.is_some());
-        assert_eq!(built_in.revoked.len(), 20);
-        assert!(built_in.revoked.contains(&(
+        assert_eq!(built_in.revoked.len(), 19);
+        // On Apple Root CA's list for cessationOfOperation, so not built in (§5).
+        assert!(!built_in.revoked.contains(&(
             "0274fe858b04726bb2c6fd7ba73fe4c63a1d076f6eff78373bdb81498151c86e".to_owned(),
             "3EDF4E5729AECD39".to_owned()
         )));

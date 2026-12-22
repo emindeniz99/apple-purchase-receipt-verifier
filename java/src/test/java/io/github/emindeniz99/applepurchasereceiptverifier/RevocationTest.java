@@ -2,6 +2,7 @@ package io.github.emindeniz99.applepurchasereceiptverifier;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -110,7 +111,7 @@ class RevocationTest {
         assertNull(AppleRevocations.certificate("certs/AppleRootCA-G3.cer"));
     }
 
-    /** The compiled-in list reads as the file says: four issuers in order, twenty entries. */
+    /** The compiled-in list reads as the file says: four issuers in order, nineteen entries. */
     @Test
     void theBuiltInListReadsAsDocumented() {
         BuiltInRevocations apple = BuiltInRevocations.apple();
@@ -134,8 +135,9 @@ class RevocationTest {
         assertNotNull(apple.issuers.get(3).certificate);
         assertEquals(new BigInteger("08AB", 16), apple.issuers.get(3).newestNumber);
         assertNull(apple.issuers.get(0).newestNumber);
-        assertEquals(20, apple.revoked.size());
-        assertTrue(apple.revoked.contains(BuiltInRevocations.key(APPLE_ROOT_CA, "3EDF4E5729AECD39")));
+        assertEquals(19, apple.revoked.size());
+        // On Apple Root CA's list for cessationOfOperation, so not built in (§5).
+        assertFalse(apple.revoked.contains(BuiltInRevocations.key(APPLE_ROOT_CA, "3EDF4E5729AECD39")));
         assertTrue(apple.revoked.contains(BuiltInRevocations.key(WWDR_G6, "37D34791D02A56160329892A81C5A0EA")));
     }
 
@@ -280,8 +282,8 @@ class RevocationTest {
     }
 
     /**
-     * §6: a built-in issuer that its root's list (any reason but
-     * removeFromCRL, certificateHold included) or distrust revokes is
+     * §6: a built-in issuer that its root's list (any reason that
+     * revokes, certificateHold included) or distrust revokes is
      * dropped, and its own list, which a host keeps downloading from the URL
      * the previous verifier reported, is set aside rather than refusing the
      * configuration. The issuer's paths fail on the issuer itself. The core

@@ -410,8 +410,8 @@ public final class RevocationFixtures {
                                 .reason(CRLReason.keyCompromise)
                                 .invalidity())
                         .entry(new Entry(receiptLeaf.getSerialNumber()))
-                        .entry(new Entry(receiptTwoLeaf.getSerialNumber()).reason(CRLReason.superseded))
-                        .entry(new Entry(zeroLeaf.getSerialNumber()).reason(CRLReason.cessationOfOperation))
+                        .entry(new Entry(receiptTwoLeaf.getSerialNumber()).reason(CRLReason.privilegeWithdrawn))
+                        .entry(new Entry(zeroLeaf.getSerialNumber()).reason(CRLReason.cACompromise))
                         .entry(new Entry(eightyLeaf.getSerialNumber()).reason(CRLReason.keyCompromise))
                         .build());
         write(
@@ -897,6 +897,36 @@ public final class RevocationFixtures {
                 "crl-no-number-whole-second-times-empty.der",
                 list(inter, interKeys)
                         .times(date("2026-11-04T00:00:00Z"), date("2026-12-04T00:00:00Z"))
+                        .build());
+
+        // The reasons that revoke nothing (§3): the certificate went out of use, with no word of a leaked
+        // key. Each list names the JWS leaf and the receipt leaf. Then two reasons that do revoke, and the
+        // root's list naming the intermediate as superseded, which neither revokes it nor stops it signing
+        // lists (§6).
+        int[] outOfUse = {CRLReason.affiliationChanged, CRLReason.superseded, CRLReason.cessationOfOperation};
+        String[] outOfUseNames = {"affiliation-changed", "superseded", "cessation-of-operation"};
+        for (int i = 0; i < outOfUse.length; i++) {
+            write(
+                    "crl-" + outOfUseNames[i] + ".der",
+                    list(inter, interKeys)
+                            .number(43 + i)
+                            .entry(new Entry(jwsSerial).reason(outOfUse[i]))
+                            .entry(new Entry(receiptLeaf.getSerialNumber()).reason(outOfUse[i]))
+                            .build());
+        }
+        write(
+                "crl-unspecified-and-privilege-withdrawn-revokes.der",
+                list(inter, interKeys)
+                        .number(46)
+                        .entry(new Entry(jwsSerial).reason(CRLReason.unspecified))
+                        .entry(new Entry(receiptLeaf.getSerialNumber()).reason(CRLReason.privilegeWithdrawn))
+                        .build());
+        write(
+                "root-crl-supersedes-intermediate.der",
+                list(root, rootKeys)
+                        .number(6)
+                        .times(FRESH_THIS, ROOT_NEXT)
+                        .entry(new Entry(inter.getSerialNumber()).reason(CRLReason.superseded))
                         .build());
 
         System.out.println("issuer id, root: " + issuerId(root.getEncoded()));

@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  NOT_ADDED,
   Refused,
   applyList,
   compareLists,
@@ -200,16 +201,19 @@ const ISSUER = 'aa'.repeat(32);
 const fresh = () => ({ issuers: [{ id: ISSUER, name: 'Test WWDR', newest: null }], revoked: [] });
 const listOf = (crlNumber, entries) => parseCrl(makeCrl({ crlNumber, entries }));
 
-test('certificateHold and removeFromCRL entries are not added', () => {
+test('an entry that is a hold, a removal or names no leaked key is not added', () => {
   const doc = fresh();
   const r = applyList(doc, doc.issuers[0], listOf('10', [
     { serial: '2', reason: HOLD },
     { serial: '3', reason: 8 },
     { serial: '4', reason: KEY_COMPROMISE },
+    { serial: '5', reason: 3 },
+    { serial: '6', reason: 4 },
+    { serial: '7', reason: 5 },
   ]));
   assert.deepEqual(doc.revoked.map((e) => e.serial), ['04']);
   assert.equal(r.changes.length, 1);
-  assert.equal(r.notices.filter((n) => /not added/.test(n)).length, 2);
+  assert.equal(r.notices.filter((n) => /not added/.test(n)).length, 5);
   assert.deepEqual(doc.revoked[0], {
     issuer: ISSUER, serial: '04', reason: 'keyCompromise', revocationDate: '2026-03-06T23:59:00Z', crlNumber: '0A',
   });
@@ -234,10 +238,16 @@ test('the file is append-only: an entry dropped from a newer list stays, reporte
 
 test('a changed reason is reported and recorded; to certificateHold it is reported once', () => {
   const doc = fresh();
-  applyList(doc, doc.issuers[0], listOf('10', [{ serial: '2', reason: 4 }]));
+  applyList(doc, doc.issuers[0], listOf('10', [{ serial: '2', reason: 9 }]));
   const r = applyList(doc, doc.issuers[0], listOf('11', [{ serial: '2', reason: KEY_COMPROMISE }]));
-  assert.match(r.changes.join('\n'), /changed reason from superseded to keyCompromise/);
+  assert.match(r.changes.join('\n'), /changed reason from privilegeWithdrawn to keyCompromise/);
   assert.equal(doc.revoked[0].reason, 'keyCompromise');
+  // A reason that would not be added: the leak was once stated, so the entry
+  // stays revoked, here and for certificateHold.
+  const superseded = { ...doc, revoked: structuredClone(doc.revoked) };
+  applyList(superseded, structuredClone(doc.issuers[0]), listOf('12', [{ serial: '2', reason: 4 }]));
+  assert.equal(superseded.revoked[0].reason, 'keyCompromise');
+  assert.equal(superseded.revoked[0].listedAs.reason, 'superseded');
   // To certificateHold: the entry stays revoked with its reason, and the
   // change is recorded so the weekly --check does not fail on it again.
   const hold = applyList(doc, doc.issuers[0], listOf('12', [{ serial: '2', reason: HOLD }]));
@@ -283,7 +293,7 @@ test('certs/revocations.json: every issuer resolves to its certificate, entries 
   for (const e of doc.revoked) {
     assert.ok(ids.has(e.issuer), `${e.serial}: unknown issuer`);
     assert.equal(normaliseHex(e.serial), e.serial);
-    assert.ok(!['certificateHold', 'removeFromCRL'].includes(e.reason));
+    assert.ok(!NOT_ADDED.has(e.reason), `${e.serial}: ${e.reason}`);
   }
 });
 

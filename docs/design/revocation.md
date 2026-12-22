@@ -1,6 +1,7 @@
 # Certificate revocation
 
-Status: approved by the owner on 2026-11-05, implemented in 0.14.0.
+Status: approved by the owner on 2026-11-05, implemented in 0.14.0. The rule that three reasons revoke nothing (§3)
+was added on 2026-12-22, before the release (owner).
 Evidence: [docs/evidence/2026-11-05-apple-revocation-survey.md](../evidence/2026-11-05-apple-revocation-survey.md).
 
 This is the contract the Rust core, the Java implementation, `aprv-server` and every package implement. Where a
@@ -59,11 +60,20 @@ For each certificate C on the verified path that is not the trust anchor, with i
 1. If (issuer id of I, serial of C) is in the built-in list or in `distrust`: **`CERTIFICATE_REVOKED`**.
 2. If a live list is held for the issuer id of I and lists serial(C):
    - reason `removeFromCRL`: not revoked;
+   - reason `affiliationChanged` (3), `superseded` (4) or `cessationOfOperation` (5): not revoked. See "Reasons" below;
    - reason `certificateHold`: revoked only while that list is fresh at the call's `now` (`now ≤ nextUpdate`);
    - any other reason, or no reason: **`CERTIFICATE_REVOKED`**, whatever the list's freshness, the entry's
      `revocationDate` and `invalidityDate`.
 3. Otherwise C is not revoked. A missing list, or a stale one, does not fail the call (owner, 2026-11-05: no outage);
    `revocationValidUntil` exposes it.
+
+Reasons: `affiliationChanged`, `superseded` and `cessationOfOperation` say that a certificate went out of use, not that
+someone else holds its key, so what it signed before stays genuine. Revoking on them would refuse every old receipt and
+JWS of a certificate Apple merely replaced. Apple does list certificates for reasons other than a leak: 18,267 of the
+56,006 entries on WWDR G1's frozen list are `keyCompromise`. The cost: if Apple lists a leaked key under one of the three,
+this check does not catch it, and only `distrust` does. An entry with no reason, `unspecified` or an unknown reason
+revokes, because it does not rule a leak out. The rule is the same for a leaf, for an intermediate and for an issuer of
+lists (§6).
 
 Time: a certificate's validity window is judged at the payload's date, as before (receipt creation date; JWS
 `signedDate`, else `receiptCreationDate`, else the clock). Revocation ignores dates on purpose: whoever holds a leaked
@@ -156,7 +166,7 @@ certificates as base64), pinned byte for byte to `certs/` by `RevocationTest`. F
 - An entry may also carry `"delisted": {"crlNumber": ..., "thisUpdate": ...}`, naming the first list of its issuer
   that no longer lists it. The tool writes it; the entry still revokes, and both implementations ignore the member.
   Likewise `"listedAs": {"reason": ..., "crlNumber": ..., "thisUpdate": ...}` names the first list that shows the
-  entry as `certificateHold` or `removeFromCRL`: the entry keeps its reason and still revokes, the watch reports the
+  entry under a reason that is not added (below): the entry keeps its reason and still revokes, the watch reports the
   change once, and the member goes when the recorded reason comes back.
 - `issuers` holds Apple Root CA, Apple Root CA - G3, WWDR G5 and WWDR G6: the issuers on an APRV path whose lists
   exist and fit §4. WWDR G1 (the original "Apple Worldwide Developer Relations Certification Authority", which expired
@@ -167,7 +177,8 @@ certificates as base64), pinned byte for byte to `certs/` by `RevocationTest`. F
   that issuer signs.
 - `revoked` is append-only: an entry is never removed, also when Apple drops it from a later list (the WWDR G6 list
   has no `expiredCertsOnCRL`, so an expired, revoked certificate may disappear from it). `certificateHold` and
-  `removeFromCRL` entries are not added.
+  `removeFromCRL` entries are not added, nor are those with a reason that revokes nothing (§3). An entry already here
+  keeps revoking if Apple later lists it under such a reason: a leak, once stated, is not taken back.
 - `tools/refresh-apple-revocations.mjs` writes it: it downloads each issuer's `list` over HTTPS (HTTP when Apple does
   not serve HTTPS, which on 2026-11-05 is all four: `crl.apple.com` answers 404 over HTTPS; the signature, not the
   transport, authenticates it), verifies it with `openssl crl -verify` against the issuer certificate from `certs/`,
@@ -179,14 +190,15 @@ certificates as base64), pinned byte for byte to `certs/` by `RevocationTest`. F
   vanished entry not yet marked `delisted`, a reappearing entry, a changed reason, a refused list, or a WWDR
   intermediate not in `issuers` appears on Apple's PKI page (https://www.apple.com/certificateauthority/); a newer
   list alone is reported in the job summary, not a failure (WWDR G6's list is reissued daily), and so are
-  `certificateHold` and `removeFromCRL` entries. WWDR G3 and G4 carry the marker but have no list (their URLs answer
+  entries with a reason that is not added. WWDR G3 and G4 carry the marker but have no list (their URLs answer
   404); the tool names them as known exclusions. The owner runs the tool and opens the pull request; a release ships
   it.
 - `rust/certs/` mirrors `certs/` recursively (`revocation-issuers/`, `revocations.json`); `tools/check-cert-copies.mjs`
   walks subdirectories; tests that list root certificates (`rust/server/src/roots.rs` `DEFAULT_ROOT_SHA256`) read
   only the top-level `.cer` files.
-- Shipped content, as refreshed on 2026-12-18: twenty entries (one on Apple Root CA's list, nineteen on WWDR G6's).
-  The file first written on 2026-11-05 held nineteen; the refresh appended one WWDR G6 entry (keyCompromise, revoked
+- Shipped content, as refreshed on 2026-12-18: nineteen entries, all on WWDR G6's list and all
+  `keyCompromise`. Apple Root CA's list has one entry, `cessationOfOperation`, which the file held until the rule of
+  2026-12-22 (§3) and no release shipped. The file first written on 2026-11-05 held eighteen of the nineteen; the refresh appended one WWDR G6 entry (keyCompromise, revoked
   on 2026-11-23) and moved `newest` to the lists of 2026-12-01 for the two roots and of 2026-12-17 for WWDR G5 and
   G6. None is a certificate seen on a genuine App Store chain: the Apple Root CA entry is not a WWDR intermediate on
   an APRV path, and the JWS signing leaf and the receipt signers in `fixtures/` are not listed. A list carries only
@@ -206,7 +218,7 @@ extension OpenSSL would flag as invalid (a proxyCertInfo on a CA, say) neither r
 SubjectKeyIdentifier. Its
 validity dates are not judged here: a list it signed is used only for certificates it issued on a path that was
 already judged at its payload's date. An issuer whose own revocation key (§2, under the root that signed it) is in
-the built-in list, in `distrust`, or on a held list of that root (any reason except `removeFromCRL`; with no clock, a
+the built-in list, in `distrust`, or on a held list of that root (with a reason that revokes, §3; with no clock, a
 `certificateHold` counts) is not accepted. An issuer whose serial is negative has no revocation key that can match
 (§2), so it is accepted and nothing revokes it. A built-in issuer that does not
 chain to the configured roots (custom roots, a test PKI) is dropped silently; an added one is refused (§4). An issuer
@@ -280,7 +292,8 @@ new `Verifier` and swap the reference; no package adds a setter, a timer or an H
   root, a WWDR-marked test intermediate, test lists), committed under `fixtures/generated-0.7/`.
 - Cases cover at least: leaf and intermediate revoked through a list, through `distrust`, and through both; a stale
   list still revokes; a stale or missing list passes an unlisted chain; `certificateHold` fresh and stale;
-  `removeFromCRL`; one list kept per issuer by CRL Number and by `thisUpdate`; refused lists (not a CRL, bad
+  `removeFromCRL`; the three reasons that revoke nothing, on a leaf, a receipt signer and an intermediate; `unspecified`
+  and `privilegeWithdrawn`; one list kept per issuer by CRL Number and by `thisUpdate`; refused lists (not a CRL, bad
   signature, unknown issuer, AKI mismatch, over a bound); older than `newest`, with Apple's real stale
   `www.apple.com/appleca/root.crl` (thisUpdate 2025-03-10, refused forever because `newest` only advances); Apple's
   real `www.apple.com/certificateauthority/root.crl` (same key, other name: refused); a SHA-1-signed test list; ignored lists (v1, no `nextUpdate`,

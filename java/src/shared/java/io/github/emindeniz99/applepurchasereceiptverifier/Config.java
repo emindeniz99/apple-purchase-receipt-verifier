@@ -191,7 +191,10 @@ public final class Config {
          *
          * <p>A listed certificate is revoked whatever the list's age; a
          * {@code certificateHold} entry counts only while its list is fresh
-         * at the call's clock, and a {@code removeFromCRL} entry never. A
+         * at the call's clock, and a {@code removeFromCRL} entry never,
+         * nor one whose reason says the certificate only went out of use
+         * ({@code affiliationChanged}, {@code superseded},
+         * {@code cessationOfOperation}). A
          * missing or stale list does not fail a call.</p>
          *
          * @throws NullPointerException if {@code lists} or any element is null

@@ -626,7 +626,7 @@ and before the payload is read. The contract is
 - **The built-in list.** `AppleRevocations` holds the repository's
   `certs/revocations.json`, compiled in, so no classpath resource can
   replace it, and it cannot be turned off. It grows with releases. On
-  2026-12-18 none of its twenty entries is a certificate seen on a
+  2026-12-18 none of its nineteen entries is a certificate seen on a
   genuine App Store chain.
 - **Apple's lists**, passed as `revocationLists`: CRL files exactly as you
   downloaded them (DER), any order, at most 16 of 1 MiB each.
@@ -639,7 +639,9 @@ and before the payload is read. The contract is
 A listed certificate is revoked whatever the list's age and whatever the
 dates on its entry, because whoever holds a leaked key also picks the
 payload's date. A `certificateHold` entry counts only while its list is
-fresh at the `Config` clock; a `removeFromCRL` entry never counts. A
+fresh at the `Config` clock; a `removeFromCRL` entry never counts, nor
+does one whose reason says the certificate only went out of use
+(`affiliationChanged`, `superseded`, `cessationOfOperation`). A
 missing or stale list never fails a call.
 
 `Verifier.create` throws `IllegalArgumentException`, naming the setting

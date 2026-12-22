@@ -11,14 +11,15 @@
 // outside the profile of §4 or older than the issuer's `newest`. Then:
 //
 //   - an entry on the list and not in the file is appended, with the CRL
-//     Number of the list it was first seen on. certificateHold and
-//     removeFromCRL entries are reported and never added;
+//     Number of the list it was first seen on. An entry whose reason is in
+//     NOT_ADDED (a hold, a removal, or a certificate that went out of use
+//     with no word of a leaked key) is reported and never added;
 //   - an entry in the file is never removed (the file is append-only).
 //     When it is no longer on its issuer's list it gains a `delisted`
 //     member naming the first list without it, so the watch reports a
 //     disappearance once and not every week after;
 //   - a changed reason is reported and recorded. A change to
-//     certificateHold or removeFromCRL leaves the entry revoked with its
+//     a reason in NOT_ADDED leaves the entry revoked with its
 //     reason and gains a `listedAs` member naming the reason and the first
 //     list that shows it, so it is reported once and not every week after;
 //     `listedAs` goes, reported, when the recorded reason comes back;
@@ -68,7 +69,11 @@ const REASONS = new Map([
   [4, 'superseded'], [5, 'cessationOfOperation'], [6, 'certificateHold'], [8, 'removeFromCRL'],
   [9, 'privilegeWithdrawn'], [10, 'aACompromise'],
 ]);
-const NOT_ADDED = new Set(['certificateHold', 'removeFromCRL']);
+// §3 and §5: the reasons that revoke nothing, and certificateHold, which
+// may be lifted.
+export const NOT_ADDED = new Set([
+  'affiliationChanged', 'superseded', 'cessationOfOperation', 'certificateHold', 'removeFromCRL',
+]);
 
 const OID = {
   aki: '2.5.29.35', ski: '2.5.29.14', crlNumber: '2.5.29.20', deltaIndicator: '2.5.29.27',
