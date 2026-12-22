@@ -1,0 +1,31 @@
+BouncyCastle Security Provider v1.87 tz=Etc/UTC
+01-control: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+02-revdate-month13: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+03-revdate-feb30: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+04-next-month13: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+05-next-gen-zoneless-fraction: builds; validUntilMs Some(1798761600000); receipt CERTIFICATE_REVOKED
+06-next-gen-fraction-z: builds; validUntilMs Some(1798761600000); receipt CERTIFICATE_REVOKED
+07-next-utc-offset-plus0100: builds; validUntilMs Some(1798758000000); receipt CERTIFICATE_REVOKED
+08-this-utc-noseconds-offset: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+09-next-utc-garbage: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+10-this-gen-16-digits-no-zone: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+11-reason-remove-nonminimal: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+12-reason-remove-trailing-null: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+13-reason-integer-8: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+14-reason-remove-critical: builds; validUntilMs Some(1795046400000); receipt ok
+15-reason-remove-plain: builds; validUntilMs Some(1795046400000); receipt ok
+16-list-ext-unknown-bool-01: builds; validUntilMs None; receipt ok
+17-list-ext-unknown-bool-00: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+18-this-seconds-60: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+19-revoked-indefinite-length: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: indefinite or oversized length)
+20-next-gen-offset-minus0530: builds; validUntilMs Some(1798781400000); receipt CERTIFICATE_REVOKED
+21-next-gen-zoneless-15: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+22-revdate-garbage-13: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+23-next-gen-comma-fraction: builds; validUntilMs None; receipt ok
+24-this-hour-24: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)
+25-reason-remove-ber-long-length: builds; validUntilMs Some(1795046400000); receipt ok
+26-reason-hold: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+27-no-reason-ext-empty-seq: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+28-next-utc-year-49: builds; validUntilMs Some(2524607999000); receipt CERTIFICATE_REVOKED
+29-next-utc-year-50: builds; validUntilMs Some(-599616001000); receipt CERTIFICATE_REVOKED
+30-next-gen-leap-feb29-2027: refused (revocation settings refused: revocationLists[0] is not a DER CRL <- IllegalArgumentException: not a CertificateList)

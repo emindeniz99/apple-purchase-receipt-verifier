@@ -92,8 +92,9 @@ a test rather than only documented.
   `SSL_CERT_FILE`, `SSL_CERT_DIR` and `OPENSSL_CONF` are ignored.
   `deny.toml` refuses, at build time, every crate that could carry one.
 - **It never touches the network.** No OCSP, no CRL, no AIA fetch, no root
-  download. Revocation checking is disabled by design; an integrator who
-  needs it must layer it on top.
+  download. Revocation is checked offline: against a built-in list, the
+  caller's `distrust` entries, and Apple's lists when the caller downloads
+  them and passes their bytes (docs/design/revocation.md).
 - **It never uses a key no pinned root vouched for.** Certificate signatures
   are checked from the roots down, so a certificate carrying an attacker's
   key (their choice of size and exponent) is never used to check anything
