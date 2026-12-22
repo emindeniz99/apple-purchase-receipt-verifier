@@ -2765,7 +2765,7 @@ checks later".
 - **Decision, three layers, all offline:** a built-in list compiled into
   the core and into Java (`certs/revocations.json`, append-only, written
   by `tools/refresh-apple-revocations.mjs` from Apple's lists and watched
-  weekly by `apple-revocation-watch.yml`); the caller's `distrust`
+  daily by `apple-revocation-watch.yml`); the caller's `distrust`
   entries (issuer id and serial); and Apple's CRL files, downloaded by
   the host on its own schedule and passed to `Config` as
   `revocationLists`. No library opens a socket, starts a timer or keeps
@@ -2801,7 +2801,7 @@ checks later".
   and an issuer of lists alike, and the built-in list takes no such
   entry; one already built in keeps revoking if Apple later relabels it.
   Accepted cost: a leaked key that Apple lists under one of the three is
-  caught only by `distrust`, and the weekly watch reports each such entry
+  caught only by `distrust`, and the daily watch reports each such entry
   once so that someone judges it. Rejected: revoking on them for payloads
   dated after `revocationDate` only. The holder of a leaked key picks
   the date, so it stops nobody, and it would make both implementations
@@ -2898,6 +2898,16 @@ checks later".
     on the owner's decision, with no case made port-defined, since no
     shared case holds such a list. The fix is one rule for both
     implementations, with shared cases for the nine rows.
+  - A receipt whose bag holds two intermediates with one subject and one
+    key and different serials, when the root's list or `distrust` names
+    one of them. Neither implementation tries another path after a
+    revoked one: the core takes the first of the two in the bag, Java
+    took the revoked one in either order, so the verdict differs when the
+    other comes first ([the review of 2026-12-22][revreview]). Found
+    before 0.14.0 shipped and recorded, not fixed: no Apple certificate
+    is known to be in this position, since Apple Root CA's list holds one
+    entry and its reason revokes nothing. By R20's rule it is a bug, and
+    ROADMAP.md holds the fix.
 - **Under BouncyCastle's `org.bouncycastle.asn1.allow_unsafe_integer`,**
   a JVM-wide property a host may set, Java reads a reasonCode with a
   padding octet (`0A 02 00 04`) as its value, where the core and a
@@ -2989,6 +2999,7 @@ One table for everything the plan measured or considered and rejected.
 [enumlift]: ../evidence/2026-11-02-abi-0.2-enum-lift.md
 [revsurvey]: ../evidence/2026-11-05-apple-revocation-survey.md
 [revmerge]: ../evidence/2026-12-18-revocation-merge-with-main.md
+[revreview]: ../evidence/2026-12-22-revocation-review.md
 [revshapes]: ../evidence/2026-12-18-revocation-merge-with-main/list-shapes/README.md
 [api07]: ../design/0.7-api.md
 [cms]: ../evidence/2026-09-26-openssl-cms-everywhere.md

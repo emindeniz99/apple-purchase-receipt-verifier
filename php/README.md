@@ -236,7 +236,10 @@ $verifier->revocationValidUntil();    // ?DateTimeImmutable: alert when null or 
   each `Config` issuer as given, and a PEM string never matches.
 - `distrust` names certificates to refuse: the issuer id (64 hex digits,
   the SHA-256 of the issuing CA's subject Name and public key as they
-  appear in its certificate) and the serial in hex. At most 1,000.
+  appear in its certificate) and the serial in hex. At most 1,000. The ids
+  of Apple's CAs, and a command for any other, are under "Getting an issuer
+  id" in docs/design/revocation.md: a wrong id is accepted and revokes
+  nothing.
 - A revoked certificate fails the call with `Reason::CertificateRevoked`
   (21003 at the endpoint), before the payload is read. An entry whose
   reason says that the certificate only went out of use (superseded,

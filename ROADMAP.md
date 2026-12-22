@@ -234,10 +234,9 @@ open: a multi-release jar with `module-info` for Java 9+ ("Java, after
 
 ## Revocation (0.14.0): open after #535 (2026-11-08)
 
-Pull request #535 adds offline revocation (docs/design/revocation.md,
-DECISIONS.md R47). Its CI was green at 0583e252 and it waits on the
-owner's review. These items stay open after it; delete each in the commit
-that ships it.
+Offline revocation ships in 0.14.0 (docs/design/revocation.md,
+DECISIONS.md R47). These items stay open after it; delete each in the
+commit that ships it.
 
 - **C ABI revocation settings (owner, 2026-11-08: to add).** `rust/ffi`
   takes only the roots and the clock. It returns `17`
@@ -267,22 +266,30 @@ that ships it.
   through the length floors, a UTCTime under 13 octets and a
   GeneralizedTime under 15: the UTCTime `2611040000+0000` has no seconds
   and builds in both, and the zoneless `20270101000000.0` is refused by
-  neither. The rule settles what §4 means there, and the cases pin it.
+  neither. The rule settles what §4 means there, and the cases pin it. It
+  covers a tag and the unsigned `signatureAlgorithm` too: the core reads a
+  SEQUENCE tagged `0x10` and a long-form length there, and Java refuses
+  both (docs/evidence/2026-12-22-revocation-review.md).
+- **One rule for a second path past a revoked intermediate.** With two
+  intermediates of one subject and key in a receipt's bag and one of them
+  revoked, the core's verdict depends on their order and Java's does not
+  (DECISIONS.md R47). The rule to write, for both: when a path ends in
+  `CERTIFICATE_REVOKED`, try the remaining paths. Needs shared cases for
+  both orders.
+- **A fuzz target for the list parser.** No target in `rust/fuzz` or
+  `java/fuzz` builds a `Config` with a list, and the core reads up to
+  16 MiB of unauthenticated bytes there through new C and unsafe Rust. Seed
+  it from `fixtures/generated-0.7/revocation/` and add it to the nightly
+  ASan job.
 - **`aprv-server` managed mode keeps the last value of a repeated key** in
   its configuration line before `init` sees it, so a duplicate is not
   refused the way the module refuses one. Found in passing; not fixed.
 - **The differential campaign skips the new cases.**
   `tools/differential.sh` does not run the revocation cases or the
   `buildConfig` operation.
-- **Docs.** `rust/README.md` does not document the revocation settings,
-  and `CONTRIBUTING.md` has no "Apple revocation watch" section saying
-  what to do when `apple-revocation-watch.yml` fails: run
+- **Docs.** `CONTRIBUTING.md` has no "Apple revocation watch" section
+  saying what to do when `apple-revocation-watch.yml` fails: run
   `tools/refresh-apple-revocations.mjs`, open the pull request, release.
-- **Releasing 0.14.0.** After the owner reviews and merges #535. Count
-  this month's Maven Central releases first (Release budget in
-  AGENTS.md). The release pull request release-please opened for 0.13.1
-  (#543) holds dependency bumps only and is left unmerged on purpose;
-  release-please folds those commits into 0.14.0.
 
 ## Next
 

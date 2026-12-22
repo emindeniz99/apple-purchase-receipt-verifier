@@ -357,7 +357,9 @@ count, all checked offline:
   building a new `Verifier` and swapping the reference. WWDR G6's list
   is reissued daily, and each WWDR list is valid for two weeks.
 - **`distrust`**: issuer id and serial pairs you add in `Config` when you
-  learn of a revocation before a release carries it.
+  learn of a revocation before a release carries it. A wrong issuer id is
+  accepted and revokes nothing: take it from
+  [Getting an issuer id](./docs/design/revocation.md#getting-an-issuer-id).
 
 An entry whose reason says that the certificate only went out of use
 (superseded, cessation of operation, affiliation changed) does not

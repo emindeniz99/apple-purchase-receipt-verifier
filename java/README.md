@@ -634,7 +634,10 @@ and before the payload is read. The contract is
   revocation you learn of before a release carries it. The issuer id is
   the lowercase hex SHA-256 of the issuing CA's subject Name followed by
   its SubjectPublicKeyInfo, both as encoded in that CA's certificate; the
-  serial is hex, either case. At most 1,000.
+  serial is hex, either case. At most 1,000. The ids of Apple's CAs, and a
+  command for any other, are in
+  [Getting an issuer id](../docs/design/revocation.md#getting-an-issuer-id):
+  a wrong id is accepted and revokes nothing.
 
 A listed certificate is revoked whatever the list's age and whatever the
 dates on its entry, because whoever holds a leaked key also picks the

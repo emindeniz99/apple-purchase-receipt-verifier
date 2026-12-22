@@ -412,7 +412,10 @@ func refreshRevocation(_ holder: VerifierHolder) async throws {
   `issuer` is the SHA-256, in hex, of the issuing certificate's subject Name
   followed by its subjectPublicKeyInfo, both as encoded in that certificate;
   `serial` is the revoked certificate's serial number in hex. Either letter
-  case. The package passes both strings to the module unchanged.
+  case. The package passes both strings to the module unchanged. The ids of
+  Apple's CAs, and a command for any other, are in
+  [Getting an issuer id](../docs/design/revocation.md#getting-an-issuer-id):
+  a wrong id is accepted and revokes nothing.
 - **With your own roots** `revocationUrls` is empty until you add
   `revocationIssuers`; it then names the lists those issuers may appear on.
   The URL of a list an added issuer signs is written only in the

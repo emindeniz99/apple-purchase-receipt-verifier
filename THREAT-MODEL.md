@@ -609,7 +609,7 @@ certificate went out of use, not that its key leaked, and revoking on it
 would refuse every genuine payload the certificate ever signed. If Apple
 lists a leaked key under one of those three reasons, or relabels one so
 before a release has built it in, this check misses it and only
-`distrust` catches it. The weekly watch reports each such entry once.
+`distrust` catches it. The daily watch reports each such entry once.
 
 A list is authenticated by its signature, never by its transport. Only a
 configured root, a built-in WWDR issuer or an added issuer that chains to
@@ -636,7 +636,7 @@ hold for every package:
   are keyCompromise entries from 2026. It protects against what Apple
   revokes next, not against anything known to sign App Store data today.
 - **It moves at the speed of releases.** A revocation reaches a consumer
-  through the weekly `apple-revocation-watch` workflow, a pull request, a
+  through the daily `apple-revocation-watch` workflow, a pull request, a
   release and the consumer's upgrade. Apple's CDN caches each list for an
   hour, so even a host that refreshes its lists sees a revocation about a
   day after Apple lists it, at the earliest.

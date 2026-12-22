@@ -46,6 +46,37 @@ every CRL signature on every call); platform trust stores; refund, cancellation 
   negative serial is never matched. A CRL Number is written the same way (G6's 2135 is `"0857"`). Inputs (`distrust`) accept either letter case and an odd digit count and are normalised; the issuer id of a `distrust` entry is accepted in either letter case and lowercased. An empty serial, a `0x` prefix, a sign or whitespace is refused.
 - A certificate's **revocation key** is (issuer id of the certificate above it on the verified path, serial).
 
+### Getting an issuer id
+
+Any 64 hex digits are accepted, and an id that names no issuer revokes nothing and reports nothing. A certificate's
+fingerprint is not its issuer id. The ids of Apple's certificates, computed on 2026-12-22 from the files on Apple's PKI
+page (G1's from developer.apple.com), each checked against the roots in `certs/`:
+
+| Issuing certificate | Issuer id |
+|---|---|
+| Apple Root CA | `0274fe858b04726bb2c6fd7ba73fe4c63a1d076f6eff78373bdb81498151c86e` |
+| Apple Root CA - G2 | `f7c4e71ce6446445f63c1e494b7270cfd1c6a846b1dfbc9c9e20ab2acddb8e5e` |
+| Apple Root CA - G3 | `e691a373c3e637bf2d2e0abc6056ea4e5413c90414b47b0b0133ad3cb757be57` |
+| WWDR (the original, "G1", expired 2023-02-07) | `94ffc17b2c18e348befe5cc6bb711910595caa9dc393397650a35e9f5a9d50f6` |
+| WWDR G2 | `11b18a0a8f65f180ed7cba5bc26e2b9c3f075e95fe9b2d6b485fdd8e69689426` |
+| WWDR G3 | `e41db8db68b6f0cd82eb72630effff56c6ecbaba21de017fd557be9623f003bf` |
+| WWDR G4 | `25dde22c2e2fe39de83ecb273bf2c249f4b59603152b1aa94d5c443435cc9e25` |
+| WWDR G5 | `c4c7a18465d55f4f7d20ff2a525bceafb55d860fc3b59a1981b04783fd74f96b` |
+| WWDR G6 | `ccb38ff9530770495de3a1cf2a9c868e7cbe76f871a46ee485699a7d32dd0bee` |
+
+Take the id of the certificate that issued the one to refuse: for a signing certificate the WWDR intermediate above it,
+for a WWDR intermediate the root. For any other CA, from a checkout of this repository, with the CA certificate as a
+DER file:
+
+```sh
+node --input-type=module -e 'import { readFileSync } from "node:fs";
+import { issuerId } from "./tools/refresh-apple-revocations.mjs";
+console.log(issuerId(readFileSync(process.argv[1])));' ca.cer
+```
+
+The serial is what `openssl x509 -inform DER -noout -serial -in leaf.cer` prints after `serial=`. Test an entry before
+relying on it: verify a payload signed through that certificate and expect `CERTIFICATE_REVOKED`.
+
 ## 3. The check
 
 Runs once the path, the Apple markers and the signature have passed, and before the signed content is read or
@@ -189,10 +220,10 @@ certificates as base64), pinned byte for byte to `certs/` by `RevocationTest`. F
   transport, authenticates it), verifies it with `openssl crl -verify` against the issuer certificate from `certs/`,
   refuses anything outside the §4 profile, and appends new entries and `newest`. It writes `certs/revocations.json`,
   its copy in `rust/certs/`, the copy's SHA-256 pin in `rust/src/roots.rs` and Java's `AppleRevocations.JSON_LINES`
-  together: a change to one without the others makes the core refuse the built-in list and Java's tests fail. A weekly
+  together: a change to one without the others makes the core refuse the built-in list and Java's tests fail. A daily
   workflow
   (`apple-revocation-watch.yml`) runs it with `--check` and fails, so the owner is notified, when a new entry, a
-  vanished entry not yet marked `delisted`, a reappearing entry, a changed reason, a refused list, or a WWDR
+  vanished entry not yet marked `delisted`, a reappearing entry, a changed reason, a refused list, a list past its `nextUpdate`, or a WWDR
   intermediate not in `issuers` appears on Apple's PKI page (https://www.apple.com/certificateauthority/); a newer
   list alone is reported in the job summary, not a failure (WWDR G6's list is reissued daily), and so is an
   entry that `notAdded` already records. A list or a page that cannot be read does not stop the others from being
@@ -333,7 +364,7 @@ new `Verifier` and swap the reference; no package adds a setter, a timer or an H
 - The built-in list reaches a consumer at the speed of releases and upgrades.
 - `distrust` helps only a consumer who learns of a revocation.
 - A leaked key that Apple lists as `superseded`, `cessationOfOperation` or `affiliationChanged` is refused only through
-  `distrust` (§3). The weekly watch reports each such entry once, so that someone looks at it.
+  `distrust` (§3). The daily watch reports each such entry once, so that someone looks at it.
 - A receipt signer issued by WWDR G1 (receipts dated before 2023-02-07) has no list layer at all, built-in or live
   (§5): only `distrust` revokes one.
 - With stale lists passing, a network attacker who keeps feeding an old (but newer-than-`newest`) list reduces the
