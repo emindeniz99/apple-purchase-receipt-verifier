@@ -41,8 +41,9 @@ where they overlap, they agree.
   release, so every branch commit dated before that release is left out of
   the version and the changelog (#535: 0.13.2 was proposed for the
   revocation feature, with no word of it). Add a commit dated after the
-  release, `--allow-empty` if nothing is left to change, whose header and
-  `BREAKING CHANGE:` footer say what the branch shipped.
+  release, `--allow-empty` if nothing is left to change, whose header says
+  what the branch shipped, with a `BREAKING CHANGE:` footer only if it
+  broke something.
 
 ## The shape of the product
 
