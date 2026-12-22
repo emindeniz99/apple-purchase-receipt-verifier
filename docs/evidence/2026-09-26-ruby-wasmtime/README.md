@@ -19,7 +19,7 @@ Ruby 3.3.6 must be on `PATH`. No gem is installed outside `$SCRATCH/rb7`.
 
 | File | What it is for |
 |---|---|
-| `gem/aprv_wasm_spike.gemspec`, `gem/lib/aprv_wasm.rb` | The facade gem: pure Ruby plus `aprv.wasm`, depending on `wasmtime = 48.0.1` |
+| `gem/aprv_wasm_spike.gemspec`, `gem/lib/aprv_wasm.rb` | The facade gem: pure Ruby plus `aprv.wasm`, depending on the `wasmtime` gem at the version the gemspec pins |
 | `rb/common.rb` | Shared helpers, including a JSON string writer spelled like `JSON.stringify` |
 | `rb/run_calls.rb` | Runs a calls file; rows in the Node runner's exact format |
 | `rb/abi_tests.rb` | The 33 ABI tests, plus 4 tests of the facade's contract |
@@ -29,6 +29,12 @@ Ruby 3.3.6 must be on `PATH`. No gem is installed outside `$SCRATCH/rb7`.
 | `results/*.txt` | One file per `run.sh` mode, plus `build.txt` and `facts.txt` |
 
 ## Reproduce
+
+`gem/aprv_wasm_spike.gemspec` now pins `wasmtime = 50.0.0` (moved on
+2026-12-18), but the results here and in `../2026-09-26-ruby-wasmtime.md`
+were measured on 48.0.1; to reproduce them, set the pin back to
+`= 48.0.1`, as `../2026-12-09-spike-dependency-move.md` says ("To rerun a
+spike as it was measured, put the Measured versions back").
 
 Run the ABI v1 round's `scripts/build.sh` and `scripts/node.sh` first.
 

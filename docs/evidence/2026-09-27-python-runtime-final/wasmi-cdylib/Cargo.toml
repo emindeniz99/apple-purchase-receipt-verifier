@@ -14,7 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 # Wasmi's default features minus `wat` (text parsing): stable, std, validate,
 # memory64, auto-dispatch. The same set as round 9's `wasmi2-auto` rows.
-wasmi = { version = "=2.0.5", default-features = false, features = ["stable", "std", "validate", "memory64", "auto-dispatch"] }
+wasmi = { version = "=2.0.6", default-features = false, features = ["stable", "std", "validate", "memory64", "auto-dispatch"] }
 getrandom = "0.4"
 
 # Wasmi's usage guide (docs/usage.md at v2.0.0): lto = "fat", codegen-units = 1.

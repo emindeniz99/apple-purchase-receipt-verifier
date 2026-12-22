@@ -31,8 +31,8 @@ wt = ["dep:wasmtime"]
 
 [dependencies]
 wasmi_v1 = { package = "wasmi", version = "=1.1.0", default-features = false, features = ["std"], optional = true }
-wasmi_v2 = { package = "wasmi", version = "=2.0.5", default-features = false, features = ["std", "validate", "memory64"], optional = true }
-wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "std", "cranelift", "winch", "pulley", "parallel-compilation"], optional = true }
+wasmi_v2 = { package = "wasmi", version = "=2.0.6", default-features = false, features = ["std", "validate", "memory64"], optional = true }
+wasmtime = { version = "=51.0.2", default-features = false, features = ["runtime", "std", "cranelift", "winch", "pulley", "parallel-compilation"], optional = true }
 getrandom = "0.4"
 libc = "0.2"
 
