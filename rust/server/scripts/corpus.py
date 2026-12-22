@@ -109,7 +109,7 @@ def cli_call(aprv, row, body, roots_file):
     if p.returncode == 3:
         return {"out": p.stdout.decode("utf-8"), "over_cap": 3}
     err = p.stderr.decode(errors="replace").strip()
-    if p.returncode == 2 and "refused the roots configuration" in err:
+    if p.returncode == 2 and "refused the configuration" in err:
         return {"out": err.split("configuration: ", 1)[1]}
     return {"trap": f"exit {p.returncode}: {err}"}
 

@@ -38,7 +38,7 @@ contracts below; each item says whether that job changes.
    compares names and types. Its header comment says doc comments count;
    they do not, today.
 4. **The exports are exactly the contract**, wit-bindgen's
-   `cabi_realloc_wit_bindgen_0_62_0` alias included; the two internal
+   `cabi_realloc_wit_bindgen_<version>` alias included; the two internal
    symbols of the round-13 stand-in are gone (`check-wasm.sh` check 3
    passes as written).
 5. **The corpus** (`wasm-trap-host.mjs calls`) needs the spike's call

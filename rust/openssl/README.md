@@ -200,15 +200,16 @@ identically (`docs/evidence/2026-09-29-openssl-core-parity.md`).
 
 **wasm32-wasip1.** The same core builds against an OpenSSL 4.0.4 built
 with wasi-sdk 35 (`linux-generic32 no-asm no-threads no-sock
-no-ui-console` and the wasi-libc emulation macros;
-`docs/evidence/2026-09-26-security-substrate-bakeoff/scripts/build-wasm-libs.sh`):
+no-ui-console` and the wasi-libc emulation macros). `tools/wasm-toolchain.sh
+<dir>` installs both, pinned and checksummed, as `<dir>/wasi-sdk` and
+`<dir>/openssl-wasm`:
 
 ```sh
-WS=<wasi-sdk 35.0>
+WS=<dir>/wasi-sdk
 CC_wasm32_wasip1=$WS/bin/clang \
 CFLAGS_wasm32_wasip1="--target=wasm32-wasip1 --sysroot=$WS/share/wasi-sysroot" \
 AR_wasm32_wasip1=$WS/bin/llvm-ar \
-OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<wasm OpenSSL prefix> OPENSSL_STATIC=1 \
+OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<dir>/openssl-wasm OPENSSL_STATIC=1 \
   cargo build --target wasm32-wasip1 --lib
 ```
 
