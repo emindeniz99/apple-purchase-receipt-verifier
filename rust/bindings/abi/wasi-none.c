@@ -17,11 +17,11 @@
 //                   during init. The core never reads a clock: its instant
 //                   is the call's argument. OpenSSL's DRBG reads this one.
 //
-// A call to a file, directory, environment, argument, exit or scheduling
-// function stops the verification instead of taking a path nobody
-// measured. The list below is every function wasi-libc references in this
-// build: one missing here shows up as a wasi_snapshot_preview1 import, and
-// build.sh refuses a module with any import but random-get.
+// A call to a file, directory, environment, argument, exit, polling or
+// scheduling function stops the verification instead of taking a path
+// nobody measured. The list below is every function wasi-libc references in
+// this build: one missing here shows up as a wasi_snapshot_preview1 import,
+// and build.sh refuses a module with any import but random-get.
 //
 // The Rust side hands its two values over through the two setters below, so
 // no Rust symbol has to be visible to this file, and nothing but the
@@ -69,6 +69,14 @@ int32_t W(args_sizes_get)(int32_t count, int32_t size) { (void)count; (void)size
 int32_t W(args_get)(int32_t argv, int32_t buf) { (void)argv; (void)buf; TRAP(); }
 _Noreturn void W(proc_exit)(int32_t code) { (void)code; TRAP(); }
 int32_t W(sched_yield)(void) { TRAP(); }
+// Since wasi-sdk 35, wasi-libc's single-threaded futex wait sleeps through
+// clock_nanosleep, and so poll_oneoff, when it has a timeout, where it
+// trapped before. Its callers are the stdio lock and the rwlock behind
+// pthread_key_create and pthread_key_delete; a single-threaded module never
+// contends a lock, so this trap is what wasi-sdk 34's libc did at that point.
+int32_t W(poll_oneoff)(int32_t in, int32_t out, int32_t n, int32_t nevents) {
+  (void)in; (void)out; (void)n; (void)nevents; TRAP();
+}
 int32_t W(fd_prestat_get)(int32_t fd, int32_t out) { (void)fd; (void)out; TRAP(); }
 int32_t W(fd_prestat_dir_name)(int32_t fd, int32_t p, int32_t l) { (void)fd; (void)p; (void)l; TRAP(); }
 int32_t W(fd_write)(int32_t fd, int32_t iovs, int32_t n, int32_t out) { (void)fd; (void)iovs; (void)n; (void)out; TRAP(); }

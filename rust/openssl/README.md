@@ -183,12 +183,12 @@ The vendored and the prebuilt build answer all 6,179 corpus rows
 identically (`docs/evidence/2026-09-29-openssl-core-parity.md`).
 
 **wasm32-wasip1.** The same core builds against an OpenSSL 4.0.4 built
-with wasi-sdk 34 (`linux-generic32 no-asm no-threads no-sock
+with wasi-sdk 35 (`linux-generic32 no-asm no-threads no-sock
 no-ui-console` and the wasi-libc emulation macros;
 `docs/evidence/2026-09-26-security-substrate-bakeoff/scripts/build-wasm-libs.sh`):
 
 ```sh
-WS=<wasi-sdk 34.0>
+WS=<wasi-sdk 35.0>
 CC_wasm32_wasip1=$WS/bin/clang \
 CFLAGS_wasm32_wasip1="--target=wasm32-wasip1 --sysroot=$WS/share/wasi-sysroot" \
 AR_wasm32_wasip1=$WS/bin/llvm-ar \

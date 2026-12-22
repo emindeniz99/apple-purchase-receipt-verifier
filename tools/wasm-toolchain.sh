@@ -6,7 +6,7 @@
 # Downloads four release archives, checks each against the SHA-256 pinned
 # below, and builds OpenSSL for wasm32-wasip1 with wasi-sdk's clang:
 #
-#   <dir>/wasi-sdk       wasi-sdk 34.0 (clang, wasi-libc, the wasip1 sysroot)
+#   <dir>/wasi-sdk       wasi-sdk 35.0 (clang, wasi-libc, the wasip1 sysroot)
 #   <dir>/openssl-wasm   OpenSSL 4.0.4, static libcrypto/libssl for wasm32-wasip1
 #   <dir>/bin            wasm-tools 1.264.0 and wit-bindgen 0.64.1
 #
@@ -43,15 +43,15 @@ esac
 
 # --- pins -------------------------------------------------------------------
 # The SHA-256 of every archive, computed from the download on the day its
-# pin was set: wasi-sdk on 2026-09-29 (equal to the value the evidence
-# rounds recorded on 2026-09-26), OpenSSL on 2026-12-02, wasm-tools on
-# 2026-12-09 and wit-bindgen on 2026-12-22. The GitHub releases of
-# wasi-sdk, wasm-tools and wit-bindgen publish no checksum file, so those
-# three are trust on first use; OpenSSL's matches the .sha256 file OpenSSL
-# publishes beside the tarball.
-WASI_SDK_VERSION=34.0
-WASI_SDK_URL=https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz
-WASI_SDK_SHA256=b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
+# pin was set: OpenSSL on 2026-12-02, wasm-tools on 2026-12-09, and
+# wasi-sdk and wit-bindgen on 2026-12-22 (two downloads of each, which
+# hashed the same). The GitHub releases of wasi-sdk, wasm-tools and
+# wit-bindgen publish no checksum file, so those three are trust on first
+# use; OpenSSL's matches the .sha256 file OpenSSL publishes beside the
+# tarball.
+WASI_SDK_VERSION=35.0
+WASI_SDK_URL=https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz
+WASI_SDK_SHA256=92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72
 WASM_TOOLS_VERSION=1.264.0
 WASM_TOOLS_URL=https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz
 WASM_TOOLS_SHA256=cd8f0476b2cf39b5ea938b1617cfd26b288323049ba623db111b49da718fd4a1
@@ -109,7 +109,7 @@ tools_tgz="$(fetch "$WASM_TOOLS_URL" "$WASM_TOOLS_SHA256")"
 bindgen_tgz="$(fetch "$WIT_BINDGEN_URL" "$WIT_BINDGEN_SHA256")"
 openssl_tgz="$(fetch "$OPENSSL_URL" "$OPENSSL_SHA256")"
 
-# wasi-sdk: the archive's top directory is wasi-sdk-34.0-x86_64-linux.
+# wasi-sdk: the archive's top directory is wasi-sdk-35.0-x86_64-linux.
 rm -rf "$DIR/wasi-sdk" "$DIR/wasi-sdk-$WASI_SDK_VERSION-x86_64-linux"
 tar -C "$DIR" -xzf "$wasi_tgz"
 mv "$DIR/wasi-sdk-$WASI_SDK_VERSION-x86_64-linux" "$DIR/wasi-sdk"
