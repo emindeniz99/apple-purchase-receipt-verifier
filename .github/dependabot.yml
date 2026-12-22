@@ -203,10 +203,12 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # The same openssl-sys, openssl-src and foreign-types pins as /rust,
-      # whose entry says why.
+      # whose entry says why, the OpenSSL 4.1 hold included.
       - dependency-name: openssl-sys
       - dependency-name: openssl-src
         update-types: ["version-update:semver-major"]
+      - dependency-name: openssl-src
+        versions: [">=400.1.0"]
       - dependency-name: foreign-types
         versions: [">=0.4.0"]
   - package-ecosystem: swift
@@ -311,6 +313,13 @@ updates:
       - dependency-name: openssl-sys
       - dependency-name: openssl-src
         update-types: ["version-update:semver-major"]
+      # openssl-src 400.1.x is OpenSSL 4.1. The module links the OpenSSL
+      # that tools/wasm-toolchain.sh pins, 4.0.x, and the native builds
+      # follow it: 4.1 moves both in one pull request, after its own corpus
+      # run (docs/rust-core/DECISIONS.md R21, open item 2). 400.0.x patches
+      # still arrive.
+      - dependency-name: openssl-src
+        versions: [">=400.1.0"]
       # aprv-openssl imports foreign-types' ForeignType and ForeignTypeRef
       # to reach the raw pointers of the openssl crate's types, and those
       # types implement the traits of the foreign-types the openssl crate
