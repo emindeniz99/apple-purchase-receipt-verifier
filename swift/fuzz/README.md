@@ -139,3 +139,11 @@ fixture is reported as a setup failure and not as a crasher.
 `swift-fuzz` in `.github/workflows/ci.yml` runs each target for a fixed
 budget on every push, in the same digest-pinned `swift:6.3` container image
 the `swift` and `swift-format` jobs use.
+
+A move of this job to a 6.4 image needs a change in `run.sh` first. With
+Swift 6.4.3, whose default build system is Swift Build, `run.sh build`
+compiles everything and then fails to link `jws` and `endpoint-json`:
+`multiple definition of 'main'`, against libFuzzer's own `main`.
+`receipt-der` and `receipt-base64` link. The same command with
+`--build-system native` links all four, and 6.4 prints that this flag is
+deprecated (measured 2026-12-22 with the committed pins).
