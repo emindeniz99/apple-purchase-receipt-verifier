@@ -201,8 +201,9 @@ identically (`docs/evidence/2026-09-29-openssl-core-parity.md`).
 **wasm32-wasip1.** The same core builds against an OpenSSL 4.0.4 built
 with wasi-sdk 35 (`linux-generic32 no-asm no-threads no-sock
 no-ui-console` and the wasi-libc emulation macros). `tools/wasm-toolchain.sh
-<dir>` installs both, pinned and checksummed, as `<dir>/wasi-sdk` and
-`<dir>/openssl-wasm`:
+<dir>`, from the repository root and with an absolute `<dir>`, installs
+both, pinned and checksummed, as `<dir>/wasi-sdk` and `<dir>/openssl-wasm`.
+Then, from `rust/`:
 
 ```sh
 WS=<dir>/wasi-sdk

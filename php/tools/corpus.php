@@ -185,7 +185,8 @@ foreach ($only as $corpus) {
             }
             $opened = $verifiers[$key];
             if (is_string($opened)) {
-                $parts = explode('configuration: ', $opened, 2);
+                // The binary's own words: the façade's message puts others before them.
+                $parts = explode('the component refused the configuration: ', $opened, 2);
                 $got = count($parts) === 2 ? ['out' => $parts[1]] : ['trap' => $opened];
             } else {
                 [$verifier, $recorder] = $opened;
