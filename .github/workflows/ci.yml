@@ -589,7 +589,7 @@ jobs:
       # python-build-standalone, including the 3.11 floor.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
           python-version: ${{ matrix.python }}
       # uv sync from the committed lock, the suite, and the suite again with
       # the compile cache warm; the script says why each one is there.
@@ -614,11 +614,11 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm]
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
-          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:d9f3b27700917c30ddf85def665f92eedd45bc27cdcb3a746eb74b2ec425f38d" } # python3.11-alpine, uv 0.13.14
-          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:132220398959c983376f5f4190d7939565c5ef97b2df05561aeeb58fe2211549" } # python3.12-alpine, uv 0.13.14
-          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:89c09631e3511a593475fcf7c2e1605c0112319a726c32657854088b095fb3b9" } # python3.13-alpine, uv 0.13.14
-          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:391728278e8079b78de0bba6243061f7bc469a668a8c2e598a02df508a923f7e" } # python3.14-alpine, uv 0.13.14
-          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:e73171fa18015d13901d19a8c9c34a016f30f7884888dd5010d4a653421f2768" } # python3.15-alpine, uv 0.13.14
+          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:a0c74275e42c789470e7d1ad95b753d7b127d8498ea99f5f0098f0081a82e994" } # python3.11-alpine, uv 0.13.15
+          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:4f6efb9642bf208b1f89909abc2c2674549dd49d2b3070c8b10a3f92a5c315ae" } # python3.12-alpine, uv 0.13.15
+          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:d345e98c59fd42fe68130a5672fb6ecbc05aa81ef9ba64ba26297e4fed9b0360" } # python3.13-alpine, uv 0.13.15
+          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:939f6e694d1d2e8c753d0b141c360aa626ebff2d1de977479b4648a0fec1dca7" } # python3.14-alpine, uv 0.13.15
+          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:e86c786ee5b4a5bd8ef9e1434a2b9557f339a18613c14f6a524eaa53357b40dc" } # python3.15-alpine, uv 0.13.15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1300,7 +1300,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         run: .github/scripts/python-suite.sh 3.11
@@ -1391,7 +1391,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         shell: bash
@@ -2015,7 +2015,7 @@ jobs:
           host: python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
           python-version: "3.13"
       - name: the fuzzer's environment and the generated seed
         run: ./run.sh build
@@ -2717,7 +2717,7 @@ jobs:
           path: ${{ runner.temp }}/server
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
           enable-cache: false
       - name: Schemathesis against a started server, without and with a token
         run: |
@@ -2736,9 +2736,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.35.3 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.36.1 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.35.3 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.36.1 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -3207,7 +3207,7 @@ jobs:
       # over these workflows.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
       - run: uvx zizmor@1.33.1 .github/workflows/ .github/actions/
 
   # Lint and formatting for the Node port. Separate from the `node` job
@@ -3277,7 +3277,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.14"
+          version: "0.13.15"
           python-version: "3.13"
       # From the committed lock, dev extra included, so ruff and mypy are the
       # reviewed versions rather than whatever resolved this morning. The
