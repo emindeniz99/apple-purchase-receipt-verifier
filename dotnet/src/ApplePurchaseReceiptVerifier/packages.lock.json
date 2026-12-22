@@ -34,9 +34,9 @@
       },
       "Wasmtime": {
         "type": "Direct",
-        "requested": "[50.0.1, )",
-        "resolved": "50.0.1",
-        "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA==",
+        "requested": "[50.0.5, )",
+        "resolved": "50.0.5",
+        "contentHash": "wrfNPUNM7ZG9CMtLj4XAF00Dds7c6tob2Dgnz7K3Wn0igAnoMVLKS4/lQ9OYaWTr3lPKorYNB2IshJcc6Cgjag==",
         "dependencies": {
           "IndexRange": "1.0.2",
           "System.Memory": "4.5.5"
@@ -129,9 +129,9 @@
       },
       "Wasmtime": {
         "type": "Direct",
-        "requested": "[50.0.1, )",
-        "resolved": "50.0.1",
-        "contentHash": "YLMAwzmjCkpsA2dPzO91tcG12PTO2tt6eQw1pcMwMTujHpcn2RlPmvF8id++5V+3gI/qTkI/aWPnrwaeaXCyhA=="
+        "requested": "[50.0.5, )",
+        "resolved": "50.0.5",
+        "contentHash": "wrfNPUNM7ZG9CMtLj4XAF00Dds7c6tob2Dgnz7K3Wn0igAnoMVLKS4/lQ9OYaWTr3lPKorYNB2IshJcc6Cgjag=="
       }
     }
   }
