@@ -36,6 +36,13 @@ where they overlap, they agree.
   dependabot branch commit and once from its merge commit). Dropping only
   the prefix keeps `git log` readable; the type, scope and any breaking
   marker still live on the branch commit, which release-please does read.
+- A branch that merges after a release it predates needs one more commit.
+  release-please walks `main` by commit date and stops at the last
+  release, so every branch commit dated before that release is left out of
+  the version and the changelog (#535: 0.13.2 was proposed for the
+  revocation feature, with no word of it). Add a commit dated after the
+  release, `--allow-empty` if nothing is left to change, whose header and
+  `BREAKING CHANGE:` footer say what the branch shipped.
 
 ## The shape of the product
 
