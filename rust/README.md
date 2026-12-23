@@ -216,6 +216,7 @@ parse `failure.message()`.
 | `UntrustedChain` | `UNTRUSTED_CHAIN` | the chain does not reach a pinned root | 21003 |
 | `InvalidCertificate` | `INVALID_CERTIFICATE` | a certificate does not decode, or is outside its validity window at the chain instant | 21003 |
 | `InvalidCertificatePurpose` | `INVALID_CERTIFICATE_PURPOSE` | a certificate lacks Apple's marker OID for its place | 21003 |
+| `CertificateRevoked` | `CERTIFICATE_REVOKED` | a certificate on the path is revoked: by the built-in list, by `distrust`, or by a list you passed | 21003 |
 | `UnreadablePayload` | `UNREADABLE_PAYLOAD` | the chain and signature passed, but the signed content does not parse | 21009 |
 | `InternalError` | `INTERNAL_ERROR` | the library failed (a contained panic, wherever it happened), or the configured clock panicked; no input makes a correct library answer it | 21009 |
 

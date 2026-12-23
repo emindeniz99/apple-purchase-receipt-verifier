@@ -234,7 +234,7 @@ open: a multi-release jar with `module-info` for Java 9+ ("Java, after
 
 ## Revocation (0.14.0): open after #535 (2026-11-08)
 
-Offline revocation ships in 0.14.0 (docs/design/revocation.md,
+Offline revocation shipped in 0.14.0 (docs/design/revocation.md,
 DECISIONS.md R47). These items stay open after it; delete each in the
 commit that ships it.
 
@@ -287,9 +287,6 @@ commit that ships it.
 - **The differential campaign skips the new cases.**
   `tools/differential.sh` does not run the revocation cases or the
   `buildConfig` operation.
-- **Docs.** `CONTRIBUTING.md` has no "Apple revocation watch" section
-  saying what to do when `apple-revocation-watch.yml` fails: run
-  `tools/refresh-apple-revocations.mjs`, open the pull request, release.
 
 ## Next
 

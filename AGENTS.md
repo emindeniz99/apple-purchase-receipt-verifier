@@ -23,6 +23,11 @@ where they overlap, they agree.
   writes no line of the commit (owner, 2026-10-03). In a local session the
   key is the owner's: keep the owner's identity and credit the assistant
   and model in the trailer.
+- Name a branch `<type>/<what it does>` in kebab-case, with the commit
+  types above: `docs/revocation-walkthroughs`, `fix/maven-cache-keys`. Do
+  not work on the branch name a cloud session was given (`claude/` plus
+  the session's title and a random suffix): it says nothing about the
+  change (owner, 2026-12-23).
 - Merge PRs with a **real merge commit** (`merge_method: "merge"`, locally
   `git merge --no-ff`). Never squash, never rebase-merge — squash/rebase are
   disabled in repo settings; do not re-enable them.
