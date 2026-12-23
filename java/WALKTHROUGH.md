@@ -69,7 +69,8 @@ after verification"):
 | Bundle id, environment, product id | The library takes no expected values | The caller compares |
 | Replay | A signature proves the record came from Apple, not that the sender is entitled to it | The caller keys grants on transaction ids |
 | Freshness | The acceptable age depends on the use: Apple retries a notification for days; a device can present an old genuine receipt | The caller compares `signedDate` or the creation date |
-| Revocation, refunds, subscription state | No OCSP, no CRL: offline is the point, and Apple handles a compromised signing certificate by rotating it | App Store Server API, Server Notifications V2 |
+| Refunds, subscription state | They change after signing, and the library never calls Apple | App Store Server API, Server Notifications V2 |
+| A revocation newer than the lists it holds | Revocation is checked offline, against the built-in list, `distrust` and the lists the caller passes; no OCSP and no download | The caller downloads Apple's lists (docs/design/revocation.md) |
 | Device binding | Needs a device id the server often lacks | The caller (java/README.md, "The device-hash example") |
 
 ## 2. Crash course: signatures and certificates
@@ -185,7 +186,7 @@ a non-critical one it may ignore.
 | keyUsage | Bit flags such as keyCertSign | An intermediate without keyCertSign is `UNTRUSTED_CHAIN` (`receipt/reject-intermediate-whose-key-usage-lacks-key-cert-sign`) |
 | extendedKeyUsage (EKU) | Purposes as OIDs | BouncyCastle's PKIX handles a critical EKU only on the leaf and would reject one on a CA as unrecognised. `AppleTrust.HANDLED_CRITICAL_EXTENSIONS`, a `PKIXCertPathChecker`, removes it from PKIX's list of unhandled critical extensions ("marks it processed") and asks the CA no purpose. Any other unrecognised critical extension is still refused |
 | subjectKeyIdentifier (SKI), authorityKeyIdentifier (AKI) | Short ids of this certificate's key and of its issuer's key | A CMS SignerInfo may name its signer by SKI (§4.1) |
-| cRLDistributionPoints | Where a revocation list lives | No revocation check here; the same checker marks a critical one processed |
+| cRLDistributionPoints | Where a revocation list lives | Never followed: `Revocation` checks the lists it was built with (§5, step 9a); the same checker marks a critical one processed |
 
 ### 2.7 Apple's marker OIDs
 
@@ -401,6 +402,7 @@ The checks, in the order Java runs them:
 | 7 | PKIX path from the signer through authenticated bag certificates to a pinned root, valid at the instant | Forged and foreign chains, expired certificates, CA rule violations | `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE` |
 | 8 | Marker OIDs on the signer and the intermediate above it | A developer certificate signing a fake receipt | `INVALID_CERTIFICATE_PURPOSE` |
 | 9 | CMS signature, with the now-trusted signer key | Tampered content | `INVALID_SIGNATURE` |
+| 9a | No certificate on the path is revoked: by the built-in list, by `distrust`, or by a list the caller passed | A signing key Apple has disowned | `CERTIFICATE_REVOKED` |
 | 10 | Decode the payload | Nothing: Apple signed it | `UNREADABLE_PAYLOAD` |
 
 **Why reading the creation date before trust is safe.** Step 4 reads bytes
@@ -454,10 +456,11 @@ byte-identical copy only once; §4.2 has the renewal example this protects.
 | `UNTRUSTED_CHAIN` | No path to a pinned root, or a receipt signer more than 7 signed steps below one, which the path builder refuses |
 | `INVALID_CERTIFICATE` | A certificate the check needs does not decode, or is outside its validity at the instant |
 | `INVALID_CERTIFICATE_PURPOSE` | Chains to a pinned root but lacks a marker OID |
+| `CERTIFICATE_REVOKED` | The chain and signature verified, but a certificate on the path is revoked |
 | `UNREADABLE_PAYLOAD` | Apple signed the payload, but it does not parse: a library gap or a new Apple format |
 | `INTERNAL_ERROR` | The library or runtime failed, for example a clock that throws |
 
-The first six blame the input: deny. The last two do not: alert, do not
+The first seven blame the input: deny. The last two do not: alert, do not
 retry (the result is deterministic), and do not deny a paying user on that
 basis. So unverified input must never produce the last two on a healthy
 runtime (`UNREADABLE_PAYLOAD` follows only a payload whose signature
@@ -551,6 +554,7 @@ a genuine Apple sandbox receipt (case
 | 7 | `ReceiptCertificates.signers`, `verifySigner` (9), `validateChain` (10) | The `sid` matches one certificate, the leaf. It is authenticated; its key decodes; PKIX build at the instant, revocation off: leaf, then WWDR G5, 2 below the anchor. At the clock the same call answers `INVALID_CERTIFICATE`: the leaf expired on 2026-08-23 | `MALFORMED` if the `sid` matches nothing; `UNTRUSTED_CHAIN`; `INVALID_CERTIFICATE` if outside validity or the key does not decode |
 | 8 | `AppleTrust.requireMarkers` | The leaf carries `...6.11.1`; `path.get(1)`, WWDR G5, carries `...6.2.1` | `INVALID_CERTIFICATE_PURPOSE`, also for a signer issued directly by a root |
 | 9 | `verifyCmsSignature` (11), `signerVerifier` (12) | The verifier is built from the key, not the certificate, so a `signingTime` attribute decides nothing (RFC 5652 §11.3); no algorithm allowlist; a short denylist of costs. Valid | `INVALID_SIGNATURE` |
+| 9a | `Revocation.check` | Looks up the leaf and WWDR G5 by issuer id and serial; neither is revoked. Added in 0.14.0, after this trace | `CERTIFICATE_REVOKED` |
 | 10 | `parseSignedPayload` (13), `ReceiptDecoder.parse` | `ProductionSandbox` (environment `SANDBOX`), 2 in-app purchases; types 6, 7, 8, 9, 10, 11, 13, 14, 20, 25 kept raw. An in-app purchase that does not parse would go raw under 17, not fail the receipt | `UNREADABLE_PAYLOAD` |
 
 Steps 7 to 9 run per (SignerInfo, certificate) pair. Step 6 has no
@@ -588,7 +592,7 @@ endpoint would (`PRODUCTION` or `SANDBOX`), offline. It runs
 |---|---|
 | 0 | Verified, environment matches, every in-app purchase parsed (one with an unreadable field is listed with that field `null`) |
 | 21002 | `MALFORMED`, `TOO_LARGE`, including a body over 3,145,728 bytes, not a JSON object, or without a string `receipt-data` |
-| 21003 | `INVALID_SIGNATURE`, `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE`, `INVALID_CERTIFICATE_PURPOSE` |
+| 21003 | `INVALID_SIGNATURE`, `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE`, `INVALID_CERTIFICATE_PURPOSE`, `CERTIFICATE_REVOKED` |
 | 21007 | Verified on `PRODUCTION`, but `receipt_type` is not `Production` or `ProductionVPP` (sandbox, Xcode and missing all count) |
 | 21008 | Verified on `SANDBOX`, receipt is production |
 | 21009 | `UNREADABLE_PAYLOAD`, `INTERNAL_ERROR` or a throwing clock; and, checked after 21007 and 21008, a verified receipt with an in-app purchase that did not decode, so a 0 never silently drops a purchase |
@@ -640,6 +644,7 @@ segments joined by dots: `header.payload.signature`. Decoded:
 | 7 | `validateChain`: PKIX **validate** of `[leaf, intermediate]` at the instant | `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE` |
 | 8 | Leaf and intermediate markers | `INVALID_CERTIFICATE_PURPOSE` |
 | 9 | `verifyEs256`: exactly 64 bytes, then ECDSA with the leaf key | `INVALID_SIGNATURE` |
+| 9a | `Revocation.check`: neither the leaf nor the intermediate is revoked | `CERTIFICATE_REVOKED` |
 | 10 | The payload must be one JSON object | `UNREADABLE_PAYLOAD` |
 
 Differences from the receipt path:
@@ -752,8 +757,8 @@ settings still apply; none can make a forged signature verify
    `verify(` under `java/src/main/` must be on a root, on a certificate in
    the authenticated list, or after `authenticateTopDown`; in the walk, only
    an authenticated CA's key checks the next level. `UnauthenticatedKeyCostTest`.
-2. **Order.** Chain, markers, signature; the payload decoded only after the
-   signature. Reading attribute 12 or `signedDate` earlier only moves the
+2. **Order.** Chain, markers, signature, revocation; the payload decoded
+   only after them. Reading attribute 12 or `signedDate` earlier only moves the
    instant and never fails.
 3. **Unverified input never yields `UNREADABLE_PAYLOAD` or
    `INTERNAL_ERROR`.** Check every catch against the last table of §6.3.
@@ -770,8 +775,9 @@ settings still apply; none can make a forged signature verify
    shared cases; `ConformanceCasesTest` runs each case as its own test,
    named by its id. A behaviour change touches the code and the fixtures
    in one PR. Never edit a case to make the code pass.
-8. **Know the accepted risks.** No revocation; a back-dated payload under a
-   leaked historical key; the pre-trust parse cost; SHA-1; no
+8. **Know the accepted risks.** A revocation newer than the lists the
+   verifier holds; a back-dated payload under a leaked historical key no
+   list names; the pre-trust parse cost; SHA-1; no
    signer-algorithm allowlist, only a short denylist of costs;
    `crit` and high-S. Each has a recorded
    reason.

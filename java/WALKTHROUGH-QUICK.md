@@ -33,7 +33,8 @@ What a verified result does **not** tell you:
 | Bundle id, environment, product | The library takes no expected values | Your code compares them |
 | Replay | A signature proves origin, not that the sender owns the purchase | Grant once per transaction id |
 | Freshness | How old is too old depends on the use | Compare `signedDate` or the creation date |
-| Revocation, refunds | No OCSP, no CRL: offline is the point | App Store Server API |
+| Refunds | They happen after signing | App Store Server API |
+| A revocation newer than the lists it holds | Checked offline: the built-in list, `distrust`, the lists you pass | Download Apple's lists ([how](../docs/design/revocation.md)) |
 | Device binding | Needs a device id the server rarely has | Optional, in your code |
 
 ## 2. Signatures and certificate chains
@@ -109,7 +110,9 @@ decoded last.** Each line is check → attack it stops → `Reason` on failure:
    a fake receipt → `INVALID_CERTIFICATE_PURPOSE`
 7. CMS signature with the now-trusted key → tampered content →
    `INVALID_SIGNATURE`
-8. Decode the payload → nothing: Apple signed it → `UNREADABLE_PAYLOAD`
+8. No certificate on the path is revoked → a signing key Apple has
+   disowned → `CERTIFICATE_REVOKED`
+9. Decode the payload → nothing: Apple signed it → `UNREADABLE_PAYLOAD`
 
 **Several SignerInfos, or several certificates matching one: the first that
 passes decides; if none does, the first failure is the verdict.**
@@ -134,7 +137,7 @@ needs Apple's signature under a pinned chain.
 
 | `Reason` | Meaning | Action |
 |---|---|---|
-| `MALFORMED`, `TOO_LARGE`, `INVALID_SIGNATURE`, `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE`, `INVALID_CERTIFICATE_PURPOSE` | The input is bad | Deny |
+| `MALFORMED`, `TOO_LARGE`, `INVALID_SIGNATURE`, `UNTRUSTED_CHAIN`, `INVALID_CERTIFICATE`, `INVALID_CERTIFICATE_PURPOSE`, `CERTIFICATE_REVOKED` | The input is bad | Deny |
 | `UNREADABLE_PAYLOAD` | Apple signed it, we cannot read it | Alert, do not retry |
 | `INTERNAL_ERROR` | The runtime or library broke | Alert, do not retry |
 
@@ -153,7 +156,7 @@ base64url segments.**
 - The intermediate must be signed by a pinned root (Apple Root CA - G3
   today); `x5c[2]` is decoded but never trusted.
 - At most 262,144 bytes, checked first. Then PKIX, the same two marker
-  OIDs, then the signature.
+  OIDs, then the signature, then the revocation check.
 - **The instant is `signedDate`, else an app transaction's
   `receiptCreationDate`, else the clock.**
 - The payload comes back unchanged; no claim is checked. Deduplicate on
@@ -170,9 +173,9 @@ base64url segments.**
    `ReceiptCore.authenticatedTopDown` (through `AppleTrust.signedByAny`)
    and `JwsCore.authenticateTopDown`.
    Test: `UnauthenticatedKeyCostTest`.
-2. **Chain, then markers, then signature.** In `ReceiptCore.verifySigner`:
-   `validateChain`, `AppleTrust.requireMarkers`, `verifyCmsSignature`; the payload is
-   decoded only after, in `parseSignedPayload`. `JwsCore.verifyUnguarded`
+2. **Chain, markers, signature, revocation.** In `ReceiptCore.verifySigner`:
+   `validateChain`, `AppleTrust.requireMarkers`, `verifyCmsSignature`,
+   `Revocation.check`; the payload is decoded only after, in `parseSignedPayload`. `JwsCore.verifyUnguarded`
    follows the same order.
 3. **Failures land on the right `Reason`.** An unchecked exception before
    trust is `MALFORMED` (`VerificationException.unexpected`); after the
