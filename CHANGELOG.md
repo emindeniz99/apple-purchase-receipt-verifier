@@ -5,7 +5,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **repo:** there is a ninth reason, CERTIFICATE_REVOKED, which verifyReceipt answers as status 21003. Code that lists every reason, such as a Swift switch without a default, needs a case for it, and a .NET class that implements IVerifier needs the new members. Node's createConfig throws a TypeError for an option it does not know.
+* **repo:** there is a ninth reason, CERTIFICATE_REVOKED, which verifyReceiptEndpoint answers as status 21003. Code that lists every reason, such as a Swift switch without a default, needs a case for it, and a .NET class that implements IVerifier needs the new members. Node's createConfig throws a TypeError for an option it does not know.
 
 ### Features
 

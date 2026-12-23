@@ -591,6 +591,38 @@ app licences rather than App Store signing, but Apple does not say so. A
 chain through it fails the intermediate check here and in Apple's
 libraries alike.
 
+## Apple revocation watch
+
+`.github/workflows/apple-revocation-watch.yml` runs
+`node tools/refresh-apple-revocations.mjs --check` every day. It downloads
+each issuer's revocation list, verifies it, and compares it with the
+built-in list, `certs/revocations.json`. It only reports, and a failed run
+is the report; the run's summary says what it found.
+
+- **Exit 1: something to act on.** A new, vanished or reappearing entry, a
+  changed reason, an entry the built-in list does not take, a refused
+  list, or a WWDR intermediate on Apple's PKI page that is not an issuer in
+  the file.
+- **Exit 2: it could not compare.** A list or the PKI page did not
+  download, a list is past its `nextUpdate`, or the script failed. Rerun
+  it; a second failure is worth reading.
+
+On exit 1 for an entry or a reason:
+
+1. Run `node tools/refresh-apple-revocations.mjs`. It writes
+   `certs/revocations.json`, the copy in `rust/certs/`, the SHA-256 pin in
+   `rust/src/roots.rs` and the copy in Java's `AppleRevocations.java`,
+   which must change together. Do not edit any of them by hand.
+2. Review the diff against the summary. An entry the tool puts in
+   `notAdded` revokes nothing; whether to refuse that certificate is a
+   caller's `distrust` decision.
+3. Open the pull request and release it: the built-in list reaches users
+   only through a release. Until then a caller can refuse the certificate
+   with `distrust` (docs/design/revocation.md).
+
+A refused list or an unknown WWDR intermediate needs a person to read what
+Apple changed; the tool does not write either.
+
 ## Spikes and evidence
 
 Every experiment's code goes into the repo, even code that answered "no":
