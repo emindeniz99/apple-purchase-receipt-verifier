@@ -71,6 +71,7 @@ after verification"):
 | Freshness | The acceptable age depends on the use: Apple retries a notification for days; a device can present an old genuine receipt | The caller compares `signedDate` or the creation date |
 | Refunds, subscription state | They change after signing, and the library never calls Apple | App Store Server API, Server Notifications V2 |
 | A revocation newer than the lists it holds | Revocation is checked offline, against the built-in list, `distrust` and the lists the caller passes; no OCSP and no download | The caller downloads Apple's lists (docs/design/revocation.md) |
+| A revoked receipt signer under WWDR G1 | Apple's G1 list is over the size cap, so neither the built-in list nor a passed one covers it (THREAT-MODEL.md §3.10); it concerns receipts dated before 2023-02-07 | The caller names the certificate in `distrust` |
 | Device binding | Needs a device id the server often lacks | The caller (java/README.md, "The device-hash example") |
 
 ## 2. Crash course: signatures and certificates
@@ -776,7 +777,7 @@ settings still apply; none can make a forged signature verify
    named by its id. A behaviour change touches the code and the fixtures
    in one PR. Never edit a case to make the code pass.
 8. **Know the accepted risks.** A revocation newer than the lists the
-   verifier holds; a back-dated payload under a leaked historical key no
+   verifier holds, or of a WWDR G1 receipt signer, which no list covers; a back-dated payload under a leaked historical key no
    list names; the pre-trust parse cost; SHA-1; no
    signer-algorithm allowlist, only a short denylist of costs;
    `crit` and high-S. Each has a recorded

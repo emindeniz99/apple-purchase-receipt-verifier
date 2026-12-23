@@ -35,6 +35,7 @@ What a verified result does **not** tell you:
 | Freshness | How old is too old depends on the use | Compare `signedDate` or the creation date |
 | Refunds | They happen after signing | App Store Server API |
 | A revocation newer than the lists it holds | Checked offline: the built-in list, `distrust`, the lists you pass | Download Apple's lists ([how](../docs/design/revocation.md)) |
+| A revoked signer under WWDR G1 (receipts dated before 2023-02-07) | Apple's G1 list is over the size cap, so no list covers it | Name the certificate in `distrust` |
 | Device binding | Needs a device id the server rarely has | Optional, in your code |
 
 ## 2. Signatures and certificate chains
@@ -110,8 +111,9 @@ decoded last.** Each line is check → attack it stops → `Reason` on failure:
    a fake receipt → `INVALID_CERTIFICATE_PURPOSE`
 7. CMS signature with the now-trusted key → tampered content →
    `INVALID_SIGNATURE`
-8. No certificate on the path is revoked → a signing key Apple has
-   disowned → `CERTIFICATE_REVOKED`
+8. No certificate on the path is revoked by the built-in list, a list you
+   passed or `distrust` → a signing key Apple has disowned →
+   `CERTIFICATE_REVOKED`
 9. Decode the payload → nothing: Apple signed it → `UNREADABLE_PAYLOAD`
 
 **Several SignerInfos, or several certificates matching one: the first that
