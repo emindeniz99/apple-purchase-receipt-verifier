@@ -1,0 +1,30 @@
+01-control: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+02-revdate-month13: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+03-revdate-feb30: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+04-next-month13: builds; validUntilMs None; receipt ok
+05-next-gen-zoneless-fraction: builds; validUntilMs None; receipt ok
+06-next-gen-fraction-z: builds; validUntilMs Some(1798761600000); receipt CERTIFICATE_REVOKED
+07-next-utc-offset-plus0100: builds; validUntilMs Some(1798758000000); receipt CERTIFICATE_REVOKED
+08-this-utc-noseconds-offset: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+09-next-utc-garbage: builds; validUntilMs None; receipt ok
+10-this-gen-16-digits-no-zone: refused (revocation_lists[0]: thisUpdate does not read as a time)
+11-reason-remove-nonminimal: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+12-reason-remove-trailing-null: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+13-reason-integer-8: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+14-reason-remove-critical: builds; validUntilMs Some(1795046400000); receipt ok
+15-reason-remove-plain: builds; validUntilMs Some(1795046400000); receipt ok
+16-list-ext-unknown-bool-01: builds; validUntilMs None; receipt ok
+17-list-ext-unknown-bool-00: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+18-this-seconds-60: refused (revocation_lists[0]: thisUpdate does not read as a time)
+19-revoked-indefinite-length: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+20-next-gen-offset-minus0530: builds; validUntilMs Some(1798781400000); receipt CERTIFICATE_REVOKED
+21-next-gen-zoneless-15: builds; validUntilMs None; receipt ok
+22-revdate-garbage-13: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+23-next-gen-comma-fraction: builds; validUntilMs None; receipt ok
+24-this-hour-24: refused (revocation_lists[0]: thisUpdate does not read as a time)
+25-reason-remove-ber-long-length: builds; validUntilMs Some(1795046400000); receipt ok
+26-reason-hold: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+27-no-reason-ext-empty-seq: builds; validUntilMs Some(1795046400000); receipt CERTIFICATE_REVOKED
+28-next-utc-year-49: builds; validUntilMs Some(2524607999000); receipt CERTIFICATE_REVOKED
+29-next-utc-year-50: builds; validUntilMs Some(-599616001000); receipt CERTIFICATE_REVOKED
+30-next-gen-leap-feb29-2027: builds; validUntilMs None; receipt ok

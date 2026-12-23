@@ -18,9 +18,9 @@
 #
 # Reads, as tools/wasm-toolchain.sh prints them:
 #
-#   WASI_SDK_DIR       wasi-sdk 34.0 (clang, the wasip1 sysroot)
+#   WASI_SDK_DIR       wasi-sdk 35.0 (clang, the wasip1 sysroot)
 #   OPENSSL_WASM_DIR   OpenSSL 4.0.4 built for wasm32-wasip1 (lib/, include/)
-#   PATH               wasm-tools 1.264.0 and wit-bindgen 0.64.0, and the
+#   PATH               wasm-tools 1.264.0 and wit-bindgen 0.64.1, and the
 #                      cargo and rustc of rust/rust-toolchain.toml with the
 #                      wasm32-wasip1 target
 #
@@ -53,7 +53,7 @@ fi
 mkdir -p "$1"
 OUT="$(cd "$1" && pwd)"
 rm -f "$OUT/aprv.wasm" "$OUT/aprv.component.wasm" "$OUT/aprv.wit" "$OUT/SHA256SUMS"
-: "${WASI_SDK_DIR:?set WASI_SDK_DIR to wasi-sdk 34.0 (tools/wasm-toolchain.sh)}"
+: "${WASI_SDK_DIR:?set WASI_SDK_DIR to wasi-sdk 35.0 (tools/wasm-toolchain.sh)}"
 : "${OPENSSL_WASM_DIR:?set OPENSSL_WASM_DIR to OpenSSL 4.0.4 for wasm32-wasip1 (tools/wasm-toolchain.sh)}"
 for tool in cargo rustc wasm-tools wit-bindgen sha256sum; do
   command -v "$tool" > /dev/null || { echo "build.sh: $tool is not on PATH" >&2; exit 1; }
@@ -137,7 +137,7 @@ FLAGS=(
 RUSTFLAGS_WASM="$(printf '%s\x1f' "${FLAGS[@]}")"
 RUSTFLAGS_WASM="${RUSTFLAGS_WASM%$'\x1f'}"
 
-# aprv-openssl compiles payload.c and envelope.c through the cc crate: the
+# aprv-openssl compiles payload.c, envelope.c and crl.c through the cc crate: the
 # same clang, the same sysroot and the same emulation macros OpenSSL was
 # built with.
 C_FLAGS="--target=wasm32-wasip1 --sysroot=$SYSROOT -ffile-prefix-map=$REPO=/aprv/src -ffile-prefix-map=$CARGO_HOME_DIR=/aprv/cargo -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_MMAN -D_WASI_EMULATED_GETPID"

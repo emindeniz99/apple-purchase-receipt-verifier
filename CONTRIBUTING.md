@@ -28,7 +28,7 @@ rust/bindings/abi/build.sh "$OUT"
 ```
 
 `tools/wasm-toolchain.sh` downloads and checks, by SHA-256, the pinned
-wasi-sdk (34.0), wasm-tools (1.264.0), wit-bindgen (0.64.0) and the
+wasi-sdk (35.0), wasm-tools (1.264.0), wit-bindgen (0.64.1) and the
 OpenSSL 4.0.4 source, builds OpenSSL for `wasm32-wasip1`, and prints the
 variables `build.sh` reads. The Rust compiler is the one
 `rust/rust-toolchain.toml` pins (1.100.1, with the `wasm32-wasip1`
@@ -386,7 +386,7 @@ behind the expectations. Read it before adding a case.
    "Adding a base64 spelling" below.
    A positive case carries `status: "ok"` plus the `fields` it pins, as JSON
    Pointers into the payload's JSON; a field it does not list is not pinned.
-   A negative case carries `status: "error"` plus one of the eight reasons
+   A negative case carries `status: "error"` plus one of the nine reasons
    (never `INTERNAL_ERROR`), and a `fault` naming its single intentional
    defect. Where the outcome is implementation-defined,
    `expected: {"oneOf": [...]}` lists every outcome an implementation may
@@ -590,6 +590,43 @@ License Delivery certificates and is probably for alternative-marketplace
 app licences rather than App Store signing, but Apple does not say so. A
 chain through it fails the intermediate check here and in Apple's
 libraries alike.
+
+## Apple revocation watch
+
+`.github/workflows/apple-revocation-watch.yml` runs
+`node tools/refresh-apple-revocations.mjs --check` every day. It downloads
+each issuer's revocation list, verifies it, and compares it with the
+built-in list, `certs/revocations.json`. It only reports, and a failed run
+is the report; the run's summary says what it found.
+
+- **Exit 1: something to act on.** A new, vanished or reappearing entry, a
+  changed reason, an entry the built-in list does not take, a refused
+  list, or a WWDR intermediate on Apple's PKI page that is not an issuer in
+  the file.
+- **Exit 2: no change seen, but something could not be compared.** A list
+  or the PKI page did not download, a list is past its `nextUpdate`, or
+  the script failed. Rerun it; a second failure is worth reading.
+
+A run that finds both exits 1, so read its `UNREAD` lines too: each names
+a list or page the comparison is missing.
+
+On exit 1 for an entry or a reason:
+
+1. If the run had an `UNREAD` line, rerun the check until it has none: the
+   next step takes a list past its `nextUpdate` without saying so.
+2. Run `node tools/refresh-apple-revocations.mjs`. It writes
+   `certs/revocations.json`, the copy in `rust/certs/`, the SHA-256 pin in
+   `rust/src/roots.rs` and the copy in Java's `AppleRevocations.java`,
+   which must change together. Do not edit any of them by hand.
+3. Review the diff against the summary. An entry the tool puts in
+   `notAdded` revokes nothing; whether to refuse that certificate is a
+   caller's `distrust` decision.
+4. Open the pull request and release it: the built-in list reaches users
+   only through a release. Until then a caller can refuse the certificate
+   with `distrust` (docs/design/revocation.md).
+
+A refused list or an unknown WWDR intermediate needs a person to read what
+Apple changed; the tool does not write either.
 
 ## Spikes and evidence
 

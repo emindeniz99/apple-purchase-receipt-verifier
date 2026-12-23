@@ -23,6 +23,11 @@ where they overlap, they agree.
   writes no line of the commit (owner, 2026-10-03). In a local session the
   key is the owner's: keep the owner's identity and credit the assistant
   and model in the trailer.
+- Name a branch `<type>/<what it does>` in kebab-case, with the commit
+  types above: `docs/revocation-walkthroughs`, `fix/maven-cache-keys`. Do
+  not work on the branch name a cloud session was given (`claude/` plus
+  the session's title and a random suffix): it says nothing about the
+  change (owner, 2026-12-23).
 - Merge PRs with a **real merge commit** (`merge_method: "merge"`, locally
   `git merge --no-ff`). Never squash, never rebase-merge — squash/rebase are
   disabled in repo settings; do not re-enable them.
@@ -36,6 +41,14 @@ where they overlap, they agree.
   dependabot branch commit and once from its merge commit). Dropping only
   the prefix keeps `git log` readable; the type, scope and any breaking
   marker still live on the branch commit, which release-please does read.
+- A branch that merges after a release it predates needs one more commit.
+  release-please walks `main` by commit date and stops at the last
+  release, so every branch commit dated before that release is left out of
+  the version and the changelog (#535: 0.13.2 was proposed for the
+  revocation feature, with no word of it). Add a commit dated after the
+  release, `--allow-empty` if nothing is left to change, whose header says
+  what the branch shipped, with a `BREAKING CHANGE:` footer only if it
+  broke something.
 
 ## The shape of the product
 

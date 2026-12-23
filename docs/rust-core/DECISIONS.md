@@ -25,7 +25,8 @@ form of `init`'s configuration (Q30); on 2026-10-06 the owner's
 decision Q70 added R44, and the owner added R45 (Q71); on 2026-11-02
 the owner added R46 (ABI 0.2.0), which amends R23 and R24; on
 2026-11-04 R23 and R31 were amended to record `aprv-server`'s pool
-default (OD-15).
+default (OD-15); on 2026-11-05 the owner added R47 (certificate
+revocation, released with 0.14.0).
 
 The evidence is the 23 notes of 2026-09-25 to 2026-09-29 under
 [../evidence/](../evidence/), plus the 2026-09-30 note on the upstream
@@ -2745,6 +2746,183 @@ the ABI 0.2.0 plan). Amends R23 (the environment) and R24 (the type of
 
 ---
 
+## R47. Certificate revocation: a built-in list, `distrust`, and Apple's lists passed in
+
+**Status: accepted** (owner, 2026-11-05, on the plan's fourth version,
+after several adversarial review rounds). The contract is
+[docs/design/revocation.md](../design/revocation.md); the survey behind
+it is [the revocation survey][revsurvey]. Released with 0.14.0. Reverses
+SURFACE.md §3's plan of 2026-09-28 that a revoked certificate would be
+`INVALID_CERTIFICATE`, and docs/design/0.7-api.md's "Room for revocation
+checks later".
+
+- **The gap it closes:** the chain is judged at the payload's own date,
+  so a payload signed with a leaked Apple key and back-dated into its
+  certificate's validity window verified until a release removed the
+  root (THREAT-MODEL.md §3.10). Apple's own libraries check nothing
+  offline, and online they run OCSP only, with the validity date moved
+  to now, which fails every old JWS whose leaf has expired.
+- **Decision, three layers, all offline:** a built-in list compiled into
+  the core and into Java (`certs/revocations.json`, append-only, written
+  by `tools/refresh-apple-revocations.mjs` from Apple's lists and watched
+  daily by `apple-revocation-watch.yml`); the caller's `distrust`
+  entries (issuer id and serial); and Apple's CRL files, downloaded by
+  the host on its own schedule and passed to `Config` as
+  `revocationLists`. No library opens a socket, starts a timer or keeps
+  an HTTP client: a host refreshes by building a new `Verifier`.
+- **Decision, a ninth reason:** `CERTIFICATE_REVOKED`, appended after
+  `INTERNAL_ERROR` in every package; 21003 at the endpoint; code 17 in
+  the C ABI. A distinct reason lets a caller alert on a revoked Apple key
+  instead of reading it as an expired certificate. It is a source break
+  for exhaustive matches (Swift `switch`, .NET `IVerifier`
+  implementers), accepted for that reason.
+- **Decision, the check's place:** after the path, the markers and the
+  signature, before the payload is read, so a revoked key cannot steer
+  the verdict to `UNREADABLE_PAYLOAD`. Per signer for a receipt, so
+  another genuine SignerInfo still verifies it.
+- **Decision, revocation ignores dates.** The holder of a leaked key
+  picks the payload's date, so a listed serial is revoked whatever its
+  `revocationDate`. Only `certificateHold` depends on time: it counts
+  while its list is fresh at the call's clock. A stale or missing list
+  passes (owner: no outage when Apple's CDN is down);
+  `revocationValidUntil` exposes it for monitoring.
+- **Decision, three reasons revoke nothing** (owner, 2026-12-22, before
+  0.14.0 shipped): `affiliationChanged`, `superseded` and
+  `cessationOfOperation` say that a certificate went out of use, not that
+  its key leaked. Until then every reason but `removeFromCRL` revoked, so
+  the day Apple listed a replaced signing certificate, every genuine
+  receipt and JWS it had signed would have failed, on every host with
+  that list. Apple does list for such reasons: of the 56,006 entries on
+  WWDR G1's frozen list 18,267 are `keyCompromise` ([the revocation
+  survey][revsurvey]) and the other 37,739 all `superseded`. That is
+  also the measure of the cost below: `superseded` was Apple's only other
+  label there, not a finding that a key is safe. An entry with no reason, `unspecified` or an
+  unknown reason still revokes. The rule covers a leaf, an intermediate
+  and an issuer of lists alike, and the built-in list takes no such
+  entry; one already built in keeps revoking if Apple later relabels it.
+  Accepted cost: a leaked key that Apple lists under one of the three is
+  caught only by `distrust`, and the daily watch reports each such entry
+  once so that someone judges it. Rejected: revoking on them for payloads
+  dated after `revocationDate` only. The holder of a leaked key picks
+  the date, so it stops nobody, and it would make both implementations
+  judge a field neither uses today.
+- **Decision, an issuer is a name and a key:** the issuer id hashes the
+  subject and the public key as encoded, because Apple's retired "Apple
+  Root Certificate Authority" shares Apple Root CA's key. That retired
+  name's list is refused.
+- **Decision, ignore versus refuse:** a list that no configured issuer
+  signed, or that is older than the built-in list's `newest` for its
+  issuer, is refused at build. A genuine list in a shape the profile does
+  not read (v1, no `nextUpdate`, an IssuingDistributionPoint, a delta,
+  an unknown critical extension, a duplicate serial) is ignored, so a
+  format change at Apple cannot stop a host from starting. Critical
+  extensions allowed: AuthorityKeyIdentifier and CRL Number on a list,
+  reasonCode and invalidityDate on an entry. An entry whose reasonCode is
+  unknown or does not read revokes.
+- **Decision, an issuer held on its root's list is not accepted,
+  when the entry's reason revokes.** `init` has no clock, so
+  a `certificateHold` cannot be judged fresh or stale at build; both
+  implementations count it.
+- **Wire:** `init` takes `revocation_lists`, `revocation_issuers` and
+  `distrust` and answers `revocation_urls` and
+  `revocation_valid_until_ms`. Only `///` lines of the WIT changed, so
+  `aprv:verifier@0.2.0` keeps its version (R46). `aprv-server` takes the
+  same settings as flags or in the managed configuration line, and
+  `/v1/info` reports them so a client can refuse a server configured
+  differently.
+- **Not done:** OCSP; OpenSSL's `X509_V_FLAG_CRL_CHECK`, which judges a
+  list's freshness at the payload's date and so fails every historical
+  verification; any download inside a library; revocation settings in
+  the C ABI, which gained only the reason code.
+- **Divergences between the core and Java,** recorded under R20's rule:
+  - Which problem a refused configuration names first. The core reports
+    list problems, then issuers, then `distrust`; Java checks `distrust`
+    first. The verdict (refused) is the same; only the message differs,
+    and no case pins messages.
+  - A Name that is not DER (the AVAs of a SET out of order). Both
+    implementations hash such a name as encoded, but BouncyCastle
+    re-encodes the TBSCertificate before checking a signature, so Java
+    verifies a certificate with such a name only when it is the trust
+    anchor. The shared case puts it on the anchor for that reason. A
+    root the caller parsed with BouncyCastle is re-encoded before Java
+    sees it, so its issuer id is computed over DER; the JDK's parser
+    keeps the original bytes.
+  - A list signed by an accepted issuer whose times or lengths OpenSSL
+    and BouncyCastle read differently. **Recorded and accepted for
+    0.14.0, to be revisited** (owner, 2026-12-18; ROADMAP.md,
+    "Revocation (0.14.0): open after #535"). Found on 2026-12-18 while
+    merging `main` into the branch, and listed here as open until a
+    review the same day minted 30 such lists from a test PKI and ran
+    each through the core and through Java under BouncyCastle 1.87, the
+    pin, and 1.86, the tested floor. Twenty-one answer alike under both
+    releases and nine differ ([the list shapes][revshapes]). The
+    difference is older than 1.87: eight of the nine rows differ under
+    1.86 too. Three kinds:
+    - *Java refuses a list the core builds with.* Java decodes the
+      whole list before any field, and BouncyCastle refuses a time it
+      cannot read. The core refuses only for `thisUpdate`. A
+      `nextUpdate` that does not read puts the list outside the
+      profile, so the core ignores it; the core never reads a
+      `revocationDate`, so it holds the list and revokes. Under both
+      releases: a month of 13, or thirteen letters, in a
+      `revocationDate` (the core holds the list) or in `nextUpdate`
+      (the core ignores it), and a 15-octet GeneralizedTime
+      `nextUpdate` that ends in a letter other than `Z` (ignored).
+      Under 1.87 alone: 30 February in a `revocationDate` and
+      29 February 2027 in `nextUpdate`, which 1.86 rolls into March.
+    - *Java holds a list the core ignores, and the verify verdict
+      changes.* A `nextUpdate` written as the GeneralizedTime
+      `20270101000000.0`, a fraction and no zone, does not read in
+      OpenSSL: the core ignores the list, and a certificate the list
+      names verifies. BouncyCastle reads it under both releases, so
+      Java holds the list and answers `CERTIFICATE_REVOKED`. Under 1.86
+      the 29 February 2027 `nextUpdate` is a second such row: Java
+      rolls it to 1 March, holds the list and revokes. Also under 1.86,
+      Java builds with a list whose `thisUpdate` is 30 February, which
+      the core refuses ([the merge probes][revmerge]).
+    - *A BER indefinite length inside the list,* on
+      `revokedCertificates`. OpenSSL reads it, so the core holds the
+      list and revokes; Java refuses the list under both releases.
+
+    Accepted because every row needs a list signed by a configured root
+    or an accepted issuer (revocation.md §4), which under the default
+    roots means Apple, and Apple's four lists as downloaded on
+    2026-12-18 hold none of these shapes: both implementations build
+    around them and state the same `revocationValidUntil`, and the
+    refresh tool, which refuses a time outside the RFC 5280 form and an
+    indefinite length, read all four that day. Nothing unsigned changes
+    a verdict. R20's rule calls a divergence that changes an
+    Apple-signed input's verdict a bug, and the second kind is one:
+    given such a list from Apple, a receipt whose signer the list names
+    verifies in the core and is revoked in Java. It stays for now
+    on the owner's decision, with no case made port-defined, since no
+    shared case holds such a list. The fix is one rule for both
+    implementations, with shared cases for the nine rows.
+  - A receipt whose bag holds two intermediates with one subject and one
+    key and different serials, when the root's list or `distrust` names
+    one of them. Neither implementation tries another path after a
+    revoked one: the core takes the first of the two in the bag, Java
+    took the revoked one in either order, so the verdict differs when the
+    other comes first ([the review of 2026-12-22][revreview]). Found
+    before 0.14.0 shipped and recorded, not fixed: no Apple certificate
+    is known to be in this position, since Apple Root CA's list holds one
+    entry and its reason revokes nothing. By R20's rule it is a bug, and
+    ROADMAP.md holds the fix.
+- **Under BouncyCastle's `org.bouncycastle.asn1.allow_unsafe_integer`,**
+  a JVM-wide property a host may set, Java reads a reasonCode with a
+  padding octet (`0A 02 00 04`) as its value, where the core and a
+  default Java do not read it and revoke. It needs such a code in a list
+  Apple signed; recorded, not handled.
+- **Cases:** 153 shared cases under `revocation/` in
+  `fixtures/cases.json` (schema version 3), from the test PKI that
+  `RevocationFixtures` generates under `fixtures/generated-0.7/revocation/`
+  and Apple's two stale lists under `fixtures/apple-crls/`. The 1 MiB,
+  100,000-entry and 1,000-`distrust` bounds and an injected built-in list
+  are unit tests in each implementation (`rust/tests/revocation.rs`,
+  `RevocationTest`).
+
+---
+
 ## Rejected alternatives
 
 One table for everything the plan measured or considered and rejected.
@@ -2819,6 +2997,10 @@ One table for everything the plan measured or considered and rejected.
 [cabi]: ../evidence/2026-09-29-canonical-abi-spike.md
 [cabifinal]: ../evidence/2026-09-29-canonical-abi-final.md
 [enumlift]: ../evidence/2026-11-02-abi-0.2-enum-lift.md
+[revsurvey]: ../evidence/2026-11-05-apple-revocation-survey.md
+[revmerge]: ../evidence/2026-12-18-revocation-merge-with-main.md
+[revreview]: ../evidence/2026-12-22-revocation-review.md
+[revshapes]: ../evidence/2026-12-18-revocation-merge-with-main/list-shapes/README.md
 [api07]: ../design/0.7-api.md
 [cms]: ../evidence/2026-09-26-openssl-cms-everywhere.md
 [dotnet]: ../evidence/2026-09-26-dotnet-wasmtime.md

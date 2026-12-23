@@ -296,6 +296,7 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-22 | 2026-09-29-canonical-abi-final | `hosts/wasmtime-rs/Cargo.toml` | wasmtime | `=51.0.1` | `=51.0.2` | checked with `compile,component`, with `component` and with no features |
 | 2026-12-22 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked, with a stand-in for `data/America_Los_Angeles.tzif`, which the repository does not carry |
 | 2026-12-22 | 2026-10-01-pacific-tz-crates | `sizes/tzdb-data/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked (host target only) |
+| 2026-12-22 | 2026-11-02-abi-0.2-enum-lift | `toy/Cargo.toml` | wit-bindgen | `=0.63.0` | `=0.64.1` | built and run (rustc 1.100.1, both profiles): `toy/run.mjs` prints the lines `toy/results.txt` records, as 0.63.0 rebuilt here does |
 
 ## Where this stops holding
 
