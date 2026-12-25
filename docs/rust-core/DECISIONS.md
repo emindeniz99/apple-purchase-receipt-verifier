@@ -445,6 +445,9 @@ thread and two native copies leaked per Tomcat redeploy, JNA 5.17.0 and
   leaves `vendored` as it is. On the fork's CI the same seven jobs fail
   with and without the change, for reasons outside it, and all six new
   `vendored-4` legs pass ([vendored-4][vendored4]).
+  **2026-12-25:** the condition is met by `openssl-sys` 0.9.119, whose
+  `vendored` feature builds OpenSSL 4. The publish waits for the owner's
+  decision alone (BOOTSTRAP.md).
 - **Open item:** a release with the `-wasm` upload enabled deploys two
   artifactIds and two classifier jars to Maven Central. Whether Central's
   Usage Center counts that as one release event is unconfirmed; the owner
@@ -1354,7 +1357,12 @@ Wasm: OpenSSL compiled by wasi-sdk, through `OPENSSL_DIR`.
 
 1. `openssl-sys` and `openssl-src` 400.x: the patch applies only inside
    our workspace; a crates.io user of the core gets OpenSSL 3.x until
-   upstream widens the requirement.
+   upstream widens the requirement. **Closed 2026-12-25:** `openssl-sys`
+   0.9.119 requires `openssl-src` ^400.0.1, and the patch and the vendored
+   copy are gone. That range also takes 400.1.x (OpenSSL 4.1), so until
+   item 2 is done `aprv-openssl` requires `openssl-src` `~400.0.3` beside
+   it: Cargo keeps one 400.x in a graph, which holds a build without our
+   lockfile to OpenSSL 4.0.x.
 2. OpenSSL 4.1.0 final needs its own corpus run; the beta changed nothing
    ([follow-up §2][followup]).
 3. Memory in workerd (128 MB isolate): Phase 4 measures it.

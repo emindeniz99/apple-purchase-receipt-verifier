@@ -400,7 +400,8 @@ rejected alternatives with their measured reasons.
   tree, and the release branch refreshes both copies and every pin
   together. The core's crate is not published to crates.io until
   `openssl-sys` accepts OpenSSL 4; a crates.io build would get OpenSSL 3,
-  which the adapter refuses.
+  which the adapter refuses. (2026-12-25: `openssl-sys` 0.9.119 does; the
+  owner decides when to publish.)
 
 ## 1. Existing solutions (research, 2026-08)
 

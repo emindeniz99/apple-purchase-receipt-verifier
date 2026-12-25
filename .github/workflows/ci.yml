@@ -3881,12 +3881,11 @@ jobs:
           ruby rubygems-smoke.rb
 
   # Held with crates.io itself (OD-03 in docs/rust-core/STATUS.md;
-  # checklist rows RL-16 and PS-07): the core is not on crates.io, and
-  # waits until openssl-sys accepts openssl-src 400.x, because a registry build of
-  # this tree would get OpenSSL 3, which aprv-openssl refuses, and
-  # aprv-openssl is not on crates.io yet. It runs again, with
-  # release.yml's publish-crates, once the owner sets the repository
-  # variable APRV_PUBLISH_CRATES to true.
+  # checklist rows RL-16 and PS-07): neither the core nor aprv-openssl,
+  # which it needs, is on crates.io. openssl-sys no longer blocks the
+  # publish (0.9.119 builds OpenSSL 4); the owner decides when to start. It
+  # runs again, with release.yml's publish-crates, once the owner sets the
+  # repository variable APRV_PUBLISH_CRATES to true.
   smoke-crates:
     needs: changes
     if: needs.changes.outputs.rust == 'true' && vars.APRV_PUBLISH_CRATES == 'true'

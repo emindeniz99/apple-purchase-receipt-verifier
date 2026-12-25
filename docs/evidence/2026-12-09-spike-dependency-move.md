@@ -333,7 +333,7 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh` | cargo-llvm-cov | `0.9.1` | `0.9.4` | installed with Rust 1.100.1; no coverage run |
 | 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh`, `coverage.sh` | Rust toolchain (follows `rust/rust-toolchain.toml`) | `1.99.1` | `1.100.1` | cargo-llvm-cov built with it; cargo-mutants not |
 | 2026-12-25 | 2026-10-31-cross-build-spike | `spike-cross-build.yml` | actions/setup-node | `v7.1.0` | `v7.2.0` | not run: a parked workflow |
-| 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/rust/Cargo.toml` | diplomat | `=0.17.0` | `=0.18.1` | not built: calls the 2026-09-25 core API, gone from rust/; a crate with part of the same bridge builds with it (Rust 1.100.1) |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/rust/Cargo.toml` | diplomat | `=0.17.0` | `=0.18.1` | not built: calls the 2026-09-25 core API, gone from rust/ |
 | 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/rust/Cargo.toml` | diplomat-runtime | `=0.16.1` | `=0.16.3` | not built, as the row above; 0.16.3 asks for diplomat 0.18.1 or later |
 | 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/run.sh` | diplomat-tool | `0.17.0` | `0.18.0` | installed (Rust 1.100.1); writes the same 20 Kotlin files from the spike's `lib.rs` as 0.17.0; the Maven build and the bench not run |
 | 2026-12-25 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261216.1` | `^1.20261217.1` | resolves (npm 10); not run |

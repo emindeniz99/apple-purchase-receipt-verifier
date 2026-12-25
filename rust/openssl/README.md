@@ -169,24 +169,27 @@ The adapter needs **OpenSSL 4.0 or later**; `build.rs` refuses to build
 against anything older (it calls 4.0 API and relies on 4.0's inclusive
 `notAfter`).
 
-**Vendored (the default feature).** openssl-sys 0.9.118 builds OpenSSL
-from source through openssl-src, but its manifest takes only openssl-src
-300.x (OpenSSL 3.x). `../vendor/openssl-sys` is the crates.io release with
-that one requirement changed to 400.0.1 (OpenSSL 4.0.2);
-`../vendor/refresh-openssl-sys.sh` rebuilds it from the release, checks
-the release's SHA-256 and the one changed line. The library's workspace
-applies it with `[patch.crates-io]`, and so do `../ffi` and `../fuzz`,
-which are workspaces of their own. `../.cargo/config.toml` sets
+**Vendored (the default feature).** openssl-sys builds OpenSSL from
+source through openssl-src, inside this repository OpenSSL 4.0.4
+(openssl-src 400.0.3, from `../Cargo.lock`). openssl-sys 0.9.119 is the
+first release that takes openssl-src 400.x, so no patch is involved and a
+dependent of this crate builds the same way.
+
+openssl-sys's own requirement, `^400.0.1`, also accepts openssl-src
+400.1.x, which is OpenSSL 4.1, and this adapter is tested on 4.0.x only. So
+this crate requires `openssl-src = "~400.0.3"` as an optional build
+dependency under the `vendored` feature. It calls nothing in it: Cargo
+keeps one 400.x version in a graph, so the narrower requirement decides
+which one openssl-sys builds, with or without our lockfile, and 400.0.x
+patches still arrive. A graph in which another crate requires openssl-src
+400.1 or later does not resolve; turn `vendored` off there and link an
+OpenSSL with `OPENSSL_DIR`.
+
+`../.cargo/config.toml` sets
 `OPENSSL_CONFIG_DIR=/nonexistent/aprv-openssl`, which openssl-sys passes
 to openssl-src as `--openssldir`, so the compiled-in OPENSSLDIR is a
 directory that does not exist. Cargo reads that file only when invoked
 inside `rust/`; from elsewhere, set the variable yourself.
-
-A patch applies only inside the workspace that declares it: **a user of
-the library outside this workspace (a git dependency today) gets
-openssl-src 300.x**, which `build.rs` refuses, until openssl-sys widens
-its requirement. Such a user builds with
-`OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<OpenSSL 4 installation>`.
 
 **Prebuilt (`OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<prefix> OPENSSL_STATIC=1`).**
 The evidence builds use OpenSSL 4.0.2 from

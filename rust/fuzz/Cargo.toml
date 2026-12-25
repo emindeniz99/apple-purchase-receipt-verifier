@@ -86,9 +86,5 @@ test = false
 doc = false
 bench = false
 
-# Its own workspace root, for the reason ../ffi/Cargo.toml gives, and the
-# same openssl-sys patch as ../Cargo.toml.
+# Its own workspace root, for the reason ../ffi/Cargo.toml gives.
 [workspace]
-
-[patch.crates-io]
-openssl-sys = { path = "../vendor/openssl-sys" }

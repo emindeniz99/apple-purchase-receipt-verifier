@@ -136,7 +136,7 @@ first, since the swift image ships without it.
 
 | Job | Gate | Why |
 |---|---|---|
-| ci.yml `smoke-crates`, release.yml `publish-crates`, post-publish-smoke.yml `crates` | `vars.APRV_PUBLISH_CRATES == 'true'` | OD-03: the crate is not published to crates.io (it never has been) until openssl-sys accepts openssl-src 400.x. A registry build of this tree would get OpenSSL 3, which `aprv-openssl` refuses, and `aprv-openssl` is not on crates.io yet. The owner sets the variable when both are resolved |
+| ci.yml `smoke-crates`, release.yml `publish-crates`, post-publish-smoke.yml `crates` | `vars.APRV_PUBLISH_CRATES == 'true'` | OD-03: neither the crate nor `aprv-openssl`, which it needs, has ever been published to crates.io. openssl-sys no longer blocks it (0.9.119 builds OpenSSL 4); the owner decides when to set the variable (BOOTSTRAP.md) |
 | release.yml `publish-maven`, the `-wasm` steps only | `vars.APRV_PUBLISH_JAVA_WASM == 'true'` | Owner, 2026-10-04: `apple-purchase-receipt-verifier-wasm` is a preview whose API may still change, and a version on Central is permanent (Central does not delete or replace a published release), so its first upload waits for the variable. The jar is built and tested in CI whenever Java or the core changes, and the main artifact deploys on every release regardless; a held release prints a notice. The owner flips the variable when the API is settled (BOOTSTRAP.md, "Maven Central") |
 | nightly.yml `corpus-reference`, `corpus`, `corpus-verdicts` | `fixtures/corpus.json` names the calls archive; the archive must match its `sha256` | OD-05: the calls (250 MB) stay out of the repository. A missing or malformed pin file fails `corpus-reference`. It builds `aprv.wasm`, the component and `aprv.wit` from the commit with `.github/actions/build-module` (the steps of `ci.yml` `rust-wasm`), takes `calls/<corpus>.pinned.jsonl` from the archive and derives the module's own rows from them with the trap host, twice, identical (`tools/corpus.sh g1`). The G1 directory it uploads (`aprv.wasm`, `aprv.component.wasm`, `aprv.wit`, `SHA256SUMS`, `same.py`, `calls/`, `rows/`) is what each `corpus` leg runs its lane's corpus script over, rows only: the suites run in `ci.yml`. Because the rows come from the commit, a module or ABI change between releases does not turn the legs red (DECISIONS.md R35, 2026-11-02). `corpus-verdicts` compares those rows with the last release's module's (its assets, checked against its `SHA256SUMS`, run by its tag's trap host) and reports a flipped `verified` or `status` as a warning with counts, never a failure |
 | release-please.yml `release-branch-corpus` | a release branch | `tools/corpus.sh` derives the rows of the module `release-branch-wasm` built and of the last release's module from the pinned calls; `tools/corpus-compare.py` fails the job if any row's `verified` or `status` differs and writes the identical, differing and flipped counts to the job summary. Read-only; it publishes nothing and commits nothing, and `refresh-wasm-copies` does not wait for it, so the module pins go in either way and a flip leaves the release-please run red |
@@ -361,8 +361,8 @@ workspace and `rust/fuzz`; `rust/ffi` has no lockfile of its own now.
   restrictions) and its SARIF uploaded to code scanning.
 - `dependabot.yml` watches `java-wasm/`, `rust/server/`'s image bases,
   and `rust/server` with `rust/bindings/abi/tests` as one cargo entry
-  (their exact wasmtime pins move together). It ignores `openssl-sys`
-  (vendored and patched), `openssl-src` majors, `foreign-types`
+  (their exact wasmtime pins move together). It ignores `openssl-src`
+  majors and `>= 400.1.0` (OpenSSL 4.1), `foreign-types`
   `>= 0.4.0` (its traits must be the ones the openssl crate's types
   implement, so it moves with the openssl crate; rust/openssl/CI-NOTES.md
   item 15), `wit-bindgen` (moves with the toolchain's CLI) and

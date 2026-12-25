@@ -157,10 +157,9 @@ convention (`applepurchasereceiptverifier` / `apple_purchase_receipt_verifier` /
 Maven Central (the main artifact; `-wasm` is held), npm, PyPI, SwiftPM
 and the Go proxy publish on every release. RubyGems, NuGet, Packagist and Docker Hub each wait on a one-time
 owner action, listed in [BOOTSTRAP.md](./BOOTSTRAP.md). The Rust crate
-has never been published to crates.io and waits until `openssl-sys`
-accepts OpenSSL 4; building
-the core from source needs `OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<OpenSSL
-4>` ([rust/openssl/README.md](rust/openssl/README.md)). C and C++ build
+has never been published to crates.io; a git dependency builds OpenSSL
+4.0 from source, and at 0.14.0 and earlier needs `OPENSSL_NO_VENDOR=1
+OPENSSL_DIR=<OpenSSL 4>` instead ([rust/README.md](rust/README.md)). C and C++ build
 from source against the core, and [rust/ffi/README.md](rust/ffi/README.md)
 covers the ABI and the example consumers.
 

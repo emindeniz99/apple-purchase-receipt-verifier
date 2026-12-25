@@ -6,16 +6,18 @@ Replaces the deprecated `verifyReceipt` endpoint by validating StoreKit 2
 signed JWS payloads and legacy PKCS#7 app receipts against pinned Apple root
 certificates.
 
-The crate is not on crates.io: it waits until `openssl-sys` accepts
-OpenSSL 4 ([BOOTSTRAP.md](../BOOTSTRAP.md)). Depend on a release tag of
-this repository instead, and link an OpenSSL 4 you built, since the
-workspace's patched `openssl-sys` does not reach a dependent
+The crate is not on crates.io yet ([BOOTSTRAP.md](../BOOTSTRAP.md)).
+Depend on a release tag of this repository instead. The build compiles
+OpenSSL 4.0 from source, which needs `perl`, `make` and a C compiler
 ([openssl/README.md](openssl/README.md)):
 
 ```toml
 [dependencies]
 apple-purchase-receipt-verifier = { git = "https://github.com/emindeniz99/apple-purchase-receipt-verifier", tag = "vX.Y.Z" }
 ```
+
+To link an OpenSSL 4 you built instead (the only way at 0.14.0 and
+earlier, whose `openssl-sys` patch does not reach a dependent):
 
 ```bash
 OPENSSL_NO_VENDOR=1 OPENSSL_DIR=/path/to/openssl-4 cargo build
@@ -67,10 +69,9 @@ fields it returns ([What to check after verification](#what-to-check-after-verif
   map of raw member values so that nothing the core does not read is
   built (docs/rust-core/DECISIONS.md R40).
 - **OpenSSL 4.0 or later.** By default the adapter builds OpenSSL 4.0.4
-  from source (openssl-src). That needs this repository's workspace patch
-  of openssl-sys; a build of this crate as a dependency links a prebuilt
-  OpenSSL 4 instead (`OPENSSL_NO_VENDOR=1 OPENSSL_DIR=...`). See
-  [`openssl/README.md`](openssl/README.md).
+  from source (openssl-src), and a build without this repository's lockfile
+  the newest 4.0.x patch. `OPENSSL_NO_VENDOR=1 OPENSSL_DIR=...` links a
+  prebuilt OpenSSL 4 instead. See [`openssl/README.md`](openssl/README.md).
 - **No `no_std`, no async.** Nothing here does I/O, every entry point is
   synchronous, and `Verifier` is `Send + Sync + Clone`, so one can be shared
   across threads or dropped into `spawn_blocking`.
@@ -545,8 +546,8 @@ The `endpoint` feature is gone: the endpoint is always there, and
 
 To build the crate from a copy rather than as a git dependency, copy the
 whole `rust/` directory except `target/`. `Cargo.toml` needs more than
-`src/`: it takes `aprv-openssl` from `openssl/` by path, patches
-`openssl-sys` from `vendor/`, and names `bindings/` and `ffi/` as
+`src/`: it takes `aprv-openssl` from `openssl/` by path, and names
+`bindings/` and `ffi/` as
 workspace members, so a copy without any of them does not build. The three
 root certificates are compiled in with `include_bytes!("../certs/...")`
 from `src/roots.rs`, so `certs/` must sit next to `src/`. Nothing is read

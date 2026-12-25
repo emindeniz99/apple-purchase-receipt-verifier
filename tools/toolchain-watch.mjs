@@ -33,11 +33,6 @@
 //     age            GitHub releases of FiloSottile/age
 //   java/pom.xml, java-wasm/pom.xml, java-bench/pom.xml
 //     palantir-java-format  Maven Central (Spotless's <palantirJavaFormat>)
-//   rust/vendor/openssl-sys/Cargo.toml
-//     openssl-sys    crates.io: not a pin to move but the vendored copy's
-//                    upstream. A newer release may accept OpenSSL 4, which
-//                    would retire the copy and unblock crates.io publishing
-//                    (BOOTSTRAP.md), so its line says to check that.
 //   tools/reproduce/Dockerfile
 //     rustup         static.rust-lang.org (`ARG RUSTUP_VERSION`); Dependabot
 //                    moves that file's base image, not this ARG
@@ -98,7 +93,6 @@ export const WORKFLOWS = '.github/workflows/ and .github/actions/';
 // that hold each, and the pattern whose first group is the version. A
 // listed file must pin it. `every`, when given, matches each use of the
 // tool, and a use the pattern does not also match names no version.
-// `note` follows the pin's line in the report.
 export const OTHER_PINS = [
   { name: 'cbindgen', file: CI, pattern: /cargo install cbindgen --locked --version (\S+)/g },
   { name: 'spectral-cli', file: CI, pattern: /@stoplight\/spectral-cli@(\S+)/g },
@@ -154,14 +148,6 @@ export const OTHER_PINS = [
     name: 'palantir-java-format',
     files: ['java/pom.xml', 'java-wasm/pom.xml', 'java-bench/pom.xml'],
     pattern: /<palantirJavaFormat>\s*<version>([^<]+)<\/version>/g,
-  },
-  {
-    name: 'openssl-sys',
-    file: 'rust/vendor/openssl-sys/Cargo.toml',
-    pattern: /^\[package\]\n(?:(?!\[)[^\n]*\n)*?version = "([^"]+)"/gm,
-    note:
-      'if this release accepts openssl-src 400.x (OpenSSL 4), the vendored copy and its [patch] can go ' +
-      'and crates.io publishing may unblock (BOOTSTRAP.md)',
   },
 ];
 
@@ -527,7 +513,6 @@ export async function main(root = new URL('..', import.meta.url)) {
     uv: () => pypi('uv'),
     age: () => githubReleases('FiloSottile/age', 'v'),
     'palantir-java-format': (pinned) => mavenCentral('com/palantir/javaformat/palantir-java-format', pinned),
-    'openssl-sys': () => crate('openssl-sys'),
   };
   const versions = [
     ...Object.entries(toolchain).map(([name, pinned]) => ({ name, pinned, file: 'tools/wasm-toolchain.sh' })),
@@ -539,11 +524,10 @@ export async function main(root = new URL('..', import.meta.url)) {
   ]);
 
   const behind = [];
-  versions.forEach(({ name, pinned, file, note }, i) => {
+  versions.forEach(({ name, pinned, file }, i) => {
     const best = latest(upstream[i]);
     if (best && newer(best.version, pinned)) {
-      const line = `${file}: ${name} ${pinned} -> ${best.version} (released ${best.date.slice(0, 10)})`;
-      behind.push(note ? `${line}: ${note}` : line);
+      behind.push(`${file}: ${name} ${pinned} -> ${best.version} (released ${best.date.slice(0, 10)})`);
     }
   });
   images.forEach((image, i) => {
