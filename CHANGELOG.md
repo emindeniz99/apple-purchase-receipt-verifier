@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.1](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.14.0...v0.14.1) (2026-12-25)
+
+
+### Build & Dependencies
+
+* **dotnet:** move wasmtime to 51.0.2 ([9b73f51](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/9b73f516ee3303aed14c937249fcc1d4d4941d86))
+* **java:** move maven-source-plugin to 3.5.0 ([752c990](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/752c990ef47bc18b7e5446c67a200011cb3216b6))
+* **java:** move the spring boot smoke to 4.0.11 ([c738dde](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/c738dde1f9fe1d9594ad497fdbbdf6858e68fd94))
+* **node:** drop the minimatch and tar overrides, move typescript ([9396091](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/93960918f3256eb9dcb5589af2c23fcd8950955b))
+* **node:** move jco to 1.44.0 ([3e282e3](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/3e282e3a7b9af31af88a8e9ce5c2a2dde6f13543))
+* **php:** move symfony 7.4.27 and two composer packages in the lock ([8b9e679](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/8b9e679d20b22adcbec9f0d81a730e121871955d))
+* **python:** move mypy, ruff and platformdirs in uv.lock ([e9a9f54](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e9a9f54943f03afeff580bde6f3c37dacc2c2985))
+* **ruby:** move json, fileutils and uri in the tools lock ([e0a7fe5](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e0a7fe5cad4835a100f3553afd2a7331ff8208c8))
+* **rust:** drop the patched openssl-sys for release 0.9.119 ([2f66202](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/2f662027ad669fd63511b1e9ae26e2a066508646))
+* **rust:** move cc, rustc-hash and jobserver in four locks ([c3d3d50](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/c3d3d505208811b136cf0f7c84bfd622291177e3))
+* **swift:** move swift-crypto and swift-asn1 in the resolved files ([94dd93f](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/94dd93f9eaf8508d6ee91ce1e583daba43db5fc0))
+
 ## [0.14.0](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.13.1...v0.14.0) (2026-12-22)
 
 
