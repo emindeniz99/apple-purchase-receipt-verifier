@@ -10,8 +10,8 @@ runs the whole re-check for a new module as one command.
 ## What the build needs
 
 - **A new package, `Wasmtime` from nuget.org** (48.0.2 then, 50.0.1 from
-  2026-12-01, 50.0.5 since 2026-12-22), is the library's only
-  dependency (`Directory.Packages.props`). It is 200 MB unpacked, all
+  2026-12-01, 50.0.5 from 2026-12-22, 51.0.2 since 2026-12-25), is the
+  library's only dependency (`Directory.Packages.props`). It is 200 MB unpacked, all
   platforms' native libraries included, so the first restore on a runner is
   the slow step. `System.Security.Cryptography.Pkcs` and
   `System.Formats.Asn1` are no longer restored. Every `packages.lock.json`
@@ -92,10 +92,9 @@ wrapper compiles one pinned core module and defines one host function,
 GHSA-gcf4-4grr-pjg8, GHSA-pjcp-54pf-p75p and GHSA-2fwf-9c8x-wc25, fixed in
 wasmtime 36.0.25, 48.0.12, 50.0.5 and 51.0.2. nuget.org published
 `Wasmtime` 50.0.5 and 51.0.2 on 2026-12-19; `Directory.Packages.props`
-moved to 50.0.5, the patch on the line this package already shipped. 51.0.2
-is the first 51 release on nuget.org, so the whole line is younger than
-the seven-day cooldown, and it waits for a later round. OSV lists no
-advisory against crates.io `wasmtime` 50.0.5; at 50.0.1 it listed these
+moved to 50.0.5 on 2026-12-22, the patch on the line this package already
+shipped, and to 51.0.2 on 2026-12-25 (below). OSV lists no advisory
+against crates.io `wasmtime` 50.0.5 or 51.0.2; at 50.0.1 it listed these
 three, RUSTSEC-2026-0566 to -0573 and RUSTSEC-2026-0633 to -0648.
 
 None of the three is reachable from this wrapper as written:
@@ -113,6 +112,29 @@ None of the three is reachable from this wrapper as written:
 
 The `dotnet list package --vulnerable` check cannot see any of these: the
 advisories are filed against the crate, not the NuGet package.
+
+## Wasmtime 51.0.2 (2026-12-25)
+
+The first 51 release on nuget.org, published 2026-12-19T23:30Z and taken
+at five days old, which the owner accepted on 2026-12-25. Against 50.0.5:
+
+- The .NET code differs in two places: `new Engine(Config)` throws a
+  `WasmtimeException` for an invalid configuration, and `TrapCode` gains
+  values 54 and 55. This wrapper calls `new Engine()` and reads no trap
+  code.
+- The same target frameworks, dependencies and six native libraries, with
+  the same glibc floors. The package grew from 52.06 to 52.29 MB and is
+  still about 200 MB unpacked.
+- Measured on Linux x86-64 with the release module `281c1803...42b4`: the
+  2,670 tests pass on .NET 8, 10 and 11, and all 6,179 corpus rows are
+  byte for byte the ones 50.0.5 gives and the ones the module gives under
+  Node. Over three runs each, on a shared machine, compile time was
+  1.8 to 2.2 s against 2.2 to 2.5 s and a later instance 3.6 to 3.7 ms on
+  both, but for one 51.0.2 run at 5.9 ms. Resident memory was about 4 MiB
+  higher at 32 instances.
+
+Only the `linux-x64` library was run here. CI adds `win-x64` and
+`osx-arm64`; no job runs `linux-arm64`, `win-arm64` or `osx-x64`.
 
 ## The SDK pin and Dependabot (2026-12-01)
 
@@ -155,7 +177,7 @@ ours to configure; before the pin the same mismatch failed it with NU1004.
 
 ## Platforms and the musl note
 
-- Wasmtime 50.0.5, like 50.0.1 and 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),
+- Wasmtime 51.0.2, like 50.0.5, 50.0.1 and 48.0.2, ships native libraries for `linux-x64` (glibc 2.28),
   `linux-arm64` (glibc 2.18), `osx-x64`, `osx-arm64`, `win-x64` and
   `win-arm64`. There is no `linux-musl-*` build, no 32-bit build, no
   ppc64le, s390x or riscv64.
