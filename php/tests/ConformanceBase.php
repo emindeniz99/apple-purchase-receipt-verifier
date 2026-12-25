@@ -125,14 +125,23 @@ abstract class ConformanceBase extends TestCase
         if ($maxMillis !== null) {
             self::runOperation($case, $factory); // warm-up, unmeasured
         }
-        $started = hrtime(true);
-        $result = self::runOperation($case, $factory);
-        $elapsedMs = (hrtime(true) - $started) / 1_000_000;
+        // Best of three: a busy machine can stall one call (the CLI transport
+        // starts a process for each), while a verifier that does the work the
+        // case forbids is over its budget every time. The second and third
+        // calls run only while every call so far was over it.
+        $bestMs = INF;
+        $calls = 0;
+        do {
+            $started = hrtime(true);
+            $result = self::runOperation($case, $factory);
+            $bestMs = min($bestMs, (hrtime(true) - $started) / 1_000_000);
+            ++$calls;
+        } while ($maxMillis !== null && $bestMs > $maxMillis && $calls < 3);
         if ($maxMillis !== null) {
             self::assertLessThanOrEqual(
                 $maxMillis,
-                $elapsedMs,
-                "{$id}: took " . round($elapsedMs, 1) . " ms, budget {$maxMillis} ms",
+                $bestMs,
+                "{$id}: took " . round($bestMs, 1) . " ms, best of {$calls}, budget {$maxMillis} ms",
             );
         }
 

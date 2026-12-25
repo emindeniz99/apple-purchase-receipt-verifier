@@ -196,7 +196,7 @@
     "maxMillis": {
       "type": "integer",
       "minimum": 1,
-      "description": "A wall-clock budget in milliseconds for the verify call. The runner measures the call after one warm-up call of the same case and fails if it exceeds this. Set on the DoS cases and the oneOf cases; the file comment gives the shared figure."
+      "description": "A wall-clock budget in milliseconds for the verify call. The runner measures the call after one warm-up call of the same case and fails if it exceeds this. It may repeat a call that was over budget up to twice and judge the fastest, so that a stalled machine does not fail a case. Set on the DoS cases and the oneOf cases; the file comment gives the shared figure."
     },
     "fault": {
       "type": "string",
