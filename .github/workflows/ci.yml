@@ -3304,15 +3304,15 @@ jobs:
       # the tests, and under strict it reports three errors in the bench.
       - run: uv run --locked --extra dev python -c "import runpy; runpy.run_path('bench/bench.py')"
         working-directory: python
-      # ty, Astral's type checker, is ADVISORY and must stay that way for
-      # now: it is 0.0.x preview software, and mypy above remains the gate.
+      # ty, Astral's type checker, is ADVISORY: mypy above is the gate.
       #
-      # Scoped to the package rather than the whole port, because that is
-      # where it is honestly clean (0 diagnostics). Over tests/ it reports
+      # Scoped to the package rather than the whole port. There it reports
+      # one diagnostic (1.4.0 and 1.5.0): `resources.files(__package__)` in
+      # _host.py, whose argument is typed `str | None`. Over tests/ it reports
       # one false positive: test_endpoint_environment_is_the_typed_enum
       # passes deliberately wrong types to assert the constructor rejects
       # them, and ty honours only `# ty: ignore`, never the
-      # `# type: ignore[arg-type]` already on that line. Silencing a preview
+      # `# type: ignore[arg-type]` already on that line. Silencing an advisory
       # tool by adding a second suppression dialect to the source is worse
       # than not running it there, so we don't.
       #
