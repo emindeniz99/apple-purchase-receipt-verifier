@@ -588,9 +588,9 @@ and `-- --worst-case` for the hostile cases on your own hardware.
 - **Dependencies.** `Wasmtime` on both assets. The module's answers are
   read, and `ReceiptPayload.ToJson` written, with `System.Text.Json`
   (`JsonDocument` and `Utf8JsonWriter`, no reflection serializer): in the
-  box on net8.0, a package on netstandard2.0. That package (10.0.12) brings
+  box on net8.0, a package on netstandard2.0. That package (11.0.1) brings
   `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines` and
-  `System.Text.Encodings.Web` (10.0.12) and
+  `System.Text.Encodings.Web` (11.0.1) and
   `System.Threading.Tasks.Extensions` (4.6.3), and raises `System.Buffers`
   to 4.6.1, `System.Memory` to 4.6.3, `System.Numerics.Vectors` to 4.6.1
   and `System.Runtime.CompilerServices.Unsafe` to 6.1.2. A Unity or .NET

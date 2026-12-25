@@ -40,7 +40,7 @@ E="$T/emsdk-7.0.5/install"
 printf "LLVM_ROOT = '%s/bin'\nBINARYEN_ROOT = '%s'\nNODE_JS = '%s'\nCACHE = '%s/emcache'\n" "$E" "$E" "$(command -v node)" "$T" > "$T/emscripten.config"
 # npm tools (versions pinned): workerd + wrangler, jco + preview2-shim
 mkdir -p "$SCRATCH/wd" "$SCRATCH/jco"
-(cd "$SCRATCH/wd" && npm init -y >/dev/null && npm install --no-audit --no-fund workerd@1.20261216.1 wrangler@4.176.0 >/dev/null)
+(cd "$SCRATCH/wd" && npm init -y >/dev/null && npm install --no-audit --no-fund workerd@1.20261217.1 wrangler@4.176.0 >/dev/null)
 (cd "$SCRATCH/jco" && npm init -y >/dev/null && npm install --no-audit --no-fund @bytecodealliance/jco@1.43.0 @bytecodealliance/preview2-shim@0.32.2 >/dev/null)
 python3 -m venv "$SCRATCH/pyvenv" && "$SCRATCH/pyvenv/bin/pip" install -q wasmtime==51.0.0
 cat > "$SCRATCH/env.sh" <<ENV

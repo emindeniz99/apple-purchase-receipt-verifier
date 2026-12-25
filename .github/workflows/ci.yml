@@ -319,7 +319,8 @@ jobs:
           # Dependabot bumps junit.version in pom.xml; JUNIT_PLATFORM and its
           # hash below move by hand. Fail here, by name, when they disagree,
           # rather than run a console launcher of another JUnit release.
-          jupiter=$(mvn -q help:evaluate -Dexpression=junit.version -DforceStdout)
+          jupiter=$(mvn -q help:evaluate -Dexpression=junit.version -DforceStdout) \
+            || { printf '%s\n' "$jupiter"; exit 1; } # mvn prints its errors to stdout
           case "$jupiter" in
             5.*) expected="1.${jupiter#5.}" ;;
             *) echo "::error::junit.version $jupiter is not a JUnit 5 release; JUNIT_PLATFORM's 5.x.y -> 1.x.y rule no longer holds"; exit 1 ;;
@@ -544,7 +545,8 @@ jobs:
         working-directory: java
       - run: |
           set -euo pipefail
-          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout) \
+            || { printf '%s\n' "$version"; exit 1; } # mvn prints its errors to stdout
           boot=()
           if [ "$BOOT" != pom ]; then boot=("-Dspring-boot.version=$BOOT"); fi
           mvn -B -f samples/spring-boot-smoke/pom.xml test \
@@ -2736,9 +2738,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.36.3 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.36.4 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.36.3 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.36.4 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -3591,7 +3593,8 @@ jobs:
         name: resolve the installed jar outside the checkout
         run: |
           set -euo pipefail
-          VERSION="$(mvn -q -f java/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)"
+          VERSION="$(mvn -q -f java/pom.xml help:evaluate -Dexpression=project.version -DforceStdout)" \
+            || { printf '%s\n' "$VERSION"; exit 1; } # mvn prints its errors to stdout
           SMOKE="$RUNNER_TEMP/maven-smoke"
           mkdir -p "$SMOKE"
           cp fixtures/public-receipts/receipt-sandbox-g5.b64 "$SMOKE/"
