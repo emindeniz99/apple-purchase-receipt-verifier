@@ -333,11 +333,31 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh` | cargo-llvm-cov | `0.9.1` | `0.9.4` | installed with Rust 1.100.1; no coverage run |
 | 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh`, `coverage.sh` | Rust toolchain (follows `rust/rust-toolchain.toml`) | `1.99.1` | `1.100.1` | cargo-llvm-cov built with it; cargo-mutants not |
 | 2026-12-25 | 2026-10-31-cross-build-spike | `spike-cross-build.yml` | actions/setup-node | `v7.1.0` | `v7.2.0` | not run: a parked workflow |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/rust/Cargo.toml` | diplomat | `=0.17.0` | `=0.18.1` | not built: calls the 2026-09-25 core API, gone from rust/; a crate with part of the same bridge builds with it (Rust 1.100.1) |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/rust/Cargo.toml` | diplomat-runtime | `=0.16.1` | `=0.16.3` | not built, as the row above; 0.16.3 asks for diplomat 0.18.1 or later |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `java-bakeoff/diplomat/run.sh` | diplomat-tool | `0.17.0` | `0.18.0` | installed (Rust 1.100.1); writes the same 20 Kotlin files from the spike's `lib.rs` as 0.17.0; the Maven build and the bench not run |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261216.1` | `^1.20261217.1` | resolves (npm 10); not run |
+| 2026-12-25 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | Wasmtime | `50.0.5` | `51.0.2` | built with `Tool/`, which takes it from here (.NET SDK 11.0.101, the repository's aprv.wasm as the resource); not run |
+| 2026-12-25 | 2026-09-26-dotnet-wasmtime | `scripts/build.sh` | Wasmtime package folder (`wasmtime/50.0.5`) | `50.0.5` | `51.0.2` | not run |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | workerd (npm) | `1.20261216.1` | `1.20261217.1` | installed beside wrangler 4.176.0 (npm 10), which keeps its own 1.20261216.1; the binary prints its version, no worker run |
 
 The 2026-12-25 round took releases published before 2026-12-18T08:30Z and
 covers the tools that scripts download, too. The guests were built with
 the v0.6.0 core's pure-Rust code, not the OpenSSL tree their spikes patch
-together. The round left these alone:
+together.
+
+A second pass the same day took the last seven rows of the table: NuGet
+`Wasmtime` 51.0.2, the three diplomat crates and workerd 1.20261217.1,
+published on 2026-12-18 and 2026-12-19. This pass took releases at five
+days old instead of seven, which the owner accepted on 2026-12-25; workerd
+had just passed seven. `Wasmtime` is pinned in one of the .NET spikes; the
+others take it from a project or a package they reference.
+
+Both passes ran on Ubuntu 24.04.5 x86_64 with gcc 13.3.0, Rust 1.100.1,
+Maven 3.9.11 on OpenJDK 21.0.13.1, Node 22.24.0 with npm 10.9.9, pip 24.0,
+wasm-tools 1.259.0 and the .NET SDK 11.0.101.
+
+Both passes left these alone:
 
 - wasi-sdk 34, wasm-tools 1.259.0 and the OpenSSL tarballs, which move with
   the pins of the released module.

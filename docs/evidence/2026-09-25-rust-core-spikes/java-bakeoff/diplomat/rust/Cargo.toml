@@ -11,8 +11,8 @@ name = "aprv_diplomat"
 
 [dependencies]
 aprv = { package = "apple-purchase-receipt-verifier", path = "$REPO/rust" }
-diplomat = "=0.17.0"
-diplomat-runtime = "=0.16.1"
+diplomat = "=0.18.1"
+diplomat-runtime = "=0.16.3"
 
 [profile.release]
 panic = "unwind"

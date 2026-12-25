@@ -5,10 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The Wasm host for aprv.wasm. 50.0.5 is the newest release of the
-         50 line on nuget.org and the first past RUSTSEC-2026-0691 to -0693
-         (CI-NOTES.md); netstandard2.0 is one of its targets. -->
-    <PackageVersion Include="Wasmtime" Version="50.0.5" />
+    <!-- The Wasm host for aprv.wasm. 51.0.2 is the first release of the
+         51 line on nuget.org and carries the fixes for RUSTSEC-2026-0691 to
+         -0693 (CI-NOTES.md); netstandard2.0 is one of its targets. -->
+    <PackageVersion Include="Wasmtime" Version="51.0.2" />
     <!-- netstandard2.0 only: net8.0 and later have it in the box. The newest
          stable release; it still ships a netstandard2.0 asset. -->
     <PackageVersion Include="System.Text.Json" Version="11.0.1" />

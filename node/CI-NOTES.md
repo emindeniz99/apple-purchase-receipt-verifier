@@ -5,7 +5,7 @@ changes `node/` now needs there and in the root documents.
 
 ## What the build needs
 
-- `npm ci --ignore-scripts` still works: jco 1.39.0 and its dependencies
+- `npm ci --ignore-scripts` still works: jco 1.44.0 and its dependencies
   need no install script (no `hasInstallScript` entry in
   `package-lock.json`).
 - `npm run build` (and `npm test`, `npm pack`, `npm publish` through
@@ -20,6 +20,14 @@ changes `node/` now needs there and in the root documents.
   file fails the build with a message saying so. The build prints the
   file's SHA-256 and writes it to `dist/generated/component.sha256`.
 - `src/generated/` is build output and is gitignored.
+- jco 1.44.0 writes its "sync fast path" by default: the four synchronous
+  exports and `random-get` are called without Component Model task state,
+  which only an async, composed or call-tracked component can observe. For
+  the v0.14.0 component `aprv.js` went from 79,631 bytes (jco 1.43.0) to
+  67,030, the three core modules and `interfaces/` stayed byte-identical,
+  and `aprv.d.ts` names the import `aprv:verifier/host`, the name the glue
+  reads, where it named the versioned one (2026-12-25). A trap still marks
+  the instance, and the next call still gets a fresh one (`src/engine.ts`).
 
 ## Jobs to change in `ci.yml`
 

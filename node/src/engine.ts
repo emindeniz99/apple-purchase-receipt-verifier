@@ -66,9 +66,10 @@ export function randomGet(len: number): Uint8Array {
 
 const HOST = Object.freeze({ randomGet });
 
-// jco's glue reads the host interface under its unversioned name; the
-// versioned one is what its type declarations name. Both give the same
-// object, and any other name is refused rather than answered.
+// jco's glue reads the host interface under its unversioned name, and so do
+// its type declarations since jco 1.44; before that they named the versioned
+// one. Both give the same object, and any other name is refused rather than
+// answered.
 const IMPORTS = new Proxy(Object.freeze({}), {
   get(_target, key): typeof HOST {
     if (key === 'aprv:verifier/host' || key === HOST_INTERFACE) {
