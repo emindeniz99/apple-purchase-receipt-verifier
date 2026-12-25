@@ -145,7 +145,7 @@ jobs:
       - run: mvn -B test -Pjdk8-runtime "-Djdk8.jvm=${JAVA_HOME_8_X64}/bin/java"
         working-directory: java
 
-  # The Jackson floor: the pom pins 2.22.3 but declares 2.16 as the oldest
+  # The Jackson floor: the pom pins 2.23.1 but declares 2.16 as the oldest
   # jackson-core a consumer may resolve (java/README.md, "Dependency floors"),
   # and a floor nothing runs is a claim. The suite runs once with the
   # version property moved to 2.16.1, which moves jackson-core and the
@@ -527,7 +527,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        boot: ["pom", "4.1.3", "4.2.0"]
+        boot: ["pom", "4.1.4", "4.2.1"]
         jdk: ["17", "21", "25"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -589,7 +589,7 @@ jobs:
       # python-build-standalone, including the 3.11 floor.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           python-version: ${{ matrix.python }}
       # uv sync from the committed lock, the suite, and the suite again with
       # the compile cache warm; the script says why each one is there.
@@ -614,11 +614,11 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm]
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
-          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:a0c74275e42c789470e7d1ad95b753d7b127d8498ea99f5f0098f0081a82e994" } # python3.11-alpine, uv 0.13.15
-          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:4f6efb9642bf208b1f89909abc2c2674549dd49d2b3070c8b10a3f92a5c315ae" } # python3.12-alpine, uv 0.13.15
-          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:d345e98c59fd42fe68130a5672fb6ecbc05aa81ef9ba64ba26297e4fed9b0360" } # python3.13-alpine, uv 0.13.15
-          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:939f6e694d1d2e8c753d0b141c360aa626ebff2d1de977479b4648a0fec1dca7" } # python3.14-alpine, uv 0.13.15
-          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:e86c786ee5b4a5bd8ef9e1434a2b9557f339a18613c14f6a524eaa53357b40dc" } # python3.15-alpine, uv 0.13.15
+          - { python: "3.11", image: "ghcr.io/astral-sh/uv:python3.11-alpine@sha256:6dbb9ee738280a4da363983bce9e5ceb5a80311ad06fcfad6e5d12b105781129" } # python3.11-alpine, uv 0.14.0
+          - { python: "3.12", image: "ghcr.io/astral-sh/uv:python3.12-alpine@sha256:4a6eed739e4bd2b1a2f3a8103d8dc09c1132ae391f06f1368a8bfc7de1963943" } # python3.12-alpine, uv 0.14.0
+          - { python: "3.13", image: "ghcr.io/astral-sh/uv:python3.13-alpine@sha256:e7bf1edaf7135c675040863f5c6a42bf7322992c0169623455eef570d6a40a10" } # python3.13-alpine, uv 0.14.0
+          - { python: "3.14", image: "ghcr.io/astral-sh/uv:python3.14-alpine@sha256:1c27a79f3dc2ff69be3df0ebc56ece6a417f6ff4b8af0235af081761a7015cd6" } # python3.14-alpine, uv 0.14.0
+          - { python: "3.15", image: "ghcr.io/astral-sh/uv:python3.15-alpine@sha256:a35be57a1de9f9da8e1bfa297c227b3a9b936d94325b1d865a95390b5c3c4dd1" } # python3.15-alpine, uv 0.14.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -667,9 +667,9 @@ jobs:
         # toolchain-watch.yml reports a tag that names a new digest.
         include:
           - swift: "6.3"
-            image: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+            image: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
           - swift: "6.4"
-            image: swift:6.4@sha256:10df901a5bd38aaffcf9e321bf7370b7cba12dc1d7c4e878bc79f3b074b79ca7 # 6.4.3, pushed 2026-12-02
+            image: swift:6.4@sha256:59c13ac6d7906b5e6ce9a8c2173c561ff8e21b9a0da3273a4953d880b3c89b1e # 6.4.4, pushed 2026-12-15
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -758,7 +758,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -792,7 +792,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1300,7 +1300,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         run: .github/scripts/python-suite.sh 3.11
@@ -1391,7 +1391,7 @@ jobs:
       - if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
       - name: python 3.11
         if: ${{ !cancelled() && needs.changes.outputs.python == 'true' }}
         shell: bash
@@ -1869,7 +1869,7 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
           echo "APRV_BIN=$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl" >> "$GITHUB_ENV"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: json, curl, posix, pcntl
@@ -2015,7 +2015,7 @@ jobs:
           host: python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           python-version: "3.13"
       - name: the fuzzer's environment and the generated seed
         run: ./run.sh build
@@ -2068,7 +2068,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2717,7 +2717,7 @@ jobs:
           path: ${{ runner.temp }}/server
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           enable-cache: false
       - name: Schemathesis against a started server, without and with a token
         run: |
@@ -2736,9 +2736,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.36.1 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.36.3 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.36.1 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.36.3 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -2912,7 +2912,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [jvm-interop, boot-pom, boot-4.1.3, boot-4.2.0]
+        consumer: [jvm-interop, boot-pom, boot-4.1.4, boot-4.2.1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2937,7 +2937,9 @@ jobs:
           if [ "$CONSUMER" = jvm-interop ]; then
             mvn -B -f jvm-interop test -Dverifier.artifactId=apple-purchase-receipt-verifier-wasm
           else
-            version=$(mvn -q -f java help:evaluate -Dexpression=project.version -DforceStdout)
+            # mvn prints its errors to stdout, which the variable swallows.
+            version=$(mvn -q -f java help:evaluate -Dexpression=project.version -DforceStdout) \
+              || { printf '%s\n' "$version"; exit 1; }
             boot=()
             if [ "$CONSUMER" != boot-pom ]; then boot=("-Dspring-boot.version=${CONSUMER#boot-}"); fi
             mvn -B -f java/samples/spring-boot-smoke/pom.xml test -Dverifier.version="$version" \
@@ -3005,7 +3007,7 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
           echo "APRV_BIN=$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl" >> "$GITHUB_ENV"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: json, curl, posix
@@ -3056,7 +3058,7 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
           echo "APRV_BIN=$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl" >> "$GITHUB_ENV"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.2"
           extensions: json, curl, posix
@@ -3085,7 +3087,7 @@ jobs:
         # seven-day cooldown, pinned exactly so this leg never runs a
         # release the cooldown has not looked at (SECURITY.md); bump it by
         # hand.
-        symfony-process: ["8.0.5", "8.2.1"]
+        symfony-process: ["8.0.5", "8.2.2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3098,7 +3100,7 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
           echo "APRV_BIN=$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl" >> "$GITHUB_ENV"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: json, curl, posix
@@ -3207,7 +3209,7 @@ jobs:
       # over these workflows.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
       - run: uvx zizmor@1.33.1 .github/workflows/ .github/actions/
 
   # Lint and formatting for the Node port. Separate from the `node` job
@@ -3277,7 +3279,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           python-version: "3.13"
       # From the committed lock, dev extra included, so ruff and mypy are the
       # reviewed versions rather than whatever resolved this morning. The
@@ -3318,7 +3320,7 @@ jobs:
       # built; --python names it explicitly, because under continue-on-error
       # a mis-resolved environment would look like findings rather than like
       # the misconfiguration it is.
-      - run: uvx ty@1.4.0 check --python .venv apple_purchase_receipt_verifier
+      - run: uvx ty@1.5.0 check --python .venv apple_purchase_receipt_verifier
         working-directory: python
         continue-on-error: true
 
@@ -3337,7 +3339,7 @@ jobs:
     if: needs.changes.outputs.swift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3622,7 +3624,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: openssl, json
@@ -3643,7 +3645,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
           echo "APRV_BIN=$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl" >> "$GITHUB_ENV"
       - if: ${{ !cancelled() }}
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: json, curl, posix
@@ -3778,7 +3780,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The post-publish leg's image: the manifest's 6.3 floor.
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
