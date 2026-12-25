@@ -7,7 +7,7 @@
 #   REPO=... SCRATCH=... CORPORA=... scripts/native-baseline.sh
 #
 # Output: $SCRATCH/run/<variant>-<corpus>.jsonl for rust, ossl402,
-# libressl432 and awslc; $SCRATCH/inst/{openssl-4.0.2,libressl-4.3.2}.
+# libressl432 and awslc; $SCRATCH/inst/{openssl-4.0.2,libressl-4.4.1}.
 set -eu
 : "${REPO:?}" "${SCRATCH:?}" "${CORPORA:?}"
 SPIKE="$REPO/docs/evidence/2026-09-26-security-substrate-bakeoff"
@@ -16,7 +16,7 @@ PREVPY="$REPO/docs/evidence/2026-09-25-java-native-image-spike/py"
 "$SPIKE/scripts/build-libs.sh" openssl
 OPENSSL_DIR="$SCRATCH/inst/openssl-4.0.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" ossl402 substrate
 "$SPIKE/scripts/build-libs.sh" libressl
-OPENSSL_DIR="$SCRATCH/inst/libressl-4.3.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" libressl432 substrate
+OPENSSL_DIR="$SCRATCH/inst/libressl-4.4.1" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" libressl432 substrate
 "$SPIKE/scripts/build-variant.sh" awslc substrate-aws-lc
 mkdir -p "$SCRATCH/run"
 for v in rust ossl402 libressl432 awslc; do

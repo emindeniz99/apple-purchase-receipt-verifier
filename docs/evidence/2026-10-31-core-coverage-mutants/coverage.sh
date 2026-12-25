@@ -5,7 +5,7 @@
 #   coverage.sh <repo> <scratch>
 #
 # Needs cargo-llvm-cov on PATH and the llvm-tools component for the pinned
-# toolchain (rustup component add llvm-tools-preview --toolchain 1.99.1).
+# toolchain (rustup component add llvm-tools-preview --toolchain 1.100.1).
 #
 # Branch coverage is still unstable in rustc (-Z coverage-options=branch),
 # so this sets RUSTC_BOOTSTRAP=1 on the pinned stable compiler rather than

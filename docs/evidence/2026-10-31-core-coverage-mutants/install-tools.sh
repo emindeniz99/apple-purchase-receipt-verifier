@@ -6,9 +6,9 @@
 #   install-tools.sh <scratch>
 set -euo pipefail
 SCRATCH="$1"
-rustup component add llvm-tools-preview --toolchain 1.99.1
-cargo +1.99.1 install --locked --root "$SCRATCH" -j 3 \
-  --target-dir "$SCRATCH/install-target" cargo-llvm-cov@0.9.1
-cargo +1.99.1 install --locked --root "$SCRATCH" -j 3 \
+rustup component add llvm-tools-preview --toolchain 1.100.1
+cargo +1.100.1 install --locked --root "$SCRATCH" -j 3 \
+  --target-dir "$SCRATCH/install-target" cargo-llvm-cov@0.9.4
+cargo +1.100.1 install --locked --root "$SCRATCH" -j 3 \
   --target-dir "$SCRATCH/install-target" cargo-mutants@27.1.0
 rm -rf "$SCRATCH/install-target"

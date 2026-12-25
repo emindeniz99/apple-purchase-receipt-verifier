@@ -9,7 +9,7 @@
 #   rust (baseline, no patch):  scripts/build-variant.sh rust ""
 #   OpenSSL 4.0.2 static:       OPENSSL_DIR=$SCRATCH/inst/openssl-4.0.2 OPENSSL_STATIC=1 \
 #                               scripts/build-variant.sh ossl402 substrate
-#   LibreSSL 4.3.2 static:      OPENSSL_DIR=$SCRATCH/inst/libressl-4.3.2 OPENSSL_STATIC=1 \
+#   LibreSSL 4.4.1 static:      OPENSSL_DIR=$SCRATCH/inst/libressl-4.4.1 OPENSSL_STATIC=1 \
 #                               scripts/build-variant.sh libressl432 substrate
 #   AWS-LC via aws-lc-sys:      scripts/build-variant.sh awslc substrate-aws-lc
 #   OpenSSL 3.6 via openssl-src: scripts/build-variant.sh ossl36v substrate-vendored

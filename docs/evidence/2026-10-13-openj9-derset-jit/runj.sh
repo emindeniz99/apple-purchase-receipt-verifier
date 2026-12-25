@@ -6,7 +6,7 @@ W=${REPO:?set REPO to the repository root}/java
 label=$1; java=$2; opts=$3; shift 3
 classes="$*"
 [ -z "$classes" ] && classes="VerifierApiTest InputSizeBoundsTest ReceiptCertificatesTest DigestDenylistCostTest HostPolicyTest ReceiptContentInfoTest ReceiptDecoderTest TrustStoreIsolationTest EndpointStatusTest EndpointJsonReadTest CertificateDecodeTest VerifyReceiptEndpointTest FixtureGeneratorTest AppleRootCertsTest ReceiptSignerInfoTest FailureMessageTest ReadmeSyntheticReceiptExampleTest DIAG UnauthenticatedKeyCostTest DIAG ConformanceCasesTest SignedDataTest"
-CP="$W/target/test-classes:$W/target/classes:$(cat "$S/cp.txt"):$HOME/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.4/junit-platform-launcher-1.14.4.jar:$S/launcher"
+CP="$W/target/test-classes:$W/target/classes:$(cat "$S/cp.txt"):$HOME/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.5/junit-platform-launcher-1.14.5.jar:$S/launcher"
 mkdir -p "$S/runs"
 log=$S/runs/$label.log
 start=$(date +%s)

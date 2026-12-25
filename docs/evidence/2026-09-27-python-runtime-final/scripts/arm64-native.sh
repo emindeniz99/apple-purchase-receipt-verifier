@@ -13,7 +13,7 @@
 #           g5 receipt and the shared-sandbox JWS and drives the 37 ABI tests)
 #   OUT     results directory (default ./arm64-results-<os>-<arch>)
 #
-# Needs: rustup (installs the 1.98.1 toolchain with the minimal profile if
+# Needs: rustup (installs the 1.100.1 toolchain with the minimal profile if
 # it is missing), python3 >= 3.10 (ctypes only, no pip packages), a C
 # toolchain for linking (Xcode command line tools on macOS). Nothing is
 # installed system-wide; the build goes to a temporary directory and is
@@ -49,7 +49,7 @@ sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1;
 [ "$(sha "$MOD")" = "$MOD_SHA256" ] || { echo "MODULE sha256 is $(sha "$MOD"), expected $MOD_SHA256" >&2; exit 2; }
 "$PY" -c 'import sys; assert sys.version_info >= (3, 10), sys.version' || exit 2
 command -v rustup >/dev/null || { echo "needs rustup (https://rustup.rs)" >&2; exit 2; }
-rustup toolchain list | grep -q '^1\.98\.1' || rustup toolchain install 1.98.1 --profile minimal
+rustup toolchain list | grep -q '^1\.100\.1' || rustup toolchain install 1.100.1 --profile minimal
 W=$(mktemp -d "${TMPDIR:-/tmp}/aprv-arm64.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 mkdir -p "$OUT" "$W/bin" "$W/lib"
@@ -66,7 +66,7 @@ fi
 {
   echo "# arm64-native.sh, $(date -u +%FT%TZ)"
   echo "os $OS $(uname -r), arch $ARCH, cpu: $CPU, $NCPU CPUs, pinning: $PIN"
-  echo "python $("$PY" --version 2>&1), $(rustup run 1.98.1 rustc --version)"
+  echo "python $("$PY" --version 2>&1), $(rustup run 1.100.1 rustc --version)"
 } > "$OUT/summary.txt"
 
 # Inputs: g5 and the shared-sandbox JWS from the calls file.
@@ -80,7 +80,7 @@ PYEOF
 # Builds, one at a time.
 build() { # manifest features artifact -> $W/lib or $W/bin
   start=$(date +%s)
-  rustup run 1.98.1 cargo build --release --locked -vv --manifest-path "$1" ${2:+--features "$2"} > "$W/build.log" 2>&1 \
+  rustup run 1.100.1 cargo build --release --locked -vv --manifest-path "$1" ${2:+--features "$2"} > "$W/build.log" 2>&1 \
     || { tail -30 "$W/build.log"; echo "BUILD FAILED: $1" >&2; exit 1; }
   echo "built $(basename "$(dirname "$1")") in $(( $(date +%s) - start )) s; wasmi cfgs: $(grep -o 'rustc-cfg=wasmi_[a-z_]*' "$W/build.log" | sort -u | tr '\n' ' ')" >> "$OUT/summary.txt"
 }

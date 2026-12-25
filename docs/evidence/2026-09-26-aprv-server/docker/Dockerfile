@@ -11,7 +11,7 @@
 #   docker run --rm -e APRV_LISTEN=0.0.0.0:8080 -p 127.0.0.1:8080:8080 aprv-server:spike
 # Pin both base images by digest before any real use (tags here for the spike).
 
-FROM rust:1.98.1-slim-trixie AS build
+FROM rust:1.100.1-slim-trixie AS build
 ARG WASM_SHA256=b14e14b2c3b8a38953c6ac03d941e42647321fdb86cfb0e3629c006687b636b3
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./

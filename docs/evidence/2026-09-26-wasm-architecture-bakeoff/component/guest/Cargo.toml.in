@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-25; docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 # Spike only. The Component Model form of the SAME C ABI and core: a
 # wit-bindgen guest whose resources own the C ABI's handles. Built by
 # component/build.sh through scripts/build-core.sh (SHIM=component/guest).
@@ -12,7 +13,7 @@ crate-type = ["cdylib"]
 path = "src/lib.rs"
 
 [dependencies]
-wit-bindgen = { version = "=0.62.0", default-features = false, features = ["macros", "realloc"] }
+wit-bindgen = { version = "=0.64.1", default-features = false, features = ["macros", "realloc"] }
 apple-purchase-receipt-verifier-ffi = { path = "@TREE@/rust/ffi" }
 aprv = { package = "apple-purchase-receipt-verifier", path = "@TREE@/rust" }
 

@@ -7,7 +7,7 @@
 #   scripts/build-emscripten.sh core <name> rust|openssl|libressl|awslc
 #   scripts/build-emscripten.sh link <name> [extra emcc flags]
 #
-# Toolchain: Emscripten 6.0.10 from the official release binaries
+# Toolchain: Emscripten 7.0.5 from the official release binaries
 # (scripts/fetch-tools.sh), EM_CONFIG pointing at them.
 # Output: $SCRATCH/em/<name>/aprv-em.mjs + aprv-em.wasm
 set -eu
@@ -38,8 +38,8 @@ openssl-lib)
 libressl-lib)
   # LibreSSL's documented path: "prepend emcmake to your cmake configuration
   # command" (README.md, Emscripten 3.1.44 and later).
-  V=4.3.2; T="$SCRATCH/dl/libressl-$V.tar.gz"
-  check "$T" edf01aee24c65d69e6a9efcb9d44bcda682ff9d4f3bbbd95e794e1dfa90847b5
+  V=4.4.1; T="$SCRATCH/dl/libressl-$V.tar.gz"
+  check "$T" 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
   rm -rf "$SCRATCH/src-em/libressl-$V" "$SCRATCH/build-em-libressl-$V"; tar -C "$SCRATCH/src-em" -xzf "$T"
   emcmake cmake -S "$SCRATCH/src-em/libressl-$V" -B "$SCRATCH/build-em-libressl-$V" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLIBRESSL_APPS=OFF -DLIBRESSL_TESTS=OFF \
@@ -53,7 +53,7 @@ core)
   case "$LIB" in
   rust) "$EV/scripts/build-core.sh" "$NAME" wasm32-unknown-emscripten "" ;;
   openssl|libressl)
-    [ "$LIB" = openssl ] && D="$SCRATCH/inst-em/openssl-4.0.2" || D="$SCRATCH/inst-em/libressl-4.3.2"
+    [ "$LIB" = openssl ] && D="$SCRATCH/inst-em/openssl-4.0.2" || D="$SCRATCH/inst-em/libressl-4.4.1"
     OPENSSL_DIR="$D" OPENSSL_STATIC=1 "$EV/scripts/build-core.sh" "$NAME" wasm32-unknown-emscripten substrate ;;
   awslc)
     # AWS-LC's CMakeLists.txt has an Emscripten branch (no Threads, -g

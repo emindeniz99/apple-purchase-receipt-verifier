@@ -10,7 +10,7 @@ build = "build.rs"
 
 # One adapter, three libraries. Which library is linked is decided by
 # openssl-sys at build time:
-#   OpenSSL 4.0.2 or LibreSSL 4.3.2: OPENSSL_DIR=<static install> OPENSSL_STATIC=1
+#   OpenSSL 4.0.2 or LibreSSL 4.4.1: OPENSSL_DIR=<static install> OPENSSL_STATIC=1
 #   OpenSSL 3.6.x from crates.io:    --features vendored (openssl-src)
 #   AWS-LC:                          --features aws-lc (aws-lc-sys)
 [dependencies]

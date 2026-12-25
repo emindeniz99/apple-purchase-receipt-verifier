@@ -12,9 +12,9 @@ FU="$REPO/docs/evidence/2026-09-26-substrate-followup"
 B="$SCRATCH/fu/npm-build"; OUT="$SCRATCH/fu/npm-dist"
 rm -rf "$B" "$OUT"; mkdir -p "$B" "$OUT" "$SCRATCH/fu/lic"
 tar -xzf "$SCRATCH/dl/openssl-4.0.2.tar.gz" -C "$SCRATCH/fu/lic" openssl-4.0.2/LICENSE.txt
-tar -xzf "$SCRATCH/dl/libressl-4.3.2.tar.gz" -C "$SCRATCH/fu/lic" libressl-4.3.2/COPYING
+tar -xzf "$SCRATCH/dl/libressl-4.4.1.tar.gz" -C "$SCRATCH/fu/lic" libressl-4.4.1/COPYING
 OSSL_LIC="$SCRATCH/fu/lic/openssl-4.0.2/LICENSE.txt"
-LIBRE_LIC="$SCRATCH/fu/lic/libressl-4.3.2/COPYING"
+LIBRE_LIC="$SCRATCH/fu/lic/libressl-4.4.1/COPYING"
 EM_LIC="$EMSDK_DIR/emscripten/LICENSE"
 notices() { # dest, library name, license files...
   d="$1"; lib="$2"; shift 2
@@ -46,8 +46,8 @@ for lib in openssl libressl; do
     pj "$PREV/npm/emscripten" "$d" aprv-spike-emscripten-openssl "Spike only (never published): Emscripten build (OpenSSL 4.0.2 inside)."
     notices "$d" "OpenSSL 4.0.2" "$OSSL_LIC" "$EM_LIC"
   else
-    pj "$PREV/npm/emscripten" "$d" aprv-spike-emscripten-libressl "Spike only (never published): Emscripten build (LibreSSL 4.3.2 inside)."
-    notices "$d" "LibreSSL 4.3.2" "$LIBRE_LIC" "$EM_LIC"
+    pj "$PREV/npm/emscripten" "$d" aprv-spike-emscripten-libressl "Spike only (never published): Emscripten build (LibreSSL 4.4.1 inside)."
+    notices "$d" "LibreSSL 4.4.1" "$LIBRE_LIC" "$EM_LIC"
   fi
 done
 # 3. Component (OpenSSL through the WASI 0.2 adapter), jco 1.35.0 output,

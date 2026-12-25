@@ -9,7 +9,7 @@
 #                   sha256 b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4
 #                   (computed here on first download; the release publishes
 #                   no checksum file, so this is trust on first use)
-#   OpenSSL 4.0.2 and LibreSSL 4.3.2: the tarballs and hashes of build-libs.sh.
+#   OpenSSL 4.0.2 and LibreSSL 4.4.1: the tarballs and hashes of build-libs.sh.
 #
 # OpenSSL's options are the ones openssl-src 300.6.1 passes for its
 # "wasm32-wasi" target (no threads, sockets, asm, console UI or syslog, and
@@ -43,9 +43,9 @@ openssl)
   make install_dev >/dev/null
   ;;
 libressl)
-  V=4.3.2
+  V=4.4.1
   T="$SCRATCH/dl/libressl-$V.tar.gz"
-  check "$T" edf01aee24c65d69e6a9efcb9d44bcda682ff9d4f3bbbd95e794e1dfa90847b5
+  check "$T" 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
   rm -rf "$SCRATCH/src-wasm/libressl-$V"; tar -C "$SCRATCH/src-wasm" -xzf "$T"
   cmake -S "$SCRATCH/src-wasm/libressl-$V" -B "$SCRATCH/build-wasm-libressl-$V" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$WASI_SDK/share/cmake/wasi-sdk-p1.cmake" -DWASI_SDK_PREFIX="$WASI_SDK" \

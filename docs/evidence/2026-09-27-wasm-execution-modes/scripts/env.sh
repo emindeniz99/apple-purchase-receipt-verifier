@@ -15,7 +15,7 @@ NATIVENEW="$SCRATCH/asn1/run/new"                          # round 4's native ro
 # earlier rounds installed under $SCRATCH/rustup; a private CARGO_HOME.
 export RUSTUP_HOME="$SCRATCH/rustup" CARGO_HOME="$S/cargo-home" CARGO_TARGET_DIR="$S/target"
 export PATH="$RUSTUP_HOME/toolchains/1.98.1-x86_64-unknown-linux-gnu/bin:$PATH"
-WAMR_TAG=WAMR-2.4.5
+WAMR_TAG=WAMR-2.4.6
 WAMR_SRC="$SCRATCH/r8/wamr-git"        # round 8's clone, checked out at $WAMR_TAG
 LLVM_ROOT="$S/llvm18x"                 # llvm-18-dev, libzstd-dev, libxml2-dev, libpfm4-dev extracted, not installed (build-wamr.sh llvm)
 PY=python3                             # the harness (standard library only)

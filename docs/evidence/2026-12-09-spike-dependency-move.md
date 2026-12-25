@@ -297,6 +297,61 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-22 | 2026-10-01-pacific-tz-crates | `diff/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked, with a stand-in for `data/America_Los_Angeles.tzif`, which the repository does not carry |
 | 2026-12-22 | 2026-10-01-pacific-tz-crates | `sizes/tzdb-data/Cargo.toml` | tzdb_data | `=0.2.6` | `=0.2.7` | checked (host target only) |
 | 2026-12-22 | 2026-11-02-abi-0.2-enum-lift | `toy/Cargo.toml` | wit-bindgen | `=0.63.0` | `=0.64.1` | built and run (rustc 1.100.1, both profiles): `toy/run.mjs` prints the lines `toy/results.txt` records, as 0.63.0 rebuilt here does |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `enterprise/spring-boot/boot-jni/pom.xml` | org.springframework.boot:spring-boot-starter-parent | `4.2.0` | `4.2.1` | not built: needs the spike's own binding jar; the pom validates with the new parent (Maven) |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `enterprise/spring-boot/boot-uniffi/pom.xml` | org.springframework.boot:spring-boot-starter-parent | `4.2.0` | `4.2.1` | not built: needs the spike's own binding jar; the pom validates with the new parent (Maven) |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `enterprise/tomcat-jna-5.19.1/buildwar.sh` | kotlin-stdlib jar path (missed on 2026-12-09) | `2.2.20` | `2.5.0` | not run |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `javadoc-screenshot/package.json` | playwright-core | `^1.66.0` | `^1.66.1` | resolves (npm 10) |
+| 2026-12-25 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261214.1` | `^1.20261216.1` | resolves (npm 10) |
+| 2026-12-25 | 2026-09-26-aprv-server | `docker/Dockerfile` | rust base image (`-slim-trixie`) | `1.98.1` | `1.100.1` | not built: no Docker daemon; the tag exists on Docker Hub |
+| 2026-12-25 | 2026-09-26-security-substrate-bakeoff | `scripts/build-libs.sh` | LibreSSL (tarball and SHA-256) | `4.3.2` | `4.4.1` | built (x86_64 Linux, gcc); `security-openssl/` checked against it |
+| 2026-12-25 | 2026-09-26-security-substrate-bakeoff | `scripts/build-wasm-libs.sh` | LibreSSL (tarball and SHA-256) | `4.3.2` | `4.4.1` | not run |
+| 2026-12-25 | 2026-09-26-security-substrate-bakeoff | `scripts/all-variants.sh`, `scripts/build-variant.sh` | LibreSSL install path | `4.3.2` | `4.4.1` | not run |
+| 2026-12-25 | 2026-09-26-substrate-followup | `scripts/npm-pack.sh` | LibreSSL tarball path and notice | `4.3.2` | `4.4.1` | not run |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `component/guest/Cargo.toml.in` | wit-bindgen (missed on 2026-12-09) | `=0.62.0` | `=0.64.1` | checked for wasm32-wasip1 against the v0.6.0 core, both worlds |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/build-emscripten.sh`, `scripts/native-baseline.sh` | LibreSSL (SHA-256 and paths) | `4.3.2` | `4.4.1` | not run |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | Wasmtime CLI and WASI preview 1 adapter | `49.0.1` | `51.0.2` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wit-bindgen CLI | `0.62.0` | `0.64.1` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | binaryen | `version_132` | `version_134.a` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wabt | `1.0.37` | `1.0.42` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | Emscripten | `6.0.10` | `7.0.5` | the script ran to the end (download, SHA-256, unpack); no module built with this major |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | Firefox | `156.0.1` | `162.0.1` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | workerd (npm) | `1.20260926.1` | `1.20261216.1` | installed (npm 10); not run |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wrangler (npm) | `4.141.0` | `4.176.0` | installed (npm 10); not run |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | @bytecodealliance/jco (npm) | `1.35.0` | `1.43.0` | installed (npm 10); transpiles the canonical ABI guests (rows below) |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | @bytecodealliance/preview2-shim (npm) | `0.26.0` | `0.32.2` | installed (npm 10); supplied the WASI imports of the Node check in the canonical-abi-final row |
+| 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wasmtime (PyPI) | `==49.0.0` | `==51.0.0` | installed (pip); not run |
+| 2026-12-25 | 2026-09-27-python-runtime-final | `scripts/arm64-native.sh` | Rust toolchain it installs | `1.98.1` | `1.100.1` | not run: needs an ARM64 machine |
+| 2026-12-25 | 2026-09-27-python-runtime-options | `scripts/env.sh` | WAMR | `2.4.5` | `2.4.6` | tag and `wamrc` asset exist; not built here |
+| 2026-12-25 | 2026-09-27-python-runtime-options | `scripts/run.sh` | Wasmtime CLI path from the bake-off's `fetch-tools.sh` | `49.0.1` | `51.0.2` | not run |
+| 2026-12-25 | 2026-09-27-wasm-execution-modes | `scripts/env.sh` | WAMR | `2.4.5` | `2.4.6` | `wamr-host/` built with the classic and the fast interpreter; the JIT rows not built |
+| 2026-12-25 | 2026-09-29-canonical-abi-final | `guest/Cargo.toml.in` | wit-bindgen (missed on 2026-12-09) | `=0.62.0` | `=0.64.1` | built for wasm32-wasip1 against the v0.6.0 core (Rust 1.100.1); wasm-tools 1.259.0 still turns the result into a component |
+| 2026-12-25 | 2026-09-29-canonical-abi-final | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.35.0` | `1.43.0` | transpiles that guest with the script's options; on Node 22 the result verifies the public G5 receipt; `run-calls.mjs` not run |
+| 2026-12-25 | 2026-09-29-canonical-abi-spike | `guest/Cargo.toml.in` | wit-bindgen (missed on 2026-12-09) | `=0.62.0` | `=0.64.1` | built for wasm32-wasip1 against the v0.6.0 core (Rust 1.100.1) |
+| 2026-12-25 | 2026-09-29-canonical-abi-spike | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.35.0` | `1.43.0` | transpiles this guest with the script's options, `--minify` included; `run-calls.mjs` not run |
+| 2026-12-25 | 2026-10-06-graalvm21-utf8-length | `runner-probe-round1.yml`, `-round2.yml`, `-round3.yml` | actions/setup-java | `v6.0.1` | `v6.3.0` | not run: a parked workflow |
+| 2026-12-25 | 2026-10-13-openj9-derset-jit | `runj.sh`, `README.md` | junit-platform-launcher jar path (follows `java/pom.xml`) | `1.14.4` | `1.14.5` | not run |
+| 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh` | cargo-llvm-cov | `0.9.1` | `0.9.4` | installed with Rust 1.100.1; no coverage run |
+| 2026-12-25 | 2026-10-31-core-coverage-mutants | `install-tools.sh`, `coverage.sh` | Rust toolchain (follows `rust/rust-toolchain.toml`) | `1.99.1` | `1.100.1` | cargo-llvm-cov built with it; cargo-mutants not |
+| 2026-12-25 | 2026-10-31-cross-build-spike | `spike-cross-build.yml` | actions/setup-node | `v7.1.0` | `v7.2.0` | not run: a parked workflow |
+
+The 2026-12-25 round took releases published before 2026-12-18T08:30Z and
+covers the tools that scripts download, too. The guests were built with
+the v0.6.0 core's pure-Rust code, not the OpenSSL tree their spikes patch
+together. The round left these alone:
+
+- wasi-sdk 34, wasm-tools 1.259.0 and the OpenSSL tarballs, which move with
+  the pins of the released module.
+- Rust 1.98.1 in the `env.sh` files. They select the shared toolchain
+  `2026-09-26-substrate-followup/scripts/rust198.sh` installs, and that
+  script asks whether 1.98.1 works.
+- Versions a script reads facts about, and platformdirs 4.12.0, the floor
+  its spike tests.
+- Jars and Tomcat folders the reader supplies, and the commands in README
+  files, which name what was measured. A README changed only where it
+  describes a script that moved.
+
+The variant name `libressl432` and the version labels scripts print stay
+as measured, so a rerun's output names the old version there.
 
 ## Where this stops holding
 

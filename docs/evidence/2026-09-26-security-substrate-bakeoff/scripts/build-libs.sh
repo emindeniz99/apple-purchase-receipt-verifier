@@ -4,11 +4,11 @@
 #
 #   SCRATCH=... scripts/build-libs.sh openssl|openssl-asan|libressl
 #
-# Pins (checked 2026-09-26):
+# Pins (checked 2026-09-26; LibreSSL 2026-12-25):
 #   OpenSSL 4.0.2   https://github.com/openssl/openssl/releases/download/openssl-4.0.2/openssl-4.0.2.tar.gz
 #                   sha256 736b467530f916737b7031310ccb21d8218c6229e61e8e160cd1d3458cd543a8
-#   LibreSSL 4.3.2  https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.3.2.tar.gz
-#                   sha256 edf01aee24c65d69e6a9efcb9d44bcda682ff9d4f3bbbd95e794e1dfa90847b5
+#   LibreSSL 4.4.1  https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.1.tar.gz
+#                   sha256 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
 #                   (SHA256 file signed by A1EB 079B 8D3E B92B 4EBD 3139 663A F51B D5E4 D8D5,
 #                   libressl.asc from the same CDN directory)
 #
@@ -55,10 +55,10 @@ openssl-asan)
   make install_dev >/dev/null
   ;;
 libressl)
-  V=4.3.2
+  V=4.4.1
   T="$SCRATCH/dl/libressl-$V.tar.gz"
   [ -f "$T" ] || curl -fsSL -o "$T" "https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-$V.tar.gz"
-  check "$T" edf01aee24c65d69e6a9efcb9d44bcda682ff9d4f3bbbd95e794e1dfa90847b5
+  check "$T" 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
   rm -rf "$SCRATCH/src/libressl-$V"; tar -C "$SCRATCH/src" -xzf "$T"
   cmake -S "$SCRATCH/src/libressl-$V" -B "$SCRATCH/build-libressl-$V" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
