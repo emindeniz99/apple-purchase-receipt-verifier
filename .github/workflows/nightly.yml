@@ -373,7 +373,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.host == 'python'
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           python-version: "3.13"
           enable-cache: false
       - name: python
@@ -449,7 +449,7 @@ jobs:
         if: matrix.host == 'swift'
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/w" -v "$G1:/g1:ro" -w /w \
-            swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e \
+            swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6 \
             sh -euc 'apt-get update -qq && apt-get install -y -qq python3 > /dev/null
                      OUT=/tmp/gate sh swift/scripts/gate.sh /g1 --pin'
 
@@ -470,7 +470,7 @@ jobs:
         run: |
           APRV_COMPONENT="$G1/aprv.component.wasm" OUT="$RUNNER_TEMP/out" \
             CALLS="$G1/calls" ROWS="$G1/rows" sh rust/server/scripts/check-component.sh
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         if: matrix.host == 'server-php'
         with:
           php-version: "8.4"

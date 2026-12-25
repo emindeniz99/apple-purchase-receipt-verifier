@@ -47,7 +47,7 @@ Options (`scripts/run.sh`): `cranelift` (the default), `cranelift-none`,
 `winch-baseline` are precompiled for the baseline x86-64 target and loaded
 from `.cwasm`; `pulley-cwasm` is `pulley64` loaded from `.cwasm`;
 `cranelift-serial` is Cranelift at start with parallel compilation off.
-`cross` needs the Wasmtime 49.0.1 CLI that
+`cross` needs the Wasmtime 51.0.2 CLI that
 `../2026-09-26-wasm-architecture-bakeoff/scripts/fetch-tools.sh` puts in
 `$SCRATCH/tools`.
 

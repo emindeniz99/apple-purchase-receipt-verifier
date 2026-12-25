@@ -197,7 +197,7 @@ jobs:
       - run: .github/scripts/place-module.sh "$RUNNER_TEMP/aprv" python
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.15"
+          version: "0.14.0"
           python-version: "3.13"
           enable-cache: false
       - run: uv sync --locked
@@ -255,7 +255,7 @@ jobs:
           name: aprv-server-x86_64-unknown-linux-musl
           path: ${{ runner.temp }}/aprv-bin
       - run: chmod +x "$RUNNER_TEMP/aprv-bin/aprv-x86_64-unknown-linux-musl"
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           extensions: json, curl, posix
@@ -305,7 +305,7 @@ jobs:
     needs: module
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    container: swift:6.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    container: swift:6.3@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

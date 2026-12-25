@@ -14,8 +14,8 @@ for v in "$@"; do
     ossl402)       OPENSSL_DIR="$SCRATCH/inst/openssl-4.0.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate ;;
     ossl402pre)    OPENSSL_DIR="$SCRATCH/inst/openssl-4.0.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate,substrate-prescan ;;
     ossl402a1)     OPENSSL_DIR="$SCRATCH/inst/openssl-4.0.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate,substrate-a1 ;;
-    libressl432)   OPENSSL_DIR="$SCRATCH/inst/libressl-4.3.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate ;;
-    libressl432a1) OPENSSL_DIR="$SCRATCH/inst/libressl-4.3.2" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate,substrate-a1 ;;
+    libressl432)   OPENSSL_DIR="$SCRATCH/inst/libressl-4.4.1" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate ;;
+    libressl432a1) OPENSSL_DIR="$SCRATCH/inst/libressl-4.4.1" OPENSSL_STATIC=1 "$SPIKE/scripts/build-variant.sh" "$v" substrate,substrate-a1 ;;
     awslc)         "$SPIKE/scripts/build-variant.sh" "$v" substrate-aws-lc ;;
     awslca1)       "$SPIKE/scripts/build-variant.sh" "$v" substrate-aws-lc,substrate-a1 ;;
     ossl36v)       "$SPIKE/scripts/build-variant.sh" "$v" substrate-vendored ;;

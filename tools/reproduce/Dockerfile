@@ -16,9 +16,9 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git make perl xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
-# rustup 1.29.3; the hash is the one static.rust-lang.org publishes beside it.
-ARG RUSTUP_VERSION=1.29.3
-ARG RUSTUP_SHA256=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55
+# rustup 1.29.4; the hash is the one static.rust-lang.org publishes beside it.
+ARG RUSTUP_VERSION=1.29.4
+ARG RUSTUP_SHA256=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
 RUN curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
  && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \

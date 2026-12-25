@@ -17,7 +17,7 @@ rt() { case $1 in node) echo node ;; deno) echo "$DENO run --allow-read --allow-
 case "$1" in
 setup)
   mkdir -p "$J"; echo '{"name":"r13-jco","private":true,"type":"module"}' > "$J/package.json"
-  npm --prefix "$J" install --no-audit --no-fund @bytecodealliance/jco@1.35.0 ;;
+  npm --prefix "$J" install --no-audit --no-fund @bytecodealliance/jco@1.43.0 ;;
 transpile)
   echo "# jco $(npx --prefix "$J" jco --version) transpile $(basename "$COMP") --name aprv --instantiation async, $(date -u +%F)"
   rm -rf "${J:?}/out"

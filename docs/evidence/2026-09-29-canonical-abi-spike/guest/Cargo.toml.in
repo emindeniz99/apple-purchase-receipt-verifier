@@ -1,3 +1,4 @@
+# Dependencies moved to current releases on 2026-12-25; docs/evidence/2026-12-09-spike-dependency-move.md lists the versions the spike measured.
 # Spike only (2026-09-29, round 12). aprv.wasm with the canonical ABI
 # (Component Model) as its export ABI: the same core as ABI v1 (the
 # round-4 no-asn1 template tree, OpenSSL 4.0.2, CMS path, core 0.6.0),
@@ -17,7 +18,7 @@ path = "src/lib.rs"
 [dependencies]
 aprv = { package = "apple-purchase-receipt-verifier", path = "@TREE@/rust", features = ["endpoint"] }
 # Only the generator macro and cabi_realloc: no async runtime, no bitflags.
-wit-bindgen = { version = "=0.62.0", default-features = false, features = ["macros", "realloc"] }
+wit-bindgen = { version = "=0.64.1", default-features = false, features = ["macros", "realloc"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "allow", check-cfg = ['cfg(aprv_host_clock)'] }

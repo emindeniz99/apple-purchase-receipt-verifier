@@ -50,9 +50,9 @@ cross)
     out=$(APRV_TARGET="$t" "$PY" "$RO/py/precompile.py" "$MOD" "$S/cross/py-$t.cwasm" 2>&1 || true)
     echo "wasmtime-py 49.0.0, target $t: $(echo "$out" | grep -m1 -oE 'Support for this target (is|was) disabled|target .* does not match the host|"cwasm_bytes": [0-9]+')$(echo "$out" | grep -q '^Aborted' && echo ' (the process aborted: a Rust panic, not a Python exception)')"
   done
-  # 2. The Wasmtime CLI of the same major (49.0.1, x86-64 Linux release asset),
+  # 2. The Wasmtime CLI of the same major (51.0.2, x86-64 Linux release asset),
   #    with -C collector=drc to match wasmtime-py's default engine.
-  WT="$SCRATCH/tools/wasmtime-v49.0.1-x86_64-linux/wasmtime"
+  WT="$SCRATCH/tools/wasmtime-v51.0.2-x86_64-linux/wasmtime"
   echo "CLI: $("$WT" --version)"
   for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
     for c in cranelift winch; do

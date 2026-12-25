@@ -6,7 +6,7 @@ Nothing here is built by CI.
 
 | File | Question it answered |
 |---|---|
-| `install-tools.sh` | Installs cargo-llvm-cov 0.9.1 and cargo-mutants 27.1.0 from crates.io with the pinned 1.99.1 toolchain, plus `llvm-tools-preview`. |
+| `install-tools.sh` | Installs cargo-llvm-cov 0.9.4 and cargo-mutants 27.1.0 from crates.io with the pinned 1.100.1 toolchain, plus `llvm-tools-preview`. |
 | `coverage.sh` | Line, region and branch coverage of `rust/src` and `rust/openssl/src` under both crates' test suites; writes the summary, the JSON export, a text report and HTML to `$SCRATCH`. |
 | `uncovered.py` | Every code region no copy of the code ever ran and every branch side never taken, per file, from the JSON export (counts summed over monomorphised copies and over the two builds of `aprv-openssl`). |
 | `mutants.sh` | cargo-mutants over the security-critical files (`scoped`) or the rest of the two crates (`rest`), every mutant tested by both crates' suites. |

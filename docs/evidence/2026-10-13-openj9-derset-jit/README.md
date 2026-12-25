@@ -31,7 +31,7 @@ mvn -o -q -f "$REPO/java/pom.xml" dependency:build-classpath \
 E="$REPO/docs/evidence/2026-10-13-openj9-derset-jit"
 mkdir -p "$SCRATCH/scripts" "$SCRATCH/launcher" "$SCRATCH/dumps"
 cp "$E"/*.sh "$SCRATCH/scripts/"
-CP="$REPO/java/target/test-classes:$REPO/java/target/classes:$(cat "$SCRATCH/cp.txt"):$HOME/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.4/junit-platform-launcher-1.14.4.jar"
+CP="$REPO/java/target/test-classes:$REPO/java/target/classes:$(cat "$SCRATCH/cp.txt"):$HOME/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.5/junit-platform-launcher-1.14.5.jar"
 javac --release 8 -cp "$CP" -d "$SCRATCH/launcher" "$E/OrderedRun.java" "$E/Diag.java"
 
 J="$SCRATCH/jdk21/jdk-21.0.12.15/bin/java"

@@ -13,7 +13,7 @@ J="$S/jco"
 case "$1" in
 setup)
   mkdir -p "$J"; echo '{"name":"r12-jco","private":true,"type":"module"}' > "$J/package.json"
-  npm --prefix "$J" install --no-audit --no-fund @bytecodealliance/jco@1.35.0 ;;
+  npm --prefix "$J" install --no-audit --no-fund @bytecodealliance/jco@1.43.0 ;;
 transpile)
   echo "# jco $(npx --prefix "$J" jco --version) transpile $(basename "$COMPC") --name aprv --instantiation async, $(date -u +%F)"
   for o in out out-min; do
