@@ -272,18 +272,12 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Override.** 11.0.4 through 11.0.13 keep the same ESM entry point;
-  their engines drop Node 18 only. `package.json` pins it with
-  `"minimatch": "11.0.13"` in `overrides` (moved from 11.0.12 on
-  2026-12-22, past the cooldown, with the same engines, exports and
-  dependencies). `jco transpile` of one component gave byte-identical
-  `src/generated/` before and after (2026-11-03, at 11.0.5), and `npm audit`
-  reports 0 vulnerabilities (2026-11-20, at 11.0.8).
-
-Remove the override when jco-std depends on `minimatch` 11.0.1 or later.
-jco-std 0.12.2 (2026-12-17) pins `minimatch` 11.0.10, and jco 1.43.0
-accepts it (`^0.12.0`): the override can go once 0.12.2 is past the
-cooldown, on 2026-12-24.
+- **Fixed upstream.** `package.json` overrode `minimatch` until jco-std
+  0.12.2 (2026-12-17), which pins 11.0.10 itself; jco 1.43.0 accepts it
+  (`^0.12.0`). The override, its watcher entry and its test expectation
+  went on 2026-12-25. 11.0.10 is outside all three ranges npm's advisory
+  endpoint lists (`<11.0.1`, `>=11.0.0 <=11.0.6`, and `<=11.0.7` for
+  GHSA-c859-jr93-m5j4), and `npm audit` reports 0 vulnerabilities.
 
 ## `tar` alert (Dependabot, 2026-12-01)
 
@@ -293,7 +287,7 @@ targets that leave the extraction directory (GHSA-mhqm-9wj8-w7r4,
 GHSA-hqgx-p3r3-2cfg and others), PAX headers that two readers frame
 differently (GHSA-qv2w-fc3h-pm27, GHSA-mpg7-vg3p-wc3m), and extraction
 that deadlocks or runs out of memory (GHSA-98v3-7xjr-fg83, and
-GHSA-7c32-79xj-j3jp, fixed in 8.0.2). It comes in as
+GHSA-7c32-79xj-j3jp, fixed in 8.0.2). It came in as
 `@bytecodealliance/jco` → `componentize-js` → `weval@0.5.1` → `tar@^7.5.19`,
 and weval 0.5.1 was the latest on 2026-12-02, so Dependabot's security
 update could not apply (`security_update_not_possible`).
@@ -301,31 +295,20 @@ update could not apply (`security_update_not_possible`).
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** weval unpacks its own download, and
   `jco transpile` loads neither weval nor tar (the module-load trace above).
-- **Override.** `package.json` pins `"tar": "8.0.4"` in `overrides`, two
-  days after its release, under the security exception to the cooldown
-  (SECURITY.md). `npm ci --ignore-scripts` installs, jco reports its
-  version, and npm's advisory endpoint lists nothing for the lock
-  (2026-12-02). weval asks for 7.x and never ran against 8 here. The
-  pin moved to 8.1.0 on 2026-12-09, to 8.1.5 on 2026-12-15, to 8.1.7
-  on 2026-12-18 and to 8.1.8 on 2026-12-22, each past the cooldown; all
-  keep 8.0.4's engines, exports and empty dependency list.
+- **Fixed upstream.** `package.json` overrode `tar`, last to 8.1.8, until
+  weval 0.5.2 (2026-12-17), which unpacks with `@napi-rs/tar` and no
+  longer depends on `tar`. weval was the only package in the lock that
+  asked for it, so `npm ls tar` is empty. The override, its watcher entry
+  and its test expectation went on 2026-12-25. npm's advisory endpoint and
+  OSV list nothing for `@napi-rs/tar` 1.1.3.
 
-Remove the override when weval's own range resolves to `tar` 8.0.4 or
-later and no advisory covers the resolved version. 8.0.4 is the floor
-because of a nineteenth advisory: GHSA-5mp5-f8vr-fwgg (low; an oversized
-PAX header is silently ignored, so two readers see different entries)
-affects `<= 8.0.3` and is fixed in 8.0.4. node-tar published it on its
-own advisories page on 2026-11-30, and on 2026-12-02 neither npm's
-endpoint nor OSV listed it, so both report 8.0.2 and 8.0.3 as clean.
-Read node-tar's advisories page as well as npm's endpoint before
-removing the override. weval 0.5.2 (2026-12-17) no longer depends on
-`tar` at all (it unpacks with `@napi-rs/tar`), and it is the only
-package in the lock that asks for `tar`: once 0.5.2 is past the cooldown,
-on 2026-12-24, the lock drops `tar` and the override goes with it.
-Removing an override here also takes its line
-out of `OTHER_PINS` and the fetchers in `tools/toolchain-watch.mjs` and
-out of the pin list in `tools/test/toolchain-watch.test.mjs`, which read
-every pin and fail on a missing one.
+`jco transpile` of the v0.14.0 component gave byte-identical
+`src/generated/` with and without the two overrides (2026-12-25).
+
+If an advisory needs an override here again, add its line to `OTHER_PINS`
+and the fetchers in `tools/toolchain-watch.mjs` and to the pin list in
+`tools/test/toolchain-watch.test.mjs`, and take all three out with it:
+they read every pin and fail on a missing one.
 
 The Cloudflare Worker example had the same shape: `wrangler` →
 `miniflare` pinned `ws@8.21.0` exactly, which GHSA-37g9-w4hg-h9qr (fixed
@@ -333,7 +316,8 @@ in 8.23.0) covers, through miniflare 5.20261129.0-beta, so its
 `package.json` overrode `ws`. miniflare 5.20261201.0-beta, which wrangler
 4.171.0 resolves, pins `ws` 8.23.1 itself, and the override, its watcher
 entry and its test expectation went on 2026-12-15. The `sharp` override
-stays: that miniflare still pins `sharp` 0.35.5.
+stays: miniflare 5.20261216.0, which wrangler 4.176.0 resolves, still pins
+`sharp` 0.35.5.
 
 ## Phase 7
 
