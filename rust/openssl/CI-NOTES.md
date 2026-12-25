@@ -36,8 +36,7 @@ here; the workflow files belong to the integration of this branch.
 
 ## `rust-ffi` (Linux, macOS, Windows)
 
-7. `rust/ffi` is its own workspace now (an empty `[workspace]` table), with
-   the same `[patch.crates-io]`; its lock was regenerated. The Windows leg
+7. `rust/ffi` is a member of the `rust/` workspace. The Windows leg
    builds OpenSSL with MSVC through openssl-src, which needs Perl
    (Strawberry Perl is on the image) and, for the assembly, NASM; neither
    Windows nor macOS was run here.
@@ -69,14 +68,11 @@ here; the workflow files belong to the integration of this branch.
 
 ## Release (`release.yml`, `release-please.yml`)
 
-11. **Blocker for crates.io.** A crates.io user does not get the
-    workspace's openssl-sys patch, so the published core's default
-    `vendored` feature pulls openssl-src 300.x (OpenSSL 3), which
-    `aprv-openssl`'s build script refuses. Until openssl-sys accepts
-    openssl-src 400.x, a registry build works only with
-    `OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<OpenSSL 4>`, and
-    `post-publish-smoke.yml`'s `crates` job fails as written. This needs a
-    decision before a release carries the migration.
+11. **crates.io is no longer blocked.** openssl-sys 0.9.119 builds
+    openssl-src 400.x, so the published core's default `vendored` feature
+    builds OpenSSL 4 for a registry user too, and `aprv-openssl`'s own
+    `openssl-src = "~400.0.3"` keeps that build on 4.0.x. The owner
+    decides when to publish (`BOOTSTRAP.md`).
 12. `publish-crates` must publish `aprv-openssl` (`rust/openssl`) before
     the core, which now requires it at the same version. crates.io trusted
     publishing is configured per crate, and a new crate cannot be created
@@ -90,18 +86,12 @@ here; the workflow files belong to the integration of this branch.
 
 ## Dependabot
 
-14. `rust/vendor/openssl-sys` is a patched copy of openssl-sys 0.9.118. A
-    Dependabot bump of `openssl-sys` past 0.9.118 leaves the patch unused
-    and brings back openssl-src 300.x, which the build refuses. Ignore
-    `openssl-sys` (and keep `openssl-src` on 400.x) in the three cargo
-    ecosystems; move it with `rust/vendor/refresh-openssl-sys.sh`, which
-    downloads the release, checks its SHA-256 and changes the one line.
-    A bump of the `openssl` crate does the same when its own openssl-sys
-    floor passes the copy: openssl 0.10.82 needs openssl-sys 0.9.118, and
-    Dependabot's #561 resolved that from crates.io, put the copy under
-    `[[patch.unused]]` and failed every rust leg on OpenSSL 3.6. Refresh
-    the copy first, then `cargo update -p openssl-sys` points the lock
-    back at it.
+14. `openssl` and `openssl-sys` move together, as ordinary Dependabot
+    bumps. `openssl-src` stays on 400.0.x (OpenSSL 4.0): Dependabot
+    ignores its majors and `>= 400.1.0` in `/rust` and `/rust/fuzz`, and
+    `openssl/Cargo.toml` requires `~400.0.3`, which binds a build without
+    our lockfile as well. OpenSSL 4.1 changes all of them and
+    `tools/wasm-toolchain.sh` in one pull request.
 15. `aprv-openssl` imports `ForeignType` and `ForeignTypeRef` from
     foreign-types 0.3 to reach the raw pointers behind the openssl crate's
     `X509` and CMS types. Those types implement the traits of the
@@ -114,8 +104,8 @@ here; the workflow files belong to the integration of this branch.
 ## `changes` filter
 
 15. Nothing to do: `.github/scripts/changed-areas.sh` maps every `rust/*`
-    path to the `rust` area, which covers `rust/openssl/`, `rust/vendor/`
-    and `rust/.cargo/`.
+    path to the `rust` area, which covers `rust/openssl/` and
+    `rust/.cargo/`.
 
 ## wasm32-wasip1 (lane A2)
 

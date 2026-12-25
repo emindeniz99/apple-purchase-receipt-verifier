@@ -83,7 +83,9 @@ On `main`:
     skipped with that reason in the workflow); the README documents the
     `OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<OpenSSL 4>` path for a source build.
     The upstream request is the owner's item. Confirmed 2026-09-30; the
-    owner opened rust-openssl#2692 (R19).
+    owner opened rust-openssl#2692 (R19). 2026-12-25: `openssl-sys`
+    0.9.119 accepts it and the patched copy is gone; both jobs stay
+    skipped until the owner sets `APRV_PUBLISH_CRATES`.
   - OD-04: `check-one-implementation.mjs` gets a per-file allowlist;
     .NET's `X509Certificate2?` on the public 0.7 API and Go's
     `crypto/x509` in its three configuration files are listed with a
@@ -273,7 +275,8 @@ On `main`:
   one-line `[patch.crates-io]` on a vendored `openssl-sys` manifest; the
   crates publish waits for upstream to widen its requirement (owner
   action: ask or send the change to rust-openssl), which R19 allows
-  since nothing needs the crate on crates.io for 0.8.0.
+  since nothing needs the crate on crates.io for 0.8.0. (2026-12-25:
+  `openssl-sys` 0.9.119 widened it; the patch and the copy are gone.)
 - Lane A1 (core): **behaviours that changed with OpenSSL**, all recorded
   in the evidence note and to be moved into R20 at integration; none
   turns a refused Apple-signed input into a verified one, and the five

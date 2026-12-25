@@ -13,7 +13,7 @@ categories = ["cryptography", "authentication"]
 # and Cargo.lock (cargo always packs it; a consumer's build ignores it). The
 # tests read ../../fixtures, which a registry consumer does not have, and
 # RELEASE.md describes release wiring rather than the crate.
-exclude = ["tests/**", "examples/bench.rs", "fuzz/**", "ffi/**", "openssl/**", "bindings/**", "server/**", "vendor/**", "RELEASE.md", "rustfmt.toml", "rust-toolchain.toml", "deny.toml", ".cargo/**"]
+exclude = ["tests/**", "examples/bench.rs", "fuzz/**", "ffi/**", "openssl/**", "bindings/**", "server/**", "RELEASE.md", "rustfmt.toml", "rust-toolchain.toml", "deny.toml", ".cargo/**"]
 
 [lib]
 name = "apple_purchase_receipt_verifier"
@@ -77,7 +77,7 @@ libtest-mimic = "0.8.2"
 hex = "0.4.3"
 # The tests mint their own certificates, keys and signatures, and hash
 # fixtures, with the same OpenSSL the adapter links.
-openssl = "0.10.81"
+openssl = "0.10.83"
 serde = { version = "1", features = ["derive"] }
 
 # The conformance suite reports one line per shared case, so it runs its own
@@ -97,10 +97,9 @@ name = "bench"
 # core, its OpenSSL adapter, the binding-neutral model (aprv-surface), its
 # JSON (aprv-wire), the canonical-ABI guest built as aprv.wasm (aprv-abi)
 # and the C ABI. `fuzz/` stays outside, because it builds on nightly, with
-# its own lockfile and the same patch below. `server/` (aprv-server) runs
-# aprv.wasm through Wasmtime and depends on no crate here; it keeps its
-# own lockfile, so Wasmtime's graph stays out of this one. `vendor/` is
-# the patched openssl-sys. `bindings/abi/tests/` is the ABI test host, a
+# its own lockfile. `server/` (aprv-server) runs aprv.wasm through Wasmtime
+# and depends on no crate here; it keeps its own lockfile, so Wasmtime's
+# graph stays out of this one. `bindings/abi/tests/` is the ABI test host, a
 # package of its own for the same reason as the server. The root package is
 # a member by being the root: listing "." among the members as well made it
 # an ancestor member that overrode `exclude`, so an excluded crate without a
@@ -114,7 +113,7 @@ members = [
     "ffi",
     # "server",
 ]
-exclude = ["fuzz", "vendor", "server", "bindings/abi/tests"]
+exclude = ["fuzz", "server", "bindings/abi/tests"]
 resolver = "2"
 
 # aprv.wasm (bindings/abi/build.sh builds it with `--profile wasm`): a
@@ -135,12 +134,3 @@ panic = "abort"
 # Every hand-rolled host's "env 2, 255, 2^32-1 traps" test fails without it.
 [profile.wasm.package.aprv-abi]
 debug-assertions = true
-
-# openssl-sys 0.9.118 takes only openssl-src 300.x (OpenSSL 3.x). This copy
-# differs from the crates.io release in one manifest line, which lets its
-# `vendored` feature build OpenSSL 4.0.4 from openssl-src 400.0.3+4.0.4;
-# vendor/refresh-openssl-sys.sh rebuilds it from the release and checks
-# that. A patch applies only inside this workspace: a crates.io user of the
-# core gets openssl-src 300.x until openssl-sys widens its requirement.
-[patch.crates-io]
-openssl-sys = { path = "vendor/openssl-sys" }

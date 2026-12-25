@@ -1637,11 +1637,10 @@ jobs:
         working-directory: ruby
         run: gem push apple-purchase-receipt-verifier-*.gem
 
-  # Held (OD-03 in docs/rust-core/STATUS.md): the core is not on
-  # crates.io, and waits until openssl-sys accepts openssl-src 400.x. A registry build
-  # of this tree would pull openssl-src 300.x (OpenSSL 3), which
-  # aprv-openssl's build script refuses, and aprv-openssl itself is not on
-  # crates.io yet. The job runs again once the owner sets the repository
+  # Held (OD-03 in docs/rust-core/STATUS.md): neither the core nor
+  # aprv-openssl is on crates.io. openssl-sys no longer blocks it (0.9.119
+  # builds OpenSSL 4 from openssl-src 400.x); when to start is the owner's
+  # decision. The job runs again once the owner sets the repository
   # variable APRV_PUBLISH_CRATES to true; before that, it must learn to
   # publish rust/openssl first, at the same version, and aprv-openssl needs
   # its one manual bootstrap publish (BOOTSTRAP.md, crates.io). The smoke

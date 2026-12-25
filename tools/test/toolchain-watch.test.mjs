@@ -48,7 +48,6 @@ test('reads every other pin from the files that hold it', () => {
     'cbindgen', 'spectral-cli', 'Gradle', 'rustup', 'symfony/process', 'schemathesis', 'zizmor', 'ty',
     'cargo-deny', 'cargo-fuzz', 'cargo-cyclonedx', 'Maven', 'build', 'setuptools', 'Spring Boot', 'bun',
     'deno', 'workerd', 'sharp', 'uv', 'age', 'palantir-java-format',
-    'openssl-sys',
   ]);
   for (const version of Object.values(others)) assert.match(version, /^\d+(\.\d+)+$/);
   const cbindgen = OTHER_PINS[0];
@@ -89,9 +88,6 @@ test('reads the pins whose shape a regex could misread', () => {
   assert.throws(() => readPin(boot('4.1.2', ', boot-4.1.1'), pin('Spring Boot')), /pins Spring Boot at 4\.1\.2 and 4\.1\.1/);
   // A consumer matrix that lost its Boot version is not a quiet pass.
   assert.throws(() => readPin(boot('4.1.1', ''), pin('Spring Boot')), /runs Spring Boot 2 times and names its version 1 times/);
-  // openssl-sys: the package's own version, not a dependency's.
-  const manifest = '[package]\nname = "openssl-sys"\nversion = "0.9.117"\n\n[dependencies.libc]\nversion = "0.2"\n';
-  assert.equal(readPin(manifest, pin('openssl-sys')), '0.9.117');
   // age: the version and both places the URL names it must agree.
   const age = 'AGE_VERSION=v1.3.2\nAGE_URL=https://github.com/FiloSottile/age/releases/download/v1.3.2/age-v1.3.2-linux-amd64.tar.gz\n';
   assert.equal(readPin(age, pin('age')), '1.3.2');
@@ -400,7 +396,6 @@ test('exit 1 names each pin behind with its file, and ignores what is too young 
       Maven: [[`${mavenMajor}.${mavenMinor + 1}.0`, 30], [`${mavenMajor}.${mavenMinor}.99`, 9], [others.Maven, 30]],
       'palantir-java-format': [['2.999.0', 8], [others['palantir-java-format'], 30]],
       uv: [['9.9.9', 20], [others.uv, 30]],
-      'openssl-sys': [['0.9.999', 8], [others['openssl-sys'], 30]],
       workerd: [['1.29991231.1', 1], [others.workerd, 30]],
     },
     moved: {
@@ -419,11 +414,9 @@ test('exit 1 names each pin behind with its file, and ignores what is too young 
   // uv names every workflow that runs setup-uv.
   const uvLine = lines.find((l) => l.includes(`: uv ${others.uv} -> 9.9.9 `));
   assert.ok(uvLine?.startsWith('.github/workflows/') && uvLine.includes('.github/workflows/ci.yml, '), r.out);
-  const sys = lines.find((l) => l.startsWith(`rust/vendor/openssl-sys/Cargo.toml: openssl-sys ${others['openssl-sys']} -> 0.9.999 `));
-  assert.match(sys ?? '', /\): if this release accepts openssl-src 400\.x .* crates\.io publishing may unblock/, r.out);
   assert.ok(lines.some((l) => l.startsWith(`${swift.files.join(', ')}: swift:${swift.tag} ${swift.digest.slice(0, 19)} -> ${D('9')} (pushed `)), r.out);
   assert.ok(lines.some((l) => l.includes(`ghcr.io/astral-sh/uv:${uv.tag}`) && l.endsWith('(age unknown: the registry gives no push time)')), r.out);
-  assert.equal(lines.length, 8, r.out);
+  assert.equal(lines.length, 7, r.out);
   assert.doesNotMatch(r.out, /: (OpenSSL|spectral-cli|Gradle|symfony\/process|workerd) |eclipse-temurin|rustup/);
 });
 

@@ -16,8 +16,8 @@ Delete a line in the commit that ships it.
    enforce branch protection for admins, bootstrap RubyGems, NuGet and
    Docker Hub, submit the repository to Packagist, and settle the Maven
    Central release count and the Java 8 CI distribution (BOOTSTRAP.md has
-   each). The crate is not published to crates.io until `openssl-sys`
-   accepts OpenSSL 4;
+   each). The crate is not on crates.io; `openssl-sys` no longer blocks
+   it, and the owner decides when to publish (BOOTSTRAP.md);
    the `-wasm` Maven artifact is held until the owner flips
    `APRV_PUBLISH_JAVA_WASM` (item 11).
 
@@ -31,6 +31,9 @@ are in docs/rust-core/DECISIONS.md where they are architectural.
    [rust-openssl#2692](https://github.com/rust-openssl/rust-openssl/pull/2692),
    an opt-in `vendored-4` feature; its CI results are in
    docs/evidence/2026-09-30-rust-openssl-vendored-4-upstream.md (R19).
+   Since 2026-12-19 the condition is met: `openssl-sys` 0.9.119 builds
+   OpenSSL 4 with its plain `vendored` feature, and the workspace's patched
+   copy is gone. The publish now waits for the owner alone (BOOTSTRAP.md).
 2. **Parity corpus.** A release asset of this repository, tag
    `corpus-2026-09-29`, pinned in git by `fixtures/corpus.json`, which
    #200 introduced (merged 2026-09-30); the repository variables are no
@@ -302,6 +305,10 @@ commit that ships it.
   `openssl-src` 401.x, which the native build needs. The core moved to
   4.0.4. Looked at again on 2026-12-09: still no `openssl-src` 401.x (the
   newest is 400.0.3+4.0.4), and the three prerequisites are still open.
+  Later that day `openssl-src` 400.1.0 shipped with OpenSSL 4.1.0 (not
+  4.1.1), and `openssl-sys` 0.9.119 accepts it, so
+  `rust/openssl/Cargo.toml` requires `~400.0.3`: a build without our
+  lockfile stays on 4.0.x too. The move to 4.1 changes that line.
 - **Endpoint result API, base64 fast path and input caps: done ✅**
   (2026-09-22, #114 to #133; the 0.6 endpoint result object this added is
   gone in 0.7, which returns the response JSON). Every port decodes canonical base64

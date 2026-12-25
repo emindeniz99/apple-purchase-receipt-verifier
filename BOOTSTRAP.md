@@ -102,31 +102,33 @@ gem only in dashes, underscores or case, so publishing the dashed name may make
 the underscored one unclaimable. Confirm that at bootstrap; do not publish an
 empty stub gem for it.
 
-## crates.io — not yet published, until `openssl-sys` accepts OpenSSL 4
+## crates.io — not yet published, the owner decides when
 
-The 0.8 core runs on OpenSSL 4 through `aprv-openssl`, and the workspace
-builds it with a one-line `[patch.crates-io]` of `openssl-sys`, because
-`openssl-sys` 0.9.118 does not accept `openssl-src` 400.x. A patch applies
-only inside this workspace: a crates.io build of the crate would get
-OpenSSL 3, which `aprv-openssl`'s build script refuses. So neither crate
-has ever been published to crates.io (no version exists there, 0.7
-included), and `publish-crates`, the crates smoke in `ci.yml` and
-the `crates` leg of `post-publish-smoke.yml` are skipped unless the
-repository variable `APRV_PUBLISH_CRATES` is `true`.
+Neither `aprv-openssl` nor the core has ever been published to crates.io (no
+version exists there, 0.7 included). `publish-crates`, the crates smoke in
+`ci.yml` and the `crates` leg of `post-publish-smoke.yml` are skipped unless
+the repository variable `APRV_PUBLISH_CRATES` is `true`.
 
-1. Done 2026-09-30: the owner opened
-   [rust-openssl#2692](https://github.com/rust-openssl/rust-openssl/pull/2692),
-   which adds an opt-in `vendored-4` feature to `openssl-sys` (OpenSSL 4
-   from `openssl-src` 400.x; `vendored` unchanged). On the fork's CI all
-   six new legs pass, and the seven red jobs fail on unchanged master too
-   (docs/evidence/2026-09-30-rust-openssl-vendored-4-upstream.md).
-   Upstream reviews, merges and releases it.
-2. Once a release of `openssl-sys` carries the feature, drop the
-   workspace patch, publish `aprv-openssl` first and the core after it,
-   and set `APRV_PUBLISH_CRATES` to `true` in the repository's variables.
+`openssl-sys` no longer blocks the publish. Up to 0.9.118 it built only
+`openssl-src` 300.x (OpenSSL 3), which `aprv-openssl`'s build script refuses,
+so the workspace carried a patched copy that a crates.io build would not have
+seen. `openssl-sys` 0.9.119 (2026-12-19) builds `openssl-src` 400.x with its
+plain `vendored` feature, so the patch is gone and a build outside this
+workspace gets the same OpenSSL. The owner's
+[rust-openssl#2692](https://github.com/rust-openssl/rust-openssl/pull/2692),
+an opt-in `vendored-4` feature, is no longer needed for this.
 
-Until then a Rust user builds from source with a prebuilt OpenSSL 4
-(`OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<OpenSSL 4>`, `rust/openssl/README.md`).
+`openssl-sys` 0.9.119 also accepts `openssl-src` 400.1.x, OpenSSL 4.1, which
+the core is not tested on. `aprv-openssl` therefore requires `openssl-src`
+`~400.0.3` itself, and a consumer without our lockfile stays on OpenSSL 4.0.x
+(`rust/openssl/README.md`, "Build inputs").
+
+What is left, when the owner decides to publish:
+
+1. Teach `publish-crates` in `release.yml` to publish `rust/openssl` before
+   the core, at the same version; it publishes the core alone today.
+2. Publish both crates once by hand, `aprv-openssl` first (below).
+3. Set `APRV_PUBLISH_CRATES` to `true` in the repository's variables.
 
 The bootstrap itself, whenever publishing resumes: trusted publishing is
 configured on the crate's own settings page, so the crate has to exist
@@ -134,17 +136,19 @@ first — the same chicken-and-egg npm has.
 
 1. From a clean checkout, with `git status` clean and `HEAD` pushed
    (`cargo publish` packs the working tree, not a commit), publish the current
-   version with a scoped API token:
+   version with a scoped API token, the adapter first because the core
+   requires it at the same version:
 
    ```sh
    cd rust
+   cargo publish -p aprv-openssl --token <scoped crates.io token>
    cargo publish --token <scoped crates.io token>
    ```
 
    Publish at the version `version.txt` currently names, not the one
    release-please is about to propose, so the automated run has a free version
    to take.
-2. On crates.io → the crate's Settings → Trusted Publishing, add GitHub with
+2. On crates.io → each crate's Settings → Trusted Publishing, add GitHub with
    repository `emindeniz99/apple-purchase-receipt-verifier` and workflow
    `release.yml`. Then revoke the token from step 1.
 3. Merge the next release pull request and let `publish-crates` cut that

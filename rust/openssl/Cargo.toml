@@ -5,10 +5,8 @@
 # Wasm; the core calls it and keeps Apple's policy.
 #
 # Which OpenSSL is linked is openssl-sys's decision at build time:
-#   - by default, OpenSSL 4.0.4 built from source by openssl-src 400.x
-#     (the `vendored` feature; the workspace's [patch.crates-io] points
-#     openssl-sys at ../vendor/openssl-sys, whose one changed manifest
-#     line lets it take openssl-src 400.x; see README.md);
+#   - by default, OpenSSL 4.0.x built from source by openssl-src 400.0.x
+#     (the `vendored` feature; see [build-dependencies] below);
 #   - OPENSSL_NO_VENDOR=1 OPENSSL_DIR=<install> OPENSSL_STATIC=1 links a
 #     prebuilt OpenSSL instead, as the wasm32-wasip1 build must.
 [package]
@@ -27,7 +25,7 @@ exclude = ["tests/**", "CI-NOTES.md"]
 default = ["vendored"]
 # OpenSSL built from source by openssl-src. OPENSSL_NO_VENDOR=1 overrides it
 # at build time without changing features.
-vendored = ["openssl/vendored"]
+vendored = ["openssl/vendored", "dep:openssl-src"]
 # The tests' seams, `keys_used_during` and `full_decodes_during`, and the
 # recording behind them; and `Certificate::may_issue_certificates` with its
 # `X509_check_ca` call, which only tests ask. No shipped build turns it on;
@@ -35,10 +33,18 @@ vendored = ["openssl/vendored"]
 test-seams = []
 
 [dependencies]
-openssl = "0.10.81"
-openssl-sys = "0.9.117"
+openssl = "0.10.83"
+# 0.9.119 is the first release whose `vendored` feature builds OpenSSL 4.
+openssl-sys = "0.9.119"
 foreign-types = "0.3.2"
 libc = "0.2"
 
 [build-dependencies]
 cc = "1.2"
+# build.rs calls nothing in this crate: the entry bounds the one openssl-sys
+# builds. openssl-sys 0.9.119 asks for ^400.0.1, which without a lockfile
+# resolves to 400.1.x, OpenSSL 4.1, and this adapter is tested on 4.0.x
+# only (docs/rust-core/DECISIONS.md R21, open item 2). Cargo keeps one
+# 400.x in a graph, so this requirement holds a dependent's build to 4.0.x
+# as well. Move it together with tools/wasm-toolchain.sh.
+openssl-src = { version = "~400.0.3", optional = true }

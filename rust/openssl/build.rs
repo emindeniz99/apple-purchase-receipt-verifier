@@ -5,6 +5,11 @@
 //! the `cc` crate picks for it (`CC_<target>` and `CFLAGS_<target>` for
 //! wasm32-wasip1).
 
+// A dependency for its version bound alone (Cargo.toml says why): naming it
+// keeps cargo's unused-dependency lint quiet.
+#[cfg(feature = "vendored")]
+use openssl_src as _;
+
 fn main() {
     println!("cargo:rerun-if-changed=payload.c");
     println!("cargo:rerun-if-changed=envelope.c");
@@ -19,8 +24,8 @@ fn main() {
     if version.is_none_or(|version| version < 0x4000_0000) {
         println!(
             "cargo:warning=aprv-openssl needs OpenSSL 4.0 or later; openssl-sys found {}. \
-             Build with the `vendored` feature inside this repository's workspace, or set \
-             OPENSSL_DIR to an OpenSSL 4 installation.",
+             Build with the `vendored` feature, or set OPENSSL_DIR to an OpenSSL 4 \
+             installation.",
             std::env::var("DEP_OPENSSL_VERSION_NUMBER").unwrap_or_else(|_| "none".to_owned())
         );
         std::process::exit(1);

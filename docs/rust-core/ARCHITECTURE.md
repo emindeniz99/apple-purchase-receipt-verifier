@@ -879,10 +879,13 @@ exist, and the adapter never loads a config file or a default trust path
 ### 7.11 crates.io
 
 The core gets its first publish when something needs it (R19). The
-adapter crate publishes first. Until `openssl-sys` accepts `openssl-src`
-400.x, a crates.io user gets OpenSSL 3.x from the vendored feature or the
-system's OpenSSL, since our `[patch.crates-io]` applies only inside this
-workspace ([CMS everywhere §1][cms]).
+adapter crate publishes first. Since `openssl-sys` 0.9.119 (2026-12-19) the
+`vendored` feature builds `openssl-src` 400.x with no patch of ours, so a
+crates.io user gets the OpenSSL 4.0.x this repository tests;
+`aprv-openssl` requires `openssl-src` `~400.0.3`, because `openssl-sys`
+alone would also take 400.1.x (OpenSSL 4.1). With `OPENSSL_NO_VENDOR=1` the
+build links the caller's OpenSSL, 4.0 or later. The owner decides when to
+publish (BOOTSTRAP.md).
 
 ## 8. Documentation
 

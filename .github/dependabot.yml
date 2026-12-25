@@ -197,9 +197,8 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # The same openssl-sys, openssl-src and foreign-types pins as /rust,
-      # whose entry says why, the OpenSSL 4.1 hold included.
-      - dependency-name: openssl-sys
+      # The same openssl-src and foreign-types pins as /rust, whose entry
+      # says why, the OpenSSL 4.1 hold included.
       - dependency-name: openssl-src
         update-types: ["version-update:semver-major"]
       - dependency-name: openssl-src
@@ -301,18 +300,16 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
     ignore:
-      # rust/vendor/openssl-sys is a patched copy of openssl-sys 0.9.118; a
-      # newer openssl-sys leaves the patch unused and brings back
-      # openssl-src 300.x (OpenSSL 3), which aprv-openssl refuses. Both move
-      # by hand with rust/vendor/refresh-openssl-sys.sh (rust/openssl/CI-NOTES.md).
-      - dependency-name: openssl-sys
+      # openssl-src's major follows OpenSSL's, and openssl-sys takes one
+      # major at a time, so another major moves by hand.
       - dependency-name: openssl-src
         update-types: ["version-update:semver-major"]
       # openssl-src 400.1.x is OpenSSL 4.1. The module links the OpenSSL
       # that tools/wasm-toolchain.sh pins, 4.0.x, and the native builds
       # follow it: 4.1 moves both in one pull request, after its own corpus
       # run (docs/rust-core/DECISIONS.md R21, open item 2). 400.0.x patches
-      # still arrive.
+      # still arrive. rust/openssl/Cargo.toml requires ~400.0.3 for the same
+      # reason; without this rule dependabot would move that requirement.
       - dependency-name: openssl-src
         versions: [">=400.1.0"]
       # aprv-openssl imports foreign-types' ForeignType and ForeignTypeRef
