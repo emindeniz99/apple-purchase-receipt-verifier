@@ -476,9 +476,15 @@ minimum of 11.0, the signature, the stack reserve and the linked libraries.
 The arm64 musl server ran under QEMU 8.2.2 and passed all 575 expressible
 cases through the CLI and over HTTP. For HTTP, `cases.py` had to open a new
 connection per request, because the emulated run outlasts the server's 30 s
-keep-alive. Nothing ran on macOS or Windows, and whether Apple's linker now
-takes the zig-built `.dylib`, which it refused in the spike, was not
-checked.
+keep-alive: `2026-12-09-spike-dependency-move/cases-reconnect.patch`,
+applied to a copy and run as `python3 rust/server/scripts/cases.py --aprv
+<wrapper> --mode http`, where `<wrapper>` is a script that runs
+`exec <qemu-aarch64-static> <aprv-aarch64-unknown-linux-musl> "$@"`. The
+patched copy was deleted after the run; the patch is a reconstruction, made
+with the same two `sed` edits, and passes the same 575 cases over HTTP on a
+native x86_64 server. Nothing ran on macOS or Windows, and whether Apple's
+linker now takes the zig-built `.dylib`, which it refused in the spike, was
+not checked.
 
 cargo-xwin fetched the MSVC CRT and Windows SDK in 16 m 3 s and built the
 server and its tests. The C ABI still does not build for MSVC. The error is
