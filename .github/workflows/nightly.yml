@@ -232,7 +232,7 @@ jobs:
             sudo apt-get install -y qemu-user-static
           fi
           docker run --rm --platform linux/s390x \
-            eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 \
+            eclipse-temurin:21-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7 \
             sh -c 'uname -m && java -XshowSettings:properties -version 2>&1 | grep sun.cpu.endian'
       # Surefire starts the test JVM with absolute paths into the checkout,
       # ~/.m2 and the runner's temporary directory, and talks to it over
@@ -249,7 +249,7 @@ jobs:
             --user "$(id -u):$(id -g)" -e HOME="$HOME" \
             -v "$HOME/.m2:$HOME/.m2" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" \
             -w "$PWD" \
-            eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 \
+            eclipse-temurin:21-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7 \
             java "$@"
           SH
           chmod +x "$RUNNER_TEMP/java-s390x/bin/java"

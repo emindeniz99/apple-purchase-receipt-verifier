@@ -80,7 +80,7 @@ def read_pinned_module(path: "Path | None" = None) -> bytes:
     only file the library itself ever loads: it reads no environment variable
     to pick another. An explicit ``path`` is for test and build tooling. A
     missing file is an error that says where it looked."""
-    package = resources.files(__package__)
+    package = resources.files(__name__.rpartition(".")[0])
     try:
         wasm = path.read_bytes() if path is not None else package.joinpath("aprv.wasm").read_bytes()
     except OSError as error:

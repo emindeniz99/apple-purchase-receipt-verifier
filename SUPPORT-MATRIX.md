@@ -146,16 +146,16 @@ Not a language line, but the framework most Java consumers integrate
 through, and its BOM overrides the library's Jackson pin. The
 `java-spring-boot` job runs `java/samples/spring-boot-smoke` for every Boot
 line in open-source support on every Java LTS that line accepts (Boot 4
-requires 17 or newer). Older Boot lines (3.5 and 2.7) are commercial-only and
-are not tested.
+requires 17 or newer). Older Boot lines (4.0, 3.5 and 2.7) are
+commercial-only and are not tested.
 
 | Line | Status | OSS ends | Java | CI |
 |---|---|---|---|---|
-| 4.0 | active | 2026-12-31 | 17 to 25 | `java-spring-boot` (17, 21, 25) |
 | 4.1 | active | 2027-07-31 | 17 to 26 | `java-spring-boot` (17, 21, 25) |
-| 4.2 | active | not yet published | 17 and later | `java-spring-boot` (17, 21, 25), from 4.2.0 |
+| 4.2 | active | 2027-12-31 | 17 to 27 | `java-spring-boot` (17, 21, 25), from 4.2.0 |
 
-When 4.0 ends, drop its leg.
+4.0 left the matrix when its open-source support ended on 2026-12-31. When
+4.1 ends, drop its leg.
 
 ### Go
 
@@ -328,11 +328,11 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| January 2027 | Spring Boot 4.0 leaves `boot:` after its end on 2026-12-31 (4.2 joined on 2026-12-08) | ci.yml `java-spring-boot`, `java-wasm-consumers` |
 | Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |
+| August 2027 | Spring Boot 4.1 leaves `boot:` after its end on 2027-07-31, and 4.2 moves into the sample's pom | `java/samples/spring-boot-smoke/pom.xml`, ci.yml `java-spring-boot`, `java-wasm-consumers` |
 
 Vendor ends that change nothing here, because floors stay: Java 17 at Oracle
 on 2026-09-30, .NET 8 on 2026-11-10, PHP 8.2

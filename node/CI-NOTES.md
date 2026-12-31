@@ -280,12 +280,29 @@ latest on 2026-11-03, pin the same version, and 10.x has no fix.
 - **Not shipped.** jco is a devDependency, as above.
 - **Not reached by our build.** jco-std uses it only in its WASI path
   implementation, which `jco transpile` does not load.
-- **Fixed upstream.** `package.json` overrode `minimatch` until jco-std
-  0.12.2 (2026-12-17), which pins 11.0.10 itself; jco 1.43.0 accepts it
-  (`^0.12.0`). The override, its watcher entry and its test expectation
-  went on 2026-12-25. 11.0.10 is outside all three ranges npm's advisory
-  endpoint lists (`<11.0.1`, `>=11.0.0 <=11.0.6`, and `<=11.0.7` for
-  GHSA-c859-jr93-m5j4), and `npm audit` reports 0 vulnerabilities.
+- **Override, removed once and back.** `package.json` overrode `minimatch`
+  until jco-std 0.12.2 (2026-12-17) pinned 11.0.10 itself, and the
+  override went on 2026-12-25. Five more advisories followed on 2026-12-30
+  and 2026-12-31 (GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8,
+  GHSA-69rp-mmxg-f33g, GHSA-p9q2-3w37-w9wr, GHSA-x3pc-7mcg-p4r2), all of
+  which cover 11.0.10; the highest fix is 11.0.25. jco-std 0.12.3, the
+  latest on 2026-12-31, still pins 11.0.10, so the override is back, at
+  11.0.31.
+- **Why 11.0.31.** minimatch's own advisories page has a sixth,
+  GHSA-j45f-28x4-x885 (low, `<= 11.0.30`), which neither npm's endpoint
+  nor OSV listed on 2026-12-31. GHSA-69rp-mmxg-f33g also covers
+  `@isaacs/nonrecursive-glob-match` up to 1.1.10, and that package's page
+  adds GHSA-5prq-qm3m-j776 (low, `< 1.1.13`); 11.0.31 asks for `^1.1.14`.
+  11.0.31 was two days old and 1.1.14 three, under the security exception
+  to the cooldown (SECURITY.md). The engines are 11.0.10's. The entry
+  point is now the minified build of the same API, and `./raw` is new.
+- **Checked.** `jco transpile` and `tsc` gave byte-identical
+  `src/generated/` and `dist/` for the v0.14.0 component with and without
+  the override, and `npm audit` reports 0 vulnerabilities (2026-12-31).
+
+Remove the override when jco-std resolves `minimatch` 11.0.31 or later
+and no advisory covers the resolved version. Read minimatch's advisories
+page as well as npm's endpoint first.
 
 ## `tar` alert (Dependabot, 2026-12-01)
 
@@ -323,8 +340,17 @@ The Cloudflare Worker example had the same shape: `wrangler` →
 in 8.23.0) covers, through miniflare 5.20261129.0-beta, so its
 `package.json` overrode `ws`. miniflare 5.20261201.0-beta, which wrangler
 4.171.0 resolves, pins `ws` 8.23.1 itself, and the override, its watcher
-entry and its test expectation went on 2026-12-15. The `sharp` override
-stays: miniflare 5.20261216.0, which wrangler 4.176.0 resolves, still pins
+entry and its test expectation went on 2026-12-15. It came back on
+2026-12-31, at 8.23.4: four advisories published on 2026-12-30 and
+2026-12-31, all high (GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr, fixed
+in 8.23.2; GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w, fixed in 8.23.4),
+cover the 8.23.1 that miniflare 5.20261217.1 pins, which wrangler 4.177.0
+resolves. Only miniflare asks for `ws`, so the override reaches that copy
+alone: wrangler 4.177.0 also bundles `ws` 8.23.1 into its own
+`wrangler-dist/cli.js`, which no override and no audit sees, and only a
+wrangler release can move it. Neither copy is in the Worker that
+`wrangler deploy` uploads. Remove the override when miniflare pins 8.23.4
+or later. The `sharp` override stays: the same miniflare still pins
 `sharp` 0.35.5.
 
 ## Phase 7

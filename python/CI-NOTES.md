@@ -208,3 +208,61 @@ The wheel's package data is `py.typed`, `aprv.wasm` and its pin.
 | `.github/smoke/pypi-smoke.py` | changed on this lane: asserts `Config.defaults().roots is None` instead of three roots; the genuine receipt is what proves the wheel carries the module. |
 | `tools/g1.sh` | unchanged. Its corpus step runs `tests/corpus_rows.py` as a script, which imports the package: run it from an environment where the package is installed, or with `PYTHONPATH=python`. |
 
+
+## Wasmtime advisories (2026-12-31)
+
+PyPI's newest `wasmtime` is 51.0.0 (2026-11-20), which embeds the crates of
+Wasmtime 51.0.0. OSV files Wasmtime's advisories against the Rust crates, so
+no scanner reports them for the PyPI package. Asked by crate, OSV lists 16
+for `wasmtime` 51.0.0 and 4 for `wasmtime-wasi-http` 51.0.0, which the
+library also contains. None is reachable through this package.
+
+What the answers rest on:
+
+- An attacker controls the bytes of a receipt or a JWS. They enter linear
+  memory as data; the only code compiled is `aprv.wasm`, checked against its
+  SHA-256 first.
+- `_host.py` builds `Config()` and sets nothing on it but the compile cache.
+  That leaves Cranelift, traps by signal, no fuel, no epochs and a 512 KiB
+  Wasm stack. The package uses no async call, component, WASI or call hook.
+- The module (`281c1803...42b4`) has one import, `random-get`, 69 function
+  types over numbers, one `funcref` table and one 32-bit memory. It has no
+  GC, `ref.*`, table, atomic or SIMD instruction.
+
+| Advisory (RUSTSEC-2026-) | What it needs | Here |
+|---|---|---|
+| -0629 to -0632 | WASI HTTP | not reachable: the module imports no WASI, and nothing here sets it up |
+| -0633, -0641, -0643, -0645, -0646, -0648 | a component | not reachable: `aprv.wasm` runs as a core module, called by hand |
+| -0634 | a function that spills more than 2^23 values to its stack frame (64 MiB) | not reachable: the largest frame is 1,376 bytes on x86-64, and no function declares more than 96 locals |
+| -0637 | a function or module near 2 GiB of machine code | not reachable: the module compiles to 5.4 MiB |
+| -0636 | a call hook that fails during `table.grow` | not reachable: no hook, and no `table.grow` in the module |
+| -0638 | fuel metering | not reachable: fuel is off |
+| -0639 | a hostile module with a precise clock, reading memory through a mispredicted `memory.copy` or `memory.fill` | not reachable: the module is ours and has no clock. The missing guard is in our compiled code (below) |
+| -0640 | host code that downcasts GC references | not reachable: there are none |
+| -0642 | a host function that calls back into Wasm on another stack | not reachable: `_random_get` calls `cabi_realloc` on the thread and stack it was called on |
+| -0691 | a component on an async fiber, with a raised stack limit | not reachable: no component, no fiber, default limit |
+| -0692 | the Winch compiler | not reachable: Cranelift compiles the module |
+| -0693 | GC references on the stack, and the `Store` handed to another thread | not reachable: neither happens |
+
+The answers hold for every wheel this package supports, x86-64 and aarch64
+on Linux, macOS and Windows: none depends on the platform. The frame and
+code sizes were measured on x86-64; the gem's 50.0.0 gives 960 bytes and
+4.9 MiB for aarch64 (`ruby/CI-NOTES.md`).
+
+On -0639, the advisory speaks of explicit bounds checks, which are not the
+default. The source of 51.0.0 checks bulk memory operations that way in
+every configuration, and the module has 814 `memory.copy` and 264
+`memory.fill`. So the guard is missing here too, and what keeps the bug out
+of reach is that nobody can supply the instructions that would use it.
+
+Any of these would reopen the question: `strategy = "winch"`, fuel, an async
+call, the component API, WASI, or passing the `Caller` of `random-get` to
+another thread.
+
+When PyPI has a fixed release, take it after the 12-hour wait for security
+fixes: 50.0.5, 51.0.2, 52.0.1 or later (51.0.1 and 52.0.0 still have -0691 to
+-0693). Move `uv.lock`, run the suite and the corpus comparison (section 2),
+and ask OSV about the `wasmtime`, `wasmtime-wasi` and `wasmtime-wasi-http`
+crates at the new version, not about the PyPI package. The lower bound in
+`pyproject.toml` can stay while nothing here is reachable. Until then, ask
+OSV again whenever a new Wasmtime advisory appears.

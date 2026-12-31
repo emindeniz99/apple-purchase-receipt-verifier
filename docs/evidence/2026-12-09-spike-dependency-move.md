@@ -340,6 +340,17 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-25 | 2026-09-26-dotnet-wasmtime | `AprvWasm/AprvWasm.csproj` | Wasmtime | `50.0.5` | `51.0.2` | built with `Tool/`, which takes it from here (.NET SDK 11.0.101, the repository's aprv.wasm as the resource); not run |
 | 2026-12-25 | 2026-09-26-dotnet-wasmtime | `scripts/build.sh` | Wasmtime package folder (`wasmtime/50.0.5`) | `50.0.5` | `51.0.2` | not run |
 | 2026-12-25 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | workerd (npm) | `1.20261216.1` | `1.20261217.1` | installed beside wrangler 4.176.0 (npm 10), which keeps its own 1.20261216.1; the binary prints its version, no worker run |
+| 2026-12-31 | 2026-09-26-aprv-server | `server/Cargo.toml` | wasmtime | `=51.0.2` | `=52.0.1` | checked (default features with the repository's aprv.wasm embedded, and without default features) |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | Wasmtime CLI and WASI preview 1 adapter | `51.0.2` | `52.0.1` | the script ran to the end (download, SHA-256, unpack); wasm-tools 1.259.0 makes a component with the adapter from the canonical-abi-final guest built without `wasi-none.c` |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | Firefox | `162.0.1` | `162.0.2` | the script ran to the end (download, SHA-256, unpack); prints its version, no page loaded |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wrangler (npm) | `4.176.0` | `4.177.0` | installed (npm 10); prints its version, no worker run |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | @bytecodealliance/jco (npm) | `1.43.0` | `1.44.0` | installed (npm 10); transpiles the canonical ABI guests (rows below) |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | @bytecodealliance/preview2-shim (npm) | `0.32.2` | `0.32.4` | installed (npm 10); supplies the WASI imports of the component in the Wasmtime row above, which verifies the public G5 receipt on Node 22 |
+| 2026-12-31 | 2026-09-27-python-runtime-options | `scripts/run.sh`, `README.md` | Wasmtime CLI path from the bake-off's `fetch-tools.sh` | `51.0.2` | `52.0.1` | not run; the CLI compiles the repository's aprv.wasm for the script's six targets with Cranelift and Winch, and wasmtime-py refuses its output (below) |
+| 2026-12-31 | 2026-09-27-wasm-execution-modes | `wasmi-host/Cargo.toml` | wasmtime | `=51.0.2` | `=52.0.1` | checked with the `wt` feature |
+| 2026-12-31 | 2026-09-29-canonical-abi-final | `hosts/wasmtime-rs/Cargo.toml` | wasmtime | `=51.0.2` | `=52.0.1` | checked with `component` and with no features; built with `compile,component`, and its `tests` mode prints what 51.0.2 prints here, one failure included (below) |
+| 2026-12-31 | 2026-09-29-canonical-abi-final | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.43.0` | `1.44.0` | transpiles the guest with the script's options; `run-calls.mjs tests` on Node 22 prints the lines `results/tests-jco.txt` records for Node; Deno, Bun and the corpus not run |
+| 2026-12-31 | 2026-09-29-canonical-abi-spike | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.43.0` | `1.44.0` | transpiles this guest with the script's options, `--minify` included; `run-calls.mjs tests` runs to the end on Node 22 for both outputs; the corpus not run |
 
 The 2026-12-25 round took releases published before 2026-12-18T08:30Z and
 covers the tools that scripts download, too. The guests were built with
@@ -372,6 +383,36 @@ Both passes left these alone:
 
 The variant name `libressl432` and the version labels scripts print stay
 as measured, so a rerun's output names the old version there.
+
+The 2026-12-31 round took releases published before 2026-12-24T15:50Z, a
+seven-day cooldown again. No source file had to change. Two pins wait:
+`wasm-bindgen` stays at 0.2.130 because 0.2.131 came out on
+2026-12-24T21:22Z, and workerd stays at 1.20261217.1 because 1.20261223.1
+came out on 2026-12-24T19:39Z. Every other spike pin was already at the
+newest release past the cooldown, or is one that stays put: the list above
+still applies, as do the pins under "Not moved", and `openssl`,
+`openssl-sys` and `wit-bindgen` were left out of this round.
+
+It ran on Ubuntu 24.04.5 x86_64 with gcc 13.3.0, Rust 1.100.1, wasi-sdk 34,
+wasm-tools 1.259.0, Node 22.24.0 with npm 10.9.9 and Python 3.13.18. The
+guests were built from the v0.6.0 core's pure-Rust code with the bake-off's
+`clock-seam.patch`, not with `build.sh`: that needs the OpenSSL tree, and
+its `crt1-reactor.o` link argument is a duplicate symbol under Rust 1.100.1
+(the script selects 1.98.1). The `tests` modes read two calls, the public
+G5 receipt and the shared sandbox transaction, taken from `fixtures/`.
+
+Two checks do not pass, and neither did with the earlier pins:
+
+- The last step of `run.sh cross` in `2026-09-27-python-runtime-options`
+  loads the CLI's `.cwasm` in wasmtime-py. PyPI's newest `wasmtime`, 51.0.0,
+  refuses a module from the 52.0.1 CLI, and it refuses one from 51.0.1 and
+  51.0.2 as well (`unknown shared setting "enable_licm"`), so this step has
+  not worked since the 2026-12-25 move. A Cranelift module from the 51.0.0
+  CLI loads. This was tried with a one-function module, not the script. The
+  spike measured the 49.0.1 CLI with wasmtime-py 49.0.0, which worked.
+- In `hosts/wasmtime-rs` the check "random-get answering the wrong length
+  traps" fails with this guest on 51.0.2 and on 52.0.1. The guest never
+  asks for random bytes, because the OpenSSL code that does is not in it.
 
 ## Where this stops holding
 
