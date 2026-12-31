@@ -33,9 +33,18 @@
 //     age            GitHub releases of FiloSottile/age
 //   java/pom.xml, java-wasm/pom.xml, java-bench/pom.xml
 //     palantir-java-format  Maven Central (Spotless's <palantirJavaFormat>)
+//   java/fuzz/run.sh, php/fuzz/run.sh, python/fuzz/run.sh
+//     Jazzer         Maven Central (com.code-intelligence:jazzer)
+//     PHP-Fuzzer     GitHub releases of nikic/PHP-Fuzzer
+//     atheris        PyPI (`uv run --with atheris==`)
 //   tools/reproduce/Dockerfile
 //     rustup         static.rust-lang.org (`ARG RUSTUP_VERSION`); Dependabot
 //                    moves that file's base image, not this ARG
+//   tools/cross/requirements.txt
+//     ziglang, cargo-zigbuild, cargo-xwin, ninja  PyPI. No live workflow
+//                    installs them, so .github/dependabot.yml leaves the
+//                    file out: no check on a Dependabot pull request would
+//                    build anything with them.
 //   .github/workflows/*.yml and .github/actions/*/action.yml
 //     every image pinned as `name:tag@sha256:...` (or `name@sha256:...`
 //     with `# name:tag` after it): behind when the tag now names another
@@ -151,6 +160,16 @@ export const OTHER_PINS = [
     files: ['java/pom.xml', 'java-wasm/pom.xml', 'java-bench/pom.xml'],
     pattern: /<palantirJavaFormat>\s*<version>([^<]+)<\/version>/g,
   },
+  // The fuzzers each package's fuzz/run.sh fetches.
+  { name: 'Jazzer', file: 'java/fuzz/run.sh', pattern: /^jazzer_version="([^"]+)"$/gm },
+  { name: 'PHP-Fuzzer', file: 'php/fuzz/run.sh', pattern: /^PHAR_VERSION="v([^"]+)"$/gm },
+  { name: 'atheris', file: 'python/fuzz/run.sh', pattern: /--with atheris==(\S+)/g, every: /--with atheris\b/g },
+  // The cross-build spike's linkers, each a hash-pinned wheel.
+  ...['ziglang', 'cargo-zigbuild', 'cargo-xwin', 'ninja'].map((name) => ({
+    name,
+    file: 'tools/cross/requirements.txt',
+    pattern: new RegExp(`^${name}==(\\S+)`, 'gm'),
+  })),
 ];
 
 // One version from `text`; a pin that is missing, held at two versions in
@@ -517,6 +536,13 @@ export async function main(root = new URL('..', import.meta.url)) {
     uv: () => pypi('uv'),
     age: () => githubReleases('FiloSottile/age', 'v'),
     'palantir-java-format': (pinned) => mavenCentral('com/palantir/javaformat/palantir-java-format', pinned),
+    Jazzer: (pinned) => mavenCentral('com/code-intelligence/jazzer', pinned),
+    'PHP-Fuzzer': () => githubReleases('nikic/PHP-Fuzzer', 'v'),
+    atheris: () => pypi('atheris'),
+    ziglang: () => pypi('ziglang'),
+    'cargo-zigbuild': () => pypi('cargo-zigbuild'),
+    'cargo-xwin': () => pypi('cargo-xwin'),
+    ninja: () => pypi('ninja'),
   };
   const versions = [
     ...Object.entries(toolchain).map(([name, pinned]) => ({ name, pinned, file: 'tools/wasm-toolchain.sh' })),

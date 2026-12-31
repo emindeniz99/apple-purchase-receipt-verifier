@@ -14,7 +14,7 @@ V1_SHA256=b14e14b2c3b8a38953c6ac03d941e42647321fdb86cfb0e3629c006687b636b3
 CALLS="$SCRATCH/abi/calls"                                   # ABI v1 calls per corpus (read-only)
 NODEROWS="$SCRATCH/abi/run"                                  # the Node reference rows (read-only)
 NATIVENEW="$SCRATCH/asn1/run/new"
-WS="$SCRATCH/wasi-sdk-34.0-x86_64-linux"
+WS="$SCRATCH/wasi-sdk-35.0-x86_64-linux"
 export RUSTUP_HOME="$SCRATCH/rustup" CARGO_HOME="$SCRATCH/cargo198" RUSTUP_TOOLCHAIN=1.98.1
 export PATH="$SCRATCH/tools/bin:$RUSTUP_HOME/toolchains/1.98.1-x86_64-unknown-linux-gnu/bin:$PATH"
 export PYTHONDONTWRITEBYTECODE=1

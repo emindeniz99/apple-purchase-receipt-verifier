@@ -23,7 +23,7 @@ Placeholders:
 | Name | Meaning |
 |---|---|
 | `$REPO` | the repository root |
-| `$SCRATCH` | the wasm bake-off's scratch directory. It holds ABI v1's inputs (`abi/tree`, `abi/art/aprv-abi1.wasm`, `abi/calls`, `abi/run`), wasi-sdk 34.0, OpenSSL 4.0.2 for wasm, the tools in `tools/bin`, a Python venv in `pyvenv` (wasmtime 49.0.0), round 7's Swift toolchain in `sw7/tc` and round 10's cargo home in `r10/cargo-home`. This round writes under `$SCRATCH/r13` (`$S` in the scripts) |
+| `$SCRATCH` | the wasm bake-off's scratch directory. It holds ABI v1's inputs (`abi/tree`, `abi/art/aprv-abi1.wasm`, `abi/calls`, `abi/run`), wasi-sdk 35.0, OpenSSL 4.0.2 for wasm, the tools in `tools/bin`, a Python venv in `pyvenv` (wasmtime 49.0.0), round 7's Swift toolchain in `sw7/tc` and round 10's cargo home in `r10/cargo-home`. This round writes under `$SCRATCH/r13` (`$S` in the scripts) |
 | `$CORPORA` | the substrate bake-off's request corpora (1,179 rows, plus 5,000 mutants in `fuzz.jsonl`) |
 | `$DENO`, `$BUN`, `$SWIFT_TC` | a Deno binary, a Bun binary, and a Swift 6.3.x toolchain directory |
 

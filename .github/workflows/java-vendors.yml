@@ -1,7 +1,8 @@
 # The Java suite on every other JDK vendor setup-java installs, as a
 # reusable workflow, so ci.yml and nightly.yml run the one definition.
 #
-# The java job covers the version lines on Temurin; this one covers the
+# The java job covers the version lines on Temurin and java-runtime-8 the
+# floor on Corretto (owner, 2026-12-31); this one covers the
 # builds a consumer actually runs on: another vendor's crypto providers,
 # default java.security. The port pins its own BouncyCastle instance and
 # never asks the JCA for a provider by name, so a vendor difference should
@@ -51,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         vendor: [corretto, dragonwell, graalvm, jetbrains, kona, liberica,
-                 microsoft, oracle, redhat, sapmachine, zulu]
+                 microsoft, oracle, redhat, sapmachine, temurin, zulu]
         jdk: ["8", "21", "25"]
         # The first list: lines the vendor does not ship through setup-java
         # (measured on 2026-10-05; the evidence note has each refusal). Drop
@@ -70,18 +71,20 @@ jobs:
         #     failed before any test ran. Drop the entry when setup-java
         #     picks the JDK archive again.
         #
+        #   temurin 21, 25: shipped, but the java job runs them already.
+        #
         # The second list, with `subset` only, keeps two legs:
-        #   corretto 8   the Java 8 floor on a non-Temurin build that is still
-        #                updated (Amazon Corretto 8), on the jdk8-runtime
-        #                path;
+        #   temurin 8    the Java 8 floor on a second build that is still
+        #                updated, on the jdk8-runtime path; java-runtime-8
+        #                runs it on Corretto;
         #   graalvm 25   the newest line on the one HotSpot vendor here whose
         #                JIT is not C2 (Oracle GraalVM compiles hot code with
         #                the Graal compiler), the closest a single leg gets to
         #                the JIT-sensitive failure that removed Semeru.
         exclude: >-
           ${{ fromJSON(format('[{0}{1}]',
-          '{"vendor":"graalvm","jdk":"8"},{"vendor":"jetbrains","jdk":"8"},{"vendor":"microsoft","jdk":"8"},{"vendor":"oracle","jdk":"8"},{"vendor":"sapmachine","jdk":"8"},{"vendor":"redhat","jdk":"25"},{"vendor":"redhat","jdk":"21"},{"vendor":"dragonwell","jdk":"25"}',
-          inputs.subset && ',{"vendor":"dragonwell"},{"vendor":"jetbrains"},{"vendor":"kona"},{"vendor":"liberica"},{"vendor":"microsoft"},{"vendor":"oracle"},{"vendor":"redhat"},{"vendor":"sapmachine"},{"vendor":"zulu"},{"vendor":"corretto","jdk":"21"},{"vendor":"corretto","jdk":"25"},{"vendor":"graalvm","jdk":"21"}' || '')) }}
+          '{"vendor":"graalvm","jdk":"8"},{"vendor":"jetbrains","jdk":"8"},{"vendor":"microsoft","jdk":"8"},{"vendor":"oracle","jdk":"8"},{"vendor":"sapmachine","jdk":"8"},{"vendor":"redhat","jdk":"25"},{"vendor":"redhat","jdk":"21"},{"vendor":"dragonwell","jdk":"25"},{"vendor":"temurin","jdk":"21"},{"vendor":"temurin","jdk":"25"}',
+          inputs.subset && ',{"vendor":"dragonwell"},{"vendor":"jetbrains"},{"vendor":"kona"},{"vendor":"liberica"},{"vendor":"microsoft"},{"vendor":"oracle"},{"vendor":"redhat"},{"vendor":"sapmachine"},{"vendor":"zulu"},{"vendor":"corretto"},{"vendor":"graalvm","jdk":"21"}' || '')) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

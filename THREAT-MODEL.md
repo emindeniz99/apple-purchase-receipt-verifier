@@ -1080,5 +1080,6 @@ crafted input. The full record, finding by finding, is
   so an embedded NUL cannot truncate an input (the older C-string calls
   read up to the first NUL), no input pointer is retained past the call, and every exported function runs inside `catch_unwind`. No
   verification logic lives in the ABI.
-- **Temurin 8 builds end in late 2026.** The Java 8 CI legs move to Zulu
-  or Corretto; Java 8 security then depends on the consumer's JVM vendor.
+- **Java 8 security depends on the consumer's JVM vendor.** Oracle's public
+  updates have ended; Corretto, Temurin and others still ship theirs. The
+  Java 8 CI legs run on Corretto.

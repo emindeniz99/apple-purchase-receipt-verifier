@@ -213,8 +213,8 @@ What runs, on Java 8 and on every Endive JDK:
 - `EngineApiTest`'s Java 8 test runs the default path, `maven()` from the
   classifier directory, so it writes `~/.cache/aprv` on the runner.
 
-Temurin 8 moves to Zulu or Corretto 8 before Temurin 8 builds end in late
-2026 (R25).
+The job runs on Corretto 8 since 2026-12-31 (owner); the runs this file
+records used Temurin 8.
 
 Every case must pass: the stand-in list of the 0.6 server is gone.
 

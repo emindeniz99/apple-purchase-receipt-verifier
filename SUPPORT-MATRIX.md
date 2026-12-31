@@ -120,9 +120,10 @@ and 3.11 and 3.15 on Linux arm64, macOS arm64 (`macos-wrappers`) and Windows x86
 
 Dates are Oracle's. Eclipse Temurin and other vendors keep 8, 11 and 17 in
 support for longer; the floor stays regardless. `java-vendors` runs the
-suite on 8, 21 and 25 of every other HotSpot vendor setup-java ships
-(`.github/workflows/java-vendors.yml` lists them) on every push to main
-and nightly; a pull request runs Corretto 8 and GraalVM 25 only.
+suite on 8, 21 and 25 of every other HotSpot vendor setup-java ships, and
+on Temurin 8 (`.github/workflows/java-vendors.yml` lists them), on every
+push to main and nightly; a pull request runs Temurin 8 and GraalVM 25
+only.
 
 | Line | Type | Status | Ends | CI |
 |---|---|---|---|---|
@@ -134,8 +135,8 @@ and nightly; a pull request runs Corretto 8 and GraalVM 25 only.
 | 27 | feature | active | 2027-03-31 | `java`, `java-wasm-endive` |
 
 Java 28 ships 2027-03-17 and replaces 27 as the feature-release leg.
-Temurin's Java 8 builds end in late 2026; the two Java 8 legs move to Zulu 8
-or Corretto 8 before then (an owner decision, BOOTSTRAP.md).
+The two Java 8 legs run on Corretto 8 (owner, 2026-12-31). Temurin's Java 8
+builds do not end: Adoptium lists them until at least December 2032.
 `java-wasm-consumers` runs `jvm-interop` and the Spring Boot smoke on the
 `-wasm` artifact, and `java-classpath-guard` proves the `-wasm` artifact
 fails fast with the main one beside it and Gradle refuses both.
@@ -179,7 +180,8 @@ Go 1.28 ships in February 2027. The floor moved from 1.22 to 1.25 on
 | 3.4 | active | 2028-03-31 | `ruby`, `ruby-macos`, `ruby-tools` |
 | 4.0 | active | 2029-03-31 | `ruby`, `ruby-gem` |
 
-Ruby 4.1 ships in December 2026. 0.7 raised the floor from 3.1 to 3.3 for
+Ruby 4.1 shipped on 2026-12-25. It joins the matrix when the `wasmtime` gem
+has a release for it: every prebuilt 50.0.0 gem asks for Ruby below 4.1. 0.7 raised the floor from 3.1 to 3.3 for
 `Data` (rule 2), and 3.1 and 3.2, both past EOL, left the matrix with it.
 
 ### PHP
@@ -243,7 +245,7 @@ not run is listed without a job.
 |---|---|---|
 | Java main | any Java 8+ JVM | Linux JDK 8 to 27; distroless images (`java-distroless`) |
 | Java `-wasm`, Endive | any Java 11+ JVM; one jar for every platform | Linux JDK 11 to 27 |
-| Java `-wasm`, server engine | Linux x86_64 and aarch64 through the classifier jars; macOS x86_64 and arm64 and Windows x86_64 and arm64 through the GitHub Release; anywhere through `url()` or `executable()` | Linux x86_64 on Temurin 8 and a current JDK |
+| Java `-wasm`, server engine | Linux x86_64 and aarch64 through the classifier jars; macOS x86_64 and arm64 and Windows x86_64 and arm64 through the GitHub Release; anywhere through `url()` or `executable()` | Linux x86_64 on Corretto 8 and a current JDK |
 | npm | Node 20+, Bun, Deno, Cloudflare Workers (workerd), Vercel Edge, Chromium, Firefox, WebKit | every runtime listed, in `node-runtimes` and `node-browsers` |
 | Go | the platforms wazero supports; `CGO_ENABLED=0`, `FROM scratch` | Linux, macOS, Windows; cross-builds for darwin amd64 and arm64, windows amd64, linux arm64; an empty chroot |
 | PyPI | where wasmtime-py ships a wheel: manylinux and musllinux x86_64 and aarch64, macOS x86_64 and arm64, Windows x86_64 and arm64 | all of those |
@@ -288,7 +290,7 @@ Notes on the rows:
 | Hermes (React Native) | not supported: not tested here, and it has no `WebAssembly` object, per the vendor's documentation |
 | GraalJS, Nashorn | not supported: not tested here. Per the vendors' documentation, neither offers the APIs the npm package loads the module with (`node:fs`, or `fetch` with `import.meta.url`), and Nashorn has no WebAssembly. On a JVM, use the Java artifacts |
 
-**The Python platforms without a wheel.** wasmtime-py 49.0.0 has no wheel
+**The Python platforms without a wheel.** wasmtime-py 51.0.0 has no wheel
 for manylinux armv7l, i686, ppc64le, s390x and riscv64; `linux_armv6l`;
 musllinux armv7l, i686, ppc64le and riscv64; and Windows win32. The package
 publishes platform-tagged wheels only, so pip falls back to the source
@@ -328,8 +330,7 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
-| December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
+| When the `wasmtime` gem supports it | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |
 | August 2027 | Spring Boot 4.1 leaves `boot:` after its end on 2027-07-31, and 4.2 moves into the sample's pom | `java/samples/spring-boot-smoke/pom.xml`, ci.yml `java-spring-boot`, `java-wasm-consumers` |

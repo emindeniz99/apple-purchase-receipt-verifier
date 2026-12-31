@@ -15,8 +15,7 @@ Delete a line in the commit that ships it.
    contributor gate; owner-only), register the signing key on GitHub,
    enforce branch protection for admins, bootstrap RubyGems, NuGet and
    Docker Hub, submit the repository to Packagist, and settle the Maven
-   Central release count and the Java 8 CI distribution (BOOTSTRAP.md has
-   each). The crate is not on crates.io; `openssl-sys` no longer blocks
+   Central release count (BOOTSTRAP.md has each). The crate is not on crates.io; `openssl-sys` no longer blocks
    it, and the owner decides when to publish (BOOTSTRAP.md);
    the `-wasm` Maven artifact is held until the owner flips
    `APRV_PUBLISH_JAVA_WASM` (item 11).
@@ -342,7 +341,7 @@ commit that ships it.
 - **Matrix additions due** (one line each in `ci.yml`; policy and snapshot
   in `SUPPORT-MATRIX.md`): Python 3.15 in October 2026; .NET 11 and PHP 8.6
   in November 2026 (.NET 11 also joins the test projects' `TargetFrameworks`);
-  Ruby 4.1 in December 2026; Go 1.28 in February 2027; Java 28 in March 2027,
+  Ruby 4.1 when the `wasmtime` gem supports it; Go 1.28 in February 2027; Java 28 in March 2027,
   replacing 27 as the feature-release leg. Java 27 replaced 26 in the `java`
   job on 2026-09-28 (done ✅; 26 reached EOL on 2026-09-18). Floors stay when a
   vendor line ends, so Java 17 (Oracle, 2026-09-30), .NET 8 and 9

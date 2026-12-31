@@ -16,7 +16,7 @@ Placeholders:
 | `$REPO` | the repository root |
 | `$SCRATCH` | the wasm bake-off's scratch directory; this round writes under `$SCRATCH/speed` (and rebuilds round 4's `tree-new-c`, `asn1/adapter-new` and `target-new-c` in place) |
 | `$CORPORA` | the substrate bake-off's request corpora (1,179 rows, plus 5,000 mutants in `fuzz.jsonl`) |
-| `$WASI_SDK` | wasi-sdk 34.0 |
+| `$WASI_SDK` | wasi-sdk 35.0 |
 | `$JDK21`, `$JDK25` | JDK homes |
 
 ## Files

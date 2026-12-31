@@ -105,7 +105,7 @@ jobs:
         # reached end of life on 2026-09-18. The build itself needs javac 9+
         # for --release 8; the artifact is Java 8 bytecode (major version
         # 52), and the java-runtime-8 job below runs the suite on a real
-        # Temurin 8 JVM.
+        # Java 8 JVM (Corretto).
         jdk: ["11", "17", "21", "25", "27"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -120,7 +120,7 @@ jobs:
         working-directory: java
 
   # The floor check: build with a modern javac, run the tests on a real
-  # Temurin 8 JVM via surefire's jvm override — the `java 8` claim in the
+  # Corretto 8 JVM via surefire's jvm override — the `java 8` claim in the
   # pom is verified, not asserted (the toolchain itself can't build on 8).
   java-runtime-8:
     needs: changes
@@ -135,7 +135,7 @@ jobs:
       # last so it wins JAVA_HOME and drives Maven itself.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
+          distribution: corretto
           java-version: '8'
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -218,7 +218,7 @@ jobs:
   # The same suite on every other JDK vendor setup-java installs, defined
   # once in java-vendors.yml (which says why each vendor and line is there)
   # and called from here and from nightly.yml. A pull request runs two legs:
-  # corretto 8 and graalvm 25. A push to main runs the whole matrix with
+  # temurin 8 and graalvm 25. A push to main runs the whole matrix with
   # continue-on-error, since a push is release.yml's ci-passed gate and a
   # vendor's download outage must not hold a release that Temurin already
   # tested; the nightly runs it too, and its failures open the nightly issue.
@@ -1435,7 +1435,7 @@ jobs:
 
   # Lint and types on one modern Ruby, deliberately outside the matrix:
   # RuboCop and Steep raise their own Ruby floors faster than this library
-  # does, and a tool that cannot run on 3.1 must not be able to fail the 3.1
+  # does, and a tool that cannot run on 3.3 must not be able to fail the 3.3
   # leg. They have their own bundle, ruby/gemfiles/tools/Gemfile, named so
   # that Dependabot's bundler ecosystem finds it.
   ruby-tools:
@@ -1920,7 +1920,7 @@ jobs:
   # the whole point of that matrix is that the library installs nothing. Its
   # dependency lives in ruby/gemfiles/fuzz/Gemfile for the same reason the
   # linters live in gemfiles/tools/ — a tool that needs clang must not be able
-  # to fail the Ruby 3.1 leg.
+  # to fail the Ruby 3.3 leg.
   #
   # clang is pinned to 18 with its matching libclang-rt: ruzzy links
   # libclang_rt.fuzzer_no_main.a and libclang_rt.asan.a out of the compiler's
@@ -2880,7 +2880,7 @@ jobs:
           (cd "$RUNNER_TEMP/server" && sha256sum aprv-x86_64-unknown-linux-musl > SHA256SUMS)
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
+          distribution: corretto
           java-version: '8'
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

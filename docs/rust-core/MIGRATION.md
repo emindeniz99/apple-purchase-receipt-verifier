@@ -97,7 +97,7 @@ the review log is complete; the test inventory exists.
 | 3.3 | **Server engine and the `Engine` API.** `Engine.endive()`, `Engine.server(ServerSource...)`, `cacheDirectory(path)`, the default by JVM version, the five sources in the user's order, the pinned hashes, the managed-mode client with one write per request and `TCP_NODELAY`; no proxy, a TLS context of its own and strict response framing (R17, 2026-10-03). | Each source tested alone and in orders; a wrong hash is never executed; no system property or environment variable is read |
 | 3.4 | **Classifier jars** `linux-x86_64` and `linux-aarch64` attached to `-wasm` (R26). | `maven()` finds and runs each on its architecture |
 | 3.5 | **Classpath guard.** A marker resource in each artifact, a startup check, a Gradle capability conflict. | Both jars on one classpath fail fast; a Gradle build that asks for both fails at resolution |
-| 3.6 | **The 311 cases** against the main artifact, against `-wasm` with Endive on JDK 11 to 27, and with the server engine on Temurin 8 (`java-runtime-8`) and on a current JDK. | 311/311 in every run |
+| 3.6 | **The 311 cases** against the main artifact, against `-wasm` with Endive on JDK 11 to 27, and with the server engine on Java 8 (`java-wasm-runtime-8`; Temurin then, Corretto since 2026-12-31) and on a current JDK. | 311/311 in every run |
 | 3.7 | **Endive corpus CI.** The corpus through the built jar on every change on Linux x64 and arm64, macOS arm64, Windows x64 and arm64; s390x under QEMU before each release. | Every row byte-identical to native, or the build fails |
 | 3.8 | **`Config.runtimeProbe` in `-wasm`:** define what it probes (instantiating one instance and calling `init`, or reaching the server). | Documented; a failing probe throws at `create` |
 | 3.9 | The JVM legs of 0.7.0 (distroless, Spring Boot 4.0 and 4.1, `jvm-interop`) run for both artifacts where the JDK meets the engine. | All green |
@@ -207,7 +207,7 @@ the 311 cases after G1.
 | `rust-ffi` | The C ABI on Ubuntu, macOS and Windows, the 311 cases through C++ and ctypes, the cbindgen header diff, the OpenSSL isolation test |
 | `aprv-server` | Linux x86_64 (glibc and static musl), aarch64 (static musl, arm64 runner), macOS and Windows builds; the 311 cases over HTTP and the CLI; the corpus; hostile-module limits; Spectral over the OpenAPI document and Schemathesis against the server; the Docker image smoke with its annotations |
 | `java` | The main artifact on JDK 11 to 27, as today |
-| `java-runtime-8` | The main artifact and the `-wasm` server engine on a real Java 8 JVM (Temurin, then Zulu or Corretto) |
+| `java-runtime-8` | The main artifact and the `-wasm` server engine on a real Java 8 JVM (Temurin, then Corretto) |
 | `java-wasm-endive` | `-wasm` with Endive: the 311 cases on JDK 11 to 27; the corpus on Linux x64 and arm64, macOS arm64, Windows x64 and arm64 |
 | `java-wasm-s390x` (before each release) | The Endive corpus on s390x under QEMU, the big-endian check |
 | `java-classpath-guard` | Both artifacts on one classpath fail; Gradle refuses both |
@@ -334,7 +334,6 @@ afterwards.
 | WasmKit's JWS margin is 1.7 to 1.9 times the floor on a server core; phones unmeasured ([Swift WasmKit][swift]) | medium | medium on slow cores | Benchmarks in Phase 5; the owner decides if a platform falls below the floor (R4) |
 | No guest time limit in the in-process Wasmtime hosts or, until step 2.5, the server | medium | medium: a looping input holds a worker | Epoch interruption in the server; the runtime's limits in each host (THREAT-MODEL.md §5) |
 | Wasmtime .NET releases irregularly (three in 12 months) and ships no musl library ([.NET][dotnet]) | certain | low to medium | Alpine users take `aprv-server`; the floor tracks the package |
-| Temurin 8 builds end in late 2026 | certain | medium for the Java 8 leg | Move the leg to Zulu or Corretto 8 (owner action) |
 | Maven Central counts 0.8.0 as more than one release event | unknown | medium | The owner asks Sonatype or reads the Usage Center before 0.8.0 |
 | An OpenSSL advisory | certain over time | high | One `aprv.wasm` and the server binaries rebuild; a security bump of a shipped dependency is release-worthy under AGENTS.md's budget, and 2 releases stay in reserve |
 | A Wasmtime major bump in the server | certain (monthly majors) | low | The server's `.cwasm` is rebuilt with the binary; hosts' runtime floors move independently |
@@ -358,8 +357,7 @@ afterwards.
    answer in AGENTS.md's release budget.
 4. **Wasmi upstream follow-up:** track the issue reported privately on
    2026-09-27 until upstream publishes a fix.
-5. **Java 8 CI distribution:** choose Zulu 8 or Corretto 8 for the
-   `java-runtime-8` leg before Temurin 8 builds end.
+5. **Java 8 CI distribution:** done, Corretto 8 (owner, 2026-12-31).
 6. Already pending in BOOTSTRAP.md and needed for 0.8.0's new registries:
    the RubyGems and NuGet first publishes.
 

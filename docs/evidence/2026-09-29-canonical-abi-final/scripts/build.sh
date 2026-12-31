@@ -15,7 +15,7 @@ for l in wasi-emulated-signal wasi-emulated-process-clocks wasi-emulated-mman wa
 R="$R -C link-arg=$WS/share/wasi-sysroot/lib/wasm32-wasip1/crt1-reactor.o -C link-arg=--export=_initialize --cfg aprv_host_clock"
 "$WS/bin/clang" --target=wasm32-wasip1 -O2 -c -DAPRV_HOST_RANDOM -o "$S/wasi-none.o" "$PREV/c/wasi-none.c"
 R="$R -C link-arg=$S/wasi-none.o"
-echo "# build.sh, $(date -u +%F); $(rustc --version); wasi-sdk 34.0 clang: $("$WS/bin/clang" --version | head -1); $(wasm-tools --version); $(wit-bindgen --version)"
+echo "# build.sh, $(date -u +%F); $(rustc --version); wasi-sdk 35.0 clang: $("$WS/bin/clang" --version | head -1); $(wasm-tools --version); $(wit-bindgen --version)"
 facts() { # label file
   echo "$1: $(wc -c < "$2") bytes, sha256 $(sha256sum "$2" | cut -c1-64)"
   echo "    imports: $(wasm-tools print "$2" | grep -oE '\(import "[^"]*" "[^"]*"' | sed 's/(import "//; s/" "/ :: /; s/"//' | tr '\n' ';')"

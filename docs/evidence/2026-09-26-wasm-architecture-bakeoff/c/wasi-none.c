@@ -81,6 +81,11 @@ int32_t W(args_sizes_get)(int32_t count, int32_t size) {
 int32_t W(args_get)(int32_t argv, int32_t buf) { (void)argv; (void)buf; return ERRNO_SUCCESS; }
 _Noreturn void W(proc_exit)(int32_t code) { (void)code; __builtin_trap(); }
 int32_t W(sched_yield)(void) { return ERRNO_SUCCESS; }
+// wasi-sdk 35's wasi-libc references poll_oneoff (a futex wait with a timeout
+// sleeps); wasi-sdk 34's, which this spike measured, trapped at that point.
+int32_t W(poll_oneoff)(int32_t in, int32_t out, int32_t n, int32_t nevents) {
+  (void)in; (void)out; (void)n; (void)nevents; __builtin_trap();
+}
 
 // No descriptors exist: no stdio, no preopens, no files.
 int32_t W(fd_prestat_get)(int32_t fd, int32_t out) { (void)fd; (void)out; return ERRNO_BADF; }

@@ -81,7 +81,7 @@ esac
 label="${BUILD_LABEL:-}"
 [[ -n "$label" ]] || { [[ $kind == native ]] && label=b || label=c; }
 case "$tool" in
-  cargo-zigbuild) tool="cargo-zigbuild $(cargo zigbuild --version 2>/dev/null | awk '{print $2}'), zig $("$python" -m ziglang version 2>/dev/null || zig version)" ;;
+  cargo-zigbuild) tool="cargo-zigbuild $(cargo-zigbuild --version 2>/dev/null | awk '{print $2}'), zig $("$python" -m ziglang version 2>/dev/null || zig version)" ;;
   cargo-xwin) tool="$(cargo xwin --version 2>/dev/null)" ;;
 esac
 

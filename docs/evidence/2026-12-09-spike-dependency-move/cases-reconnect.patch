@@ -1,0 +1,18 @@
+--- a/rust/server/scripts/cases.py
++++ b/rust/server/scripts/cases.py
+@@ -238,6 +238,7 @@
+         self.conn = http.client.HTTPConnection(host, int(port), timeout=60)
+ 
+     def info(self):
++        self.conn.close()
+         self.conn.request("GET", "/v1/info")
+         r = self.conn.getresponse()
+         data = r.read()
+@@ -249,6 +250,7 @@
+         headers = {"Content-Type": "application/octet-stream"}
+         if now is not None:
+             headers["X-Aprv-Now-Ms"] = str(now)
++        self.conn.close()  # emulated runs outlast the 30 s keep-alive
+         self.conn.request("POST", path, body=body, headers=headers)
+         r = self.conn.getresponse()
+         data = r.read()

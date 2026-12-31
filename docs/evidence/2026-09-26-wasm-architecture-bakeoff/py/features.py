@@ -3,7 +3,7 @@
 
     python3 features.py <file.wasm>...
 
-Leave-one-out with wasm-tools 1.259.0: validate with every feature on,
+Leave-one-out with wasm-tools 1.264.0: validate with every feature on,
 then with each single feature off. A feature whose removal makes the file
 invalid is required. Also reports whether the file validates as plain
 WebAssembly 1.0 (wasm1), 2.0 (wasm2) and the "lime1" profile.

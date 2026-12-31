@@ -8,46 +8,12 @@ repository. That submission, and what the root manifest costs, are in
 [`BOOTSTRAP.md`](../BOOTSTRAP.md) under "Packagist (PHP)" — that section is
 current and this file no longer repeats it.
 
-## `post-publish-smoke.yml` — not yet added
+## The `packagist` job of `post-publish-smoke.yml`
 
-Blocked on the Packagist submission rather than on the layout, but the job
-shape is settled. It is the only check that tests what a consumer actually
-receives — the same gap that once shipped two empty npm releases. Run it on
-the **floor**, 8.2, because that is the leg most likely to break on a
-published artifact and the claim least exercised anywhere else.
-
-```yaml
-  packagist:
-    name: composer — install the published package and verify a receipt
-    needs: resolve
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
-        with:
-          php-version: "8.2"
-          extensions: json, curl
-          coverage: none
-      - name: poll Packagist for the version, then install it outside any checkout
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
-          for attempt in $(seq 1 40); do
-            if composer show "emindeniz99/apple-purchase-receipt-verifier=$VERSION" >/dev/null 2>&1; then
-              break
-            fi
-            echo "waiting for $VERSION on Packagist (attempt $attempt)"
-            sleep 30
-          done
-          composer require --no-interaction \
-            "emindeniz99/apple-purchase-receipt-verifier:$VERSION"
-          # Downloads the release's aprv binary and checks it against the
-          # SHA-256 php/SHA256SUMS pins in the package.
-          vendor/bin/aprv-install
-          php verify-smoke.php
-```
+It installs the published package on the floor, PHP 8.2, outside any
+checkout. It is the only check of what a consumer actually receives, the
+same gap that once shipped two empty npm releases. It is skipped until the
+owner has submitted the package to Packagist.
 
 The smoke script must, at minimum, `Verifier::create(new Config())` over
 the default CLI transport and verify a genuine Apple-signed receipt: that is

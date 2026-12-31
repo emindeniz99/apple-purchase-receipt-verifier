@@ -17,5 +17,13 @@ DEPENDENCIES
   ruzzy (~> 0.8)
   wasmtime (>= 50.0.0)
 
+CHECKSUMS
+  bundler (4.1.4) sha256=06422046a19bb67b046795d744a662f01d03a7c5e8ef44afbc3431f31c8dee2f
+  rake-compiler-dock (1.12.0) sha256=f13205c2738f3d2053afcd03491a9e4541b22a59a0bfc53fc8bc883bd8188023
+  rb_sys (0.9.130) sha256=7d486d99c1da02635515deaf9860fc5aea90bb4ab2589b2deec7fdc7d3548615
+  ruzzy (0.8.0) sha256=29b9fc2e5e4bfdc349cdc5eb9bc7446b905eaadcea46501177a84fa68d872201
+  wasmtime (50.0.0) sha256=e9013bd1f0d29d3024f47b785e4087e9c21e676102ff5adb2f18c84cc6824f2e
+  wasmtime (50.0.0-x86_64-linux) sha256=dca5ad649c15f4ef35b1a731569b574ea2db89e44f431523ba6a6a6a9aebf1b4
+
 BUNDLED WITH
-   2.5.22
+  4.1.4

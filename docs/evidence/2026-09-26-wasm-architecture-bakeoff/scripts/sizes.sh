@@ -22,7 +22,7 @@ row() { # name wasm js...
     "$n" "$(sz "$w")" "$(sz "$T/s.wasm")" "$(gz "$T/s.wasm")" "$oz" "$js" "$jsg" "$(sha256sum "$w" | cut -c1-16)"
 }
 H="$EV/js/hosts.mjs"; D="$EV/js/driver.mjs"
-echo "# $(date +%F). wasm-tools 1.259.0, binaryen 132, gzip -9. JS = bytes the host loads besides the wasm."
+echo "# $(date +%F). wasm-tools 1.264.0, binaryen 132, gzip -9. JS = bytes the host loads besides the wasm."
 for n in rust-uu rust-w1 rust-c awslc-w1 awslc-c ossl-w1 ossl-c; do row "$n" "$SCRATCH/art/$n.wasm" "$H" "$D"; done
 for n in awslc-em ossl-em libressl-em; do row "$n" "$SCRATCH/em/$n/aprv-em.wasm" "$SCRATCH/em/$n/aprv-em.mjs" "$D" "$EV/js/emscripten-host.mjs"; done
 for n in awslc-em-web ossl-em-web libressl-em-web; do [ -d "$SCRATCH/em/$n" ] && row "$n" "$SCRATCH/em/$n/aprv-em.wasm" "$SCRATCH/em/$n/aprv-em.mjs" "$D" "$EV/js/emscripten-host.mjs"; done

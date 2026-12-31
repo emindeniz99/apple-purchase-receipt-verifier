@@ -17,7 +17,7 @@ echo "## crypto/ec/ec_curve.c: the curves whose EC_METHOD the option switches (l
 grep -n 'nistp224_method\|nistp256_method\|nistp384_method\|nistp521_method' "$O/crypto/ec/ec_curve.c" | grep -v s390x
 echo "## Configurations/10-main.conf, linux-generic32: the release CFLAGS the baseline uses"
 awk '/"linux-generic32" =>/,/^    },/' "$O/Configurations/10-main.conf" | grep -n 'CFLAGS\|release\|inherit'
-echo "## wasi-sdk 34 clang, wasm32-wasip1: __SIZEOF_INT128__ = $(echo '__SIZEOF_INT128__' | "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -E -x c - | tail -1); little-endian, unaligned loads allowed by the wasm spec"
+echo "## wasi-sdk 35 clang, wasm32-wasip1: __SIZEOF_INT128__ = $(echo '__SIZEOF_INT128__' | "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -E -x c - | tail -1); little-endian, unaligned loads allowed by the wasm spec"
 printf 'unsigned __int128 m(unsigned long long a, unsigned long long b){return (unsigned __int128)a*b;}\n' > "$X/i128.c"
 "$WASI_SDK/bin/clang" --target=wasm32-wasip1 -O2 -c "$X/i128.c" -o "$X/i128.o"
 echo "a 64x64->128 multiply compiles to: $(wasm-tools print "$X/i128.o" | grep -oE 'call \$?[a-z_0-9]+|i64\.mul' | sort | uniq -c | tr '\n' ' ')(a compiler-rt helper call, not one instruction)"

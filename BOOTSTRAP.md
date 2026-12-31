@@ -39,9 +39,9 @@ Still open: RubyGems, NuGet, Packagist and Docker Hub (a first publish or
 a one-time setup each, below); the Cloudflare token the Workers example's
 deploy needs; crates.io, never published, on purpose; the
 `-wasm` Maven artifact, held until the owner flips
-`APRV_PUBLISH_JAVA_WASM`; two owner decisions that are not registries, the
-Maven Central release count and the Java 8 CI distribution; and the
-one-time setup for fuzz findings and OSS-Fuzz.
+`APRV_PUBLISH_JAVA_WASM`; one owner decision that is not a registry, the
+Maven Central release count; and the one-time setup for fuzz findings
+and OSS-Fuzz.
 
 ## RubyGems
 
@@ -385,17 +385,6 @@ maven-central" (0.12.0). When a completion has to reach Central:
 RubyGems, crates.io, NuGet and the Go proxy have no monthly cap, so they
 add no pressure of their own — but a fix in any one of them still spends a
 Central release.
-
-## The Java 8 CI distribution — an owner decision
-
-Temurin's Java 8 builds end in late 2026. Two CI jobs run on a real Java 8
-JVM, `java-runtime-8` (the main artifact) and `java-wasm-runtime-8` (the
-`-wasm` server engine), and the Java 8 floor is only a tested claim while
-they do.
-
-1. Choose Zulu 8 or Corretto 8.
-2. Move both jobs to it before Temurin's last Java 8 build, and say so in
-   SUPPORT-MATRIX.md.
 
 ## The corpus archive
 

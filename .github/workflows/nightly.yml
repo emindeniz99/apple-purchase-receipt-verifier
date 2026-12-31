@@ -495,7 +495,8 @@ jobs:
   # still open, so a red nightly reaches the owner's inbox instead of
   # waiting for someone to look (it was red from 2026-10-03 to 2026-10-07
   # unseen). A manual run reports to whoever started it, so it is left
-  # out. Closing the issue once nightly is green again is the owner's.
+  # out. The issue is closed by hand once the cause is fixed and nightly is
+  # green again.
   report-failure:
     needs: [rust-fuzz-openssl, java-differential, java-wasm-s390x, corpus-reference, corpus-verdicts, corpus, java-vendors]
     if: failure() && github.event_name == 'schedule'

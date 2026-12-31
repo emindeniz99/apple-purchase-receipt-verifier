@@ -1,5 +1,5 @@
 #!/bin/sh
-# Imports and sizes of this round's artifacts (wasm-tools 1.259.0, gzip -9).
+# Imports and sizes of this round's artifacts (wasm-tools 1.264.0, gzip -9).
 #   scripts/inspect.sh > results/imports-sizes.txt
 set -eu
 . "$(dirname "$0")/env.sh"

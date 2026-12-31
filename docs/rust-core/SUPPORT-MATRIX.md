@@ -24,9 +24,9 @@ Owner, 2026-09-28 (DECISIONS.md R30).
 | PHP | 8.2 | 8.2 | unchanged |
 | Rust crate | the core's `rust-version` | 1.85.0 | the workspace's; `wasmtime` 52.0.1 in the server declares MSRV 1.98 ([aprv-server][server]), which binds only the server |
 
-**Java 8 in CI.** Temurin's Java 8 builds end in late 2026 (0.7-api.md,
-"The other ports"). The `java-runtime-8` leg, which runs the server engine
-on a real Java 8 JVM, moves to Zulu 8 or Corretto 8 before then.
+**Java 8 in CI.** `java-runtime-8` runs the main artifact and
+`java-wasm-runtime-8` the server engine on a real Java 8 JVM, Corretto 8
+since 2026-12-31 (owner).
 
 ## 2. Platforms per host
 
