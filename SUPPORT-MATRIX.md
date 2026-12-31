@@ -180,7 +180,8 @@ Go 1.28 ships in February 2027. The floor moved from 1.22 to 1.25 on
 | 3.4 | active | 2028-03-31 | `ruby`, `ruby-macos`, `ruby-tools` |
 | 4.0 | active | 2029-03-31 | `ruby`, `ruby-gem` |
 
-Ruby 4.1 ships in December 2026. 0.7 raised the floor from 3.1 to 3.3 for
+Ruby 4.1 shipped on 2026-12-25. It joins the matrix when the `wasmtime` gem
+has a release for it: every prebuilt 50.0.0 gem asks for Ruby below 4.1. 0.7 raised the floor from 3.1 to 3.3 for
 `Data` (rule 2), and 3.1 and 3.2, both past EOL, left the matrix with it.
 
 ### PHP
@@ -289,7 +290,7 @@ Notes on the rows:
 | Hermes (React Native) | not supported: not tested here, and it has no `WebAssembly` object, per the vendor's documentation |
 | GraalJS, Nashorn | not supported: not tested here. Per the vendors' documentation, neither offers the APIs the npm package loads the module with (`node:fs`, or `fetch` with `import.meta.url`), and Nashorn has no WebAssembly. On a JVM, use the Java artifacts |
 
-**The Python platforms without a wheel.** wasmtime-py 49.0.0 has no wheel
+**The Python platforms without a wheel.** wasmtime-py 51.0.0 has no wheel
 for manylinux armv7l, i686, ppc64le, s390x and riscv64; `linux_armv6l`;
 musllinux armv7l, i686, ppc64le and riscv64; and Windows win32. The package
 publishes platform-tagged wheels only, so pip falls back to the source
@@ -329,7 +330,7 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
+| When the `wasmtime` gem supports it | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |
 | August 2027 | Spring Boot 4.1 leaves `boot:` after its end on 2027-07-31, and 4.2 moves into the sample's pom | `java/samples/spring-boot-smoke/pom.xml`, ci.yml `java-spring-boot`, `java-wasm-consumers` |

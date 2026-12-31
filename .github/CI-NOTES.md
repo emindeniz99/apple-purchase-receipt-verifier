@@ -70,7 +70,7 @@ Its first step fails when a job in `ci.yml` is missing from its `needs:`.
 | module | `rust-wasm`; `rust-wasm-checks` (tools' tests, `check-wasm.sh`, on a PR `check-wit-version.sh` against the base (an interface change must move the WIT package version; doc comments may change freely), the ABI tests, the cases, the wire schemas, wasm32 clippy, a reproduction in a fresh clone); `rust-wasm-abi` (`rust/bindings/abi/tests` with `APRV_WASM` and `APRV_COMPONENT`); `wasm-copies` (every committed copy and every pin; strict on `release-please--*` branches, warnings elsewhere) | `aprv-wasm` |
 | rust | `rust` (`--workspace`, target/ cached, 40 minutes, strace required, the 1.85.0 floor without `aprv-abi`, and a leg on an OpenSSL 4 built by `tools/openssl-native.sh`: OD-09), `rust-lint` (with `tools/check-layering.mjs`), `rust-ffi`, `elixir-ffi`, `rust-fuzz`, `rust-supply-chain` | nothing |
 | server | `aprv-server` (x86_64 gnu, aarch64 musl with its own static build, macOS, Windows: fmt, both clippy feature sets, tests with `--include-ignored`), `aprv-server-contract` (Spectral, two Schemathesis runs), `aprv-server-image` (buildx from source per architecture, and the `prebuilt` stage on amd64, each through `docker-smoke.sh`) | `aprv-wasm`; `aprv-server-linux` for the contract and the prebuilt image |
-| node | `node`, `node-runtimes` (node, bun, deno, workerd, edge), `node-browsers` (Playwright 1.56.1), `node-lint`, `smoke-npm` | `aprv-wasm` (the component) |
+| node | `node`, `node-runtimes` (node, bun, deno, workerd, edge), `node-browsers` (Playwright), `node-lint`, `smoke-npm` | `aprv-wasm` (the component) |
 | python | `python` (Python 3.11 to 3.15 on the six runner images wasmtime-py ships wheels for, a second warm-cache run; on a pull request every line on Linux x86_64 and 3.11 and 3.15 on Linux arm64, with macOS and Windows in the wrapper jobs), `python-musl` (digest-pinned `ghcr.io/astral-sh/uv` Alpine images, with `libgcc`), `python-fuzz`, `python-tools`, `smoke-pypi` | `aprv-wasm` |
 | go | `go`, `go-platforms`, `go-cross`, `go-checks` (`go-lint`, then `go-scratch`: a static corpus runner in an empty chroot), `go-race`, `go-fuzz`, `smoke-go` | `aprv-wasm` |
 | swift | `swift` (6.3 and 6.4 containers, debug build then release tests), `swift-crypto-floor` (the same on 6.3 with swift-crypto moved to the manifest's 3.0.0 floor), `swift-macos` and `swift-ios` (`macos-26`: the package needs Swift tools 6.3; on a pull request both run in `swift-apple`, through `.github/scripts/swift-apple.sh`), `swift-fuzz`, `swift-format`, `smoke-swiftpm` | `aprv-wasm` |
@@ -419,13 +419,15 @@ so each one names the event that should send someone back to it.
   Revisit when `ubuntu-latest` moves to a newer Ubuntu: the packages may
   be gone, and the job then needs the clang that release ships, or the
   runner pinned to `ubuntu-24.04`.
-- **`macos-15-intel`.** GitHub's last Intel macOS image. `release.yml`
-  builds the `x86_64-apple-darwin` `aprv` binary on it, and a push to
-  main runs `python` on it. Revisit when GitHub announces its retirement:
-  the binary can be cross-built from an arm64 runner (the target ships
-  with rustup, and the macOS SDK builds both), but nothing then runs it
-  on real Intel hardware, so the release notes or SUPPORT-MATRIX.md would
-  have to say the x86_64 macOS binary is built and not tested.
+- **`macos-15-intel`.** The older of GitHub's two Intel macOS images; it
+  stays because a run there says more about the floor than one on
+  `macos-26-intel`. `release.yml` builds the `x86_64-apple-darwin` `aprv`
+  binary on it, and a push to main runs `python` on it. When GitHub
+  retires it, move to `macos-26-intel`. When that goes too, the binary can
+  be cross-built from an arm64 runner (the target ships with rustup, and
+  the macOS SDK builds both), but nothing then runs it on real Intel
+  hardware, so the release notes or SUPPORT-MATRIX.md would have to say
+  the x86_64 macOS binary is built and not tested.
 - **workerd `compatibilityDate` and `compatibility_date`.** workerd
   chooses its behaviour by this date, not by its own version, so the
   dates in `node/runtime-smoke/workerd.capnp` and

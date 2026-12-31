@@ -83,7 +83,7 @@ Add to the job, after the build:
    runs it too, since it matches `test/*.test.mjs`). Both call `cargo
    metadata` and `cargo tree` on `rust/`, so they fetch the crates once.
 10. **cargo-deny** over the workspace now sees the dev-dependency
-    `jsonschema` 0.58.2 (no network features) and `wit-bindgen` 0.63.0 with
+    `jsonschema` (no network features) and `wit-bindgen` with
     its generator crates: `bans licenses sources` pass with `deny.toml` as
     it is (checked with cargo-deny 0.18.9; `advisories` not run, the
     database could not be fetched). Do not run it over
