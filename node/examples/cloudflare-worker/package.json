@@ -11,9 +11,10 @@
     "apple-purchase-receipt-verifier": "^0.13.0"
   },
   "devDependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   },
   "overrides": {
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "ws": "8.23.4"
   }
 }
