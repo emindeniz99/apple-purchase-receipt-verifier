@@ -13,8 +13,9 @@
 # as a test under ../tests/ rather than committing it here.
 #
 # Requires uv. The fuzzer is installed into an ephemeral environment next to
-# wasmtime and platformdirs, the package's dependencies, so nothing here is a
-# dependency of the package: `uv pip install -e .` in python/ never sees
+# the package's dependencies at the versions ../uv.lock holds, so a release
+# minutes old never runs here (atheris is pinned below, and toolchain-watch
+# reports a newer one). Nothing here is a dependency of the package: `uv pip install -e .` in python/ never sees
 # atheris. FUZZ_PYTHON overrides the interpreter, which is pinned to a line
 # atheris publishes a wheel for (see README.md).
 set -euo pipefail
@@ -35,14 +36,16 @@ fi
 # `harness` is on the path too, which is how the targets reach the library
 # without importing it ahead of the instrumentation block.
 export PYTHONPATH="$here/..:$here"
+generated="$here/.seeds-generated"
+mkdir -p "$generated/endpoint-json"
+uv export --quiet --project "$here/.." --locked --no-emit-project \
+  --output-file "$generated/requirements.txt" >/dev/null
 python=(uv run --no-project --python "${FUZZ_PYTHON:-3.13}"
-  --with atheris --with wasmtime --with platformdirs python)
+  --with atheris==3.1.0 --with-requirements "$generated/requirements.txt" python)
 
 # One seed is built here from a shared fixture rather than checked in, so the
 # genuine receipt keeps exactly one copy in the repository: the endpoint's
 # request body carrying it.
-generated="$here/.seeds-generated"
-mkdir -p "$generated/endpoint-json"
 "${python[@]}" - "$fixtures" "$generated" <<'PY'
 import json
 import sys
