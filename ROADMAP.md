@@ -15,8 +15,7 @@ Delete a line in the commit that ships it.
    contributor gate; owner-only), register the signing key on GitHub,
    enforce branch protection for admins, bootstrap RubyGems, NuGet and
    Docker Hub, submit the repository to Packagist, and settle the Maven
-   Central release count and the Java 8 CI distribution (BOOTSTRAP.md has
-   each). The crate is not on crates.io; `openssl-sys` no longer blocks
+   Central release count (BOOTSTRAP.md has each). The crate is not on crates.io; `openssl-sys` no longer blocks
    it, and the owner decides when to publish (BOOTSTRAP.md);
    the `-wasm` Maven artifact is held until the owner flips
    `APRV_PUBLISH_JAVA_WASM` (item 11).
