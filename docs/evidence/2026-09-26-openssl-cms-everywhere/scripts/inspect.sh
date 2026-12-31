@@ -1,5 +1,5 @@
 #!/bin/sh
-# Imports and sizes of every CMS artifact (wasm-tools 1.259.0, gzip -9).
+# Imports and sizes of every CMS artifact (wasm-tools 1.264.0, gzip -9).
 #   scripts/inspect.sh imports > results/imports.txt
 #   scripts/inspect.sh sizes   > results/sizes.txt
 set -eu

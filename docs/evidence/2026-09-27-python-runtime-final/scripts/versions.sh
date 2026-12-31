@@ -11,6 +11,6 @@ echo "pywasm: $("$PYWASM_VENV/bin/python" -c 'import importlib.metadata as m; pr
 echo "rust: $(rustc --version), $(cargo --version)"
 echo "zig: $("$S/venv-zig/bin/python" -m ziglang version) (PyPI ziglang), cargo-zigbuild $("$S/venv-zig/bin/cargo-zigbuild" --version | cut -d' ' -f2) (PyPI)"
 echo "qemu: $(qemu-aarch64 --version | head -1)"
-echo "wasm-tools: $("$SCRATCH/tools/wasm-tools-1.259.0-x86_64-linux/wasm-tools" --version) (compiles ../wat/*.wat)"
+echo "wasm-tools: $("$SCRATCH/tools/wasm-tools-1.264.0-x86_64-linux/wasm-tools" --version) (compiles ../wat/*.wat)"
 echo "module: aprv-abi1.wasm $(wc -c < "$MOD") bytes, sha256 $(sha256sum "$MOD" | cut -d' ' -f1) (expected $MOD_SHA256)"
 echo "round 9 native host reused for the A/B: aprv-wasmi2-auto (round 9's build-wasmi.sh wasmi2-auto), sha256 $(sha256sum "$SCRATCH/r9/bin/aprv-wasmi2-auto" | cut -d' ' -f1)"

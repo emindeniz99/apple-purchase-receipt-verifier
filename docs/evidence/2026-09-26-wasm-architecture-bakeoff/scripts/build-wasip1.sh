@@ -1,6 +1,6 @@
 #!/bin/sh
 # Route A and Route C builds: the previous bake-off's wasm32-wasip1 recipes
-# (OpenSSL 4.0.2 via wasi-sdk 34 + OPENSSL_DIR; AWS-LC via aws-lc-sys with
+# (OpenSSL 4.0.2 via wasi-sdk 35 + OPENSSL_DIR; AWS-LC via aws-lc-sys with
 # the wasi-sdk CMake toolchain and 5 flags), now over the clock seam.
 #
 #   scripts/build-wasip1.sh openssl-lib | <name> <openssl|awslc|rust> [HOST_CLOCK=1]

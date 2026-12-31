@@ -17,7 +17,7 @@ Placeholders:
 | Name | Meaning |
 |---|---|
 | `$REPO` | the repository root |
-| `$SCRATCH` | the wasm bake-off's scratch directory. It holds ABI v1's inputs (`abi/tree`, `abi/art/aprv-abi1.wasm`, `abi/calls`, `abi/run`), wasi-sdk 34.0, OpenSSL 4.0.2 for wasm, the tools in `tools/bin` and a Python venv in `pyvenv`. This round writes under `$SCRATCH/r12` (`$S` in the scripts) |
+| `$SCRATCH` | the wasm bake-off's scratch directory. It holds ABI v1's inputs (`abi/tree`, `abi/art/aprv-abi1.wasm`, `abi/calls`, `abi/run`), wasi-sdk 35.0, OpenSSL 4.0.2 for wasm, the tools in `tools/bin` and a Python venv in `pyvenv`. This round writes under `$SCRATCH/r12` (`$S` in the scripts) |
 | `$CORPORA` | the substrate bake-off's request corpora (1,179 rows, plus 5,000 mutants in `fuzz.jsonl`) |
 
 ## Files

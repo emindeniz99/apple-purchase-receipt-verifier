@@ -18,7 +18,7 @@ outside it, `$SPIKE` this folder, `$CORPORA` a folder of request corpora
 | `security-openssl/build.rs` | Emits `aprv_openssl`, `aprv_libressl` or `aprv_awslc` from openssl-sys's metadata, so library differences are one `cfg` each. |
 | `core-patch/substrate.rs` | The policy over the adapter: Java's order of checks and reason codes, no `unsafe`. Replaces the calls into `asn1`/`cms`/`x509`/`chain`/`crypto` for receipts and JWS. |
 | `core-patch/core.patch` | Adds the optional dependency, the `substrate*` features and the two dispatch points to a scratch copy of `rust/`. `@SPIKE@` is replaced with this folder by `build-variant.sh`. |
-| `scripts/build-libs.sh` | Downloads (pinned URL and sha256) and builds static OpenSSL 4.0.2 and LibreSSL 4.3.2 for Linux x86_64. |
+| `scripts/build-libs.sh` | Downloads (pinned URL and sha256) and builds static OpenSSL 4.0.2 and LibreSSL 4.4.1 for Linux x86_64. |
 | `scripts/build-variant.sh` | Builds the unchanged `rust/ffi` C ABI over the patched core for one variant. |
 | `scripts/all-variants.sh` | Every native variant, one build at a time, then every corpus. |
 | `scripts/run-corpora.sh` | One variant through every corpus via the previous spike's `run_rust.py`; writes `results/tri-<variant>-<corpus>.txt`. |
@@ -31,7 +31,7 @@ outside it, `$SPIKE` this folder, `$CORPORA` a folder of request corpora
 | `scripts/loc.sh`, `py/loc.py` | Line, `unsafe` and `cfg` counts. |
 | `py/memcheck.py` | Runs corpus rows one per process through `run1` under valgrind memcheck (or a sanitizer build). |
 | `py/mutate.py` | A seeded mutation corpus of receipt and JWS rows, for the brief fuzz. |
-| `scripts/build-wasm-libs.sh` | Fetches wasi-sdk 34 (pinned sha256) and builds OpenSSL 4.0.2 (works) and LibreSSL 4.3.2 (fails, recorded) for `wasm32-wasip1`. |
+| `scripts/build-wasm-libs.sh` | Fetches wasi-sdk 35 (pinned sha256) and builds OpenSSL 4.0.2 (works) and LibreSSL 4.4.1 (fails, recorded for 4.3.2) for `wasm32-wasip1`. |
 | `scripts/build-wasm.sh` | Builds `wasm/shim` for `wasm32-wasip1` or `wasm32-unknown-unknown` over the patched core. Carries the two link fixes the C substrates need on WASI. |
 | `wasm/shim/` | A cdylib that links the unchanged `rust/ffi` C ABI and adds `aprv_alloc`/`aprv_dealloc`, so a wasm host can pass bytes in. |
 | `wasm/run.mjs` | Runs a corpus through a wasm module under Node (`node:wasi`), Bun or Deno. Same row format as `run_rust.py`. |
@@ -48,7 +48,7 @@ outside it, `$SPIKE` this folder, `$CORPORA` a folder of request corpora
 | `ossl402` | OpenSSL 4.0.2, static | `substrate` | `build-libs.sh openssl` |
 | `ossl402pre` | same, with the Rust BER prescan first | `substrate,substrate-prescan` | same |
 | `ossl402a1` | same, signature through `PKCS7_verify` | `substrate,substrate-a1` | same |
-| `libressl432`, `libressl432a1` | LibreSSL 4.3.2, static | as above | `build-libs.sh libressl` |
+| `libressl432`, `libressl432a1` | LibreSSL, static (4.3.2 as measured, 4.4.1 now) | as above | `build-libs.sh libressl` |
 | `awslc`, `awslca1` | AWS-LC 1.73.0 in aws-lc-sys 0.41.0 | `substrate-aws-lc` (+`substrate-a1`) | crates.io |
 | `ossl36v` | OpenSSL 3.6.3 in openssl-src 300.6.1 | `substrate-vendored` | crates.io |
 | `ossl402neg` | `ossl402` with `negative-control` | isolation check only | same |
@@ -100,7 +100,7 @@ $SPIKE/scripts/run-corpora.sh rust fuzz; $SPIKE/scripts/run-corpora.sh ossl402 f
 $SPIKE/scripts/build-wasm-libs.sh wasi-sdk
 $SPIKE/scripts/build-wasm-libs.sh openssl
 $SPIKE/scripts/build-wasm-libs.sh libressl        # fails: see the note, section 7
-WS=$SCRATCH/wasi-sdk-34.0-x86_64-linux; export WASI_SDK=$WS
+WS=$SCRATCH/wasi-sdk-35.0-x86_64-linux; export WASI_SDK=$WS
 T="--target=wasm32-wasip1 --sysroot=$WS/share/wasi-sysroot"
 $SPIKE/scripts/build-wasm.sh rust wasm32-wasip1 ""
 $SPIKE/scripts/build-wasm.sh rust-uu wasm32-unknown-unknown ""
@@ -122,8 +122,8 @@ $SPIKE/scripts/bench-wasm.sh ossl402-w-wasm32-wasip1 <module> 1000
 ```
 
 Pinned downloads (all checked by sha256 in the scripts): OpenSSL 4.0.2
-`736b4675…543a8`, LibreSSL 4.3.2 `edf01aee…0847b5` (signed SHA256 file),
-wasi-sdk 34.0 `b761e3a0…984b2c4` (no published checksum; first-use hash).
+`736b4675…543a8`, LibreSSL 4.4.1 `290cdf1b…aa3a22` (signed SHA256 file),
+wasi-sdk 35.0 `92848e3c…4e88d72` (no published checksum; first-use hash).
 Crates come from crates.io at the versions in `security-openssl/Cargo.toml`
 and the ffi crate's `Cargo.lock`.
 

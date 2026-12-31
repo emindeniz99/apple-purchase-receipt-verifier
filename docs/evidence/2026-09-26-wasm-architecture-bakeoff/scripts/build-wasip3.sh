@@ -1,7 +1,7 @@
 #!/bin/sh
 # Route D on WASI 0.3 (P3): the same guest (world aprv-wasi), Rust's
 # wasm32-wasip3 target (nightly only: stable 1.98.1 ships no rust-std for
-# it), AWS-LC compiled by wasi-sdk 34's wasm32-wasip3 CMake toolchain.
+# it), AWS-LC compiled by wasi-sdk 35's wasm32-wasip3 CMake toolchain.
 # The nightly toolchain lives in $SCRATCH/rustup (RUSTUP_HOME), not in the
 # user's rustup.
 #   scripts/build-wasip3.sh <name>

@@ -22,7 +22,7 @@ pack)
     node -e 'const [t,d,n,s]=process.argv.slice(1);const p=JSON.parse(require("fs").readFileSync(t+"/package.json"));p.name=n;p.description=s;require("fs").writeFileSync(d+"/package.json",JSON.stringify(p,null,2)+"\n")' \
       "$PREV/npm/core" "$d" "aprv-spike-$p-openssl-cms" "Spike only (never published): OpenSSL 4.0.2 CMS path, $p wasm, thin JS facade."
     { echo "This package contains OpenSSL 4.0.2, Rust std and crates (MIT OR Apache-2.0), and wasi-libc"
-      echo "(wasi-sdk 34), compiled into its .wasm. The OpenSSL license follows."; echo
+      echo "(wasi-sdk 35), compiled into its .wasm. The OpenSSL license follows."; echo
       cat "$C/lic/openssl-4.0.2/LICENSE.txt"; } > "$d/THIRD-PARTY-NOTICES.txt"
     (cd "$OUT" && npm pack --silent "$d" >/dev/null)
   done

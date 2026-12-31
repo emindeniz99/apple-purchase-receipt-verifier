@@ -4,7 +4,7 @@
 set -eu
 : "${REPO:?}" "${SCRATCH:?}"
 imp() { wasm-tools print "$1" | grep "(import" | sed -E 's/^ *\(import "([^"]+)" "([^"]+)".*/\1.\2/' | tr '\n' ' '; echo; }
-echo "# $(date +%F), wasm-tools 1.259.0"
+echo "# $(date +%F), wasm-tools 1.264.0"
 for n in rust-uu rust-uu-noseam rust-w1 rust-w1h rust-c awslc-w1 awslc-w1h awslc-c ossl-w1 ossl-w1h ossl-c; do
   printf '%-16s %3s imports: ' "$n" "$(wasm-tools print "$SCRATCH/art/$n.wasm" | grep -c '(import')"; imp "$SCRATCH/art/$n.wasm"
 done

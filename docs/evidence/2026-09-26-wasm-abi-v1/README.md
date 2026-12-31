@@ -16,7 +16,7 @@ Placeholders:
 | `$REPO` | the repository root |
 | `$SCRATCH` | the wasm bake-off's scratch directory; this round writes under `$SCRATCH/abi` |
 | `$CORPORA` | the substrate bake-off's request corpora (1,179 rows, plus 5,000 mutants in `fuzz.jsonl`) |
-| `$WASI_SDK` | wasi-sdk 34.0 |
+| `$WASI_SDK` | wasi-sdk 35.0 |
 | `$JDK17`, `$JDK21` | JDK homes (17 runs the Endive plugin; 21 runs everything) |
 
 ## Files

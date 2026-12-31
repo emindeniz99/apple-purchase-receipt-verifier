@@ -351,6 +351,22 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-31 | 2026-09-29-canonical-abi-final | `hosts/wasmtime-rs/Cargo.toml` | wasmtime | `=51.0.2` | `=52.0.1` | checked with `component` and with no features; built with `compile,component`, and its `tests` mode prints what 51.0.2 prints here, one failure included (below) |
 | 2026-12-31 | 2026-09-29-canonical-abi-final | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.43.0` | `1.44.0` | transpiles the guest with the script's options; `run-calls.mjs tests` on Node 22 prints the lines `results/tests-jco.txt` records for Node; Deno, Bun and the corpus not run |
 | 2026-12-31 | 2026-09-29-canonical-abi-spike | `scripts/jco.sh` | @bytecodealliance/jco (npm) | `1.43.0` | `1.44.0` | transpiles this guest with the script's options, `--minify` included; `run-calls.mjs tests` runs to the end on Node 22 for both outputs; the corpus not run |
+| 2026-12-31 | 2026-09-25-rust-core-spikes | `wasm/workerd/package.json` | workerd | `^1.20261217.1` | `^1.20261223.1` | resolves (npm 10); not run |
+| 2026-12-31 | 2026-09-26-openssl-asn1-payload | `scripts/inspect.sh` (comment) | wasm-tools | `1.259.0` | `1.264.0` | not run |
+| 2026-12-31 | 2026-09-26-openssl-cms-everywhere | `scripts/inspect.sh` (comment) | wasm-tools | `1.259.0` | `1.264.0` | not run |
+| 2026-12-31 | 2026-09-26-openssl-cms-everywhere | `scripts/npm.sh` (the notice it writes) | wasi-sdk | `34` | `35` | not run |
+| 2026-12-31 | 2026-09-26-security-substrate-bakeoff | `scripts/build-wasm-libs.sh`, `README.md` | wasi-sdk (tarball and SHA-256) | `34.0` | `35.0` | `openssl` builds 4.0.2; `libressl` stops at the missing `syslog.h`, one of the errors `results/wasm-build.txt` records; the `wasi-sdk` step not run |
+| 2026-12-31 | 2026-09-26-wasm-abi-v1 | `README.md` | wasi-sdk | `34.0` | `35.0` | `scripts/build.sh` builds the module, with the two `aprv` imports and no WASI import; its hash differs (below) |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | workerd (npm) | `1.20261217.1` | `1.20261223.1` | installed beside wrangler 4.177.0 (npm 10), which keeps its own 1.20261217.1; the binary prints its version, no worker run |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wasi-sdk | `34.0` | `35.0` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/fetch-tools.sh` | wasm-tools | `1.259.0` | `1.264.0` | the script ran to the end (download, SHA-256, unpack) |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/build-wasip1.sh`, `-wasip2.sh`, `-wasip3.sh` (comments) | wasi-sdk | `34` | `35` | built: Route C with OpenSSL and with AWS-LC, no WASI import in either, and the AWS-LC components for WASI 0.2 and 0.3; none of them run |
+| 2026-12-31 | 2026-09-26-wasm-architecture-bakeoff | `scripts/imports.sh`, `scripts/sizes.sh` (labels), `py/features.py` (comment) | wasm-tools | `1.259.0` | `1.264.0` | `features.py` run on the canonical-abi-final and ABI v1 modules; the two scripts not run |
+| 2026-12-31 | 2026-09-26-wasm-speed | `README.md`, `scripts/facts.sh` (label) | wasi-sdk | `34.0` | `35.0` | not run |
+| 2026-12-31 | 2026-09-26-wasm-speed | `scripts/env.sh` (comment) | wasm-tools | `1.259.0` | `1.264.0` | not run |
+| 2026-12-31 | 2026-09-27-python-runtime-final | `scripts/versions.sh` | wasm-tools path from the bake-off's `fetch-tools.sh` | `1.259.0` | `1.264.0` | the path exists after `fetch-tools.sh`; the script not run |
+| 2026-12-31 | 2026-09-29-canonical-abi-final | `scripts/env.sh`, `build.sh`, `versions.sh`, `README.md` | wasi-sdk | `34.0` | `35.0` | `build.sh` builds the core module and wasm-tools 1.264.0 makes the component; `jco.sh tests node` prints the lines `results/tests-jco.txt` records for Node; the corpus and the other hosts not run |
+| 2026-12-31 | 2026-09-29-canonical-abi-spike | `scripts/env.sh`, `build.sh`, `README.md` | wasi-sdk | `34.0` | `35.0` | `build.sh v1 cabi checked` builds the three modules and both components; `jco.sh tests` prints the lines `results/tests-jco.txt` records, timings aside; the corpus and the other hosts not run |
 
 The 2026-12-25 round took releases published before 2026-12-18T08:30Z and
 covers the tools that scripts download, too. The guests were built with
@@ -370,8 +386,12 @@ wasm-tools 1.259.0 and the .NET SDK 11.0.101.
 
 Both passes left these alone:
 
-- wasi-sdk 34, wasm-tools 1.259.0 and the OpenSSL tarballs, which move with
-  the pins of the released module.
+- wasi-sdk 34 and wasm-tools 1.259.0, because they were to move with the
+  pins of the released module. Those pins had moved already, wasm-tools on
+  2026-12-09 and wasi-sdk on 2026-12-22, so the spikes were behind; they
+  followed on 2026-12-31.
+- The OpenSSL tarballs. The spikes build 4.0.2, a version their variant
+  names and install paths carry; the released module has 4.0.4.
 - Rust 1.98.1 in the `env.sh` files. They select the shared toolchain
   `2026-09-26-substrate-followup/scripts/rust198.sh` installs, and that
   script asks whether 1.98.1 works.
@@ -385,21 +405,21 @@ The variant name `libressl432` and the version labels scripts print stay
 as measured, so a rerun's output names the old version there.
 
 The 2026-12-31 round took releases published before 2026-12-24T15:50Z, a
-seven-day cooldown again. No source file had to change. Two pins wait:
-`wasm-bindgen` stays at 0.2.130 because 0.2.131 came out on
-2026-12-24T21:22Z, and workerd stays at 1.20261217.1 because 1.20261223.1
-came out on 2026-12-24T19:39Z. Every other spike pin was already at the
-newest release past the cooldown, or is one that stays put: the list above
-still applies, as do the pins under "Not moved", and `openssl`,
-`openssl-sys` and `wit-bindgen` were left out of this round.
+seven-day cooldown again. No source file had to change in its first pass.
+One pin waits: `wasm-bindgen` stays at 0.2.130 because 0.2.131 came out on
+2026-12-24T21:22Z. Every other spike pin was already at the newest release
+past the cooldown, moved in the second pass below, or is one that stays
+put: the list above still applies, as do the pins under "Not moved", and
+`openssl`, `openssl-sys` and `wit-bindgen` were left out of this round.
 
-It ran on Ubuntu 24.04.5 x86_64 with gcc 13.3.0, Rust 1.100.1, wasi-sdk 34,
-wasm-tools 1.259.0, Node 22.24.0 with npm 10.9.9 and Python 3.13.18. The
-guests were built from the v0.6.0 core's pure-Rust code with the bake-off's
-`clock-seam.patch`, not with `build.sh`: that needs the OpenSSL tree, and
-its `crt1-reactor.o` link argument is a duplicate symbol under Rust 1.100.1
-(the script selects 1.98.1). The `tests` modes read two calls, the public
-G5 receipt and the shared sandbox transaction, taken from `fixtures/`.
+The first pass ran on Ubuntu 24.04.5 x86_64 with gcc 13.3.0, Rust 1.100.1,
+wasi-sdk 34, wasm-tools 1.259.0, Node 22.24.0 with npm 10.9.9 and Python
+3.13.18. The guests were built from the v0.6.0 core's pure-Rust code with
+the bake-off's `clock-seam.patch`, not with `build.sh`: that needs the
+OpenSSL tree, and its `crt1-reactor.o` link argument is a duplicate symbol
+under Rust 1.100.1 (the script selects 1.98.1). The `tests` modes read two
+calls, the public G5 receipt and the shared sandbox transaction, taken from
+`fixtures/`.
 
 Two checks do not pass, and neither did with the earlier pins:
 
@@ -413,6 +433,33 @@ Two checks do not pass, and neither did with the earlier pins:
 - In `hosts/wasmtime-rs` the check "random-get answering the wrong length
   traps" fails with this guest on 51.0.2 and on 52.0.1. The guest never
   asks for random bytes, because the OpenSSL code that does is not in it.
+
+A second pass on 2026-12-31 took the last 16 rows of the table: workerd
+1.20261223.1 (published 2026-12-24T19:39Z, seven days old by then),
+wasi-sdk 35.0 (2026-12-11) and wasm-tools 1.264.0 (2026-12-02). Both
+archives hash to the SHA-256 in `tools/wasm-toolchain.sh`. Labels that name
+wasi-sdk or wasm-tools moved with them; the other labels stay as measured.
+
+One source file changed. wasi-sdk 35's wasi-libc references `poll_oneoff`,
+so `2026-09-26-wasm-architecture-bakeoff/c/wasi-none.c` defines it as a
+trap, as `rust/bindings/abi/wasi-none.c` has done since 2026-12-22. Without
+it the module imports `wasi_snapshot_preview1`, and `wasm-tools component
+new` refuses it.
+
+This pass ran the spikes' own build scripts, OpenSSL 4.0.2 included, on the
+v0.6.0 `rust/` with this folder's scripts. It used Rust 1.98.1 as the
+scripts select, where the reactor start file links, and a nightly of
+2026-12-30 for WASI 0.3. `canonical-abi-final/scripts/build.sh` asks for a
+`guest/Cargo.lock`, which the repository does not carry; the one
+`canonical-abi-spike/scripts/build.sh` writes served for both. The jco
+checks read the same two calls as in the first pass.
+
+The ABI v1 module no longer comes out as `b14e14b2…`, the hash that
+`build.sh` in `2026-09-26-aprv-server` and `2026-09-27-static-musl-server`
+and `arm64-native.sh` in `2026-09-27-python-runtime-final` insist on. It
+did not with wasi-sdk 34 either (tried here with the other pins of today):
+the `openssl` crate moved on 2026-12-09, and the module records build
+paths. Those three scripts need the measured module.
 
 ## Where this stops holding
 

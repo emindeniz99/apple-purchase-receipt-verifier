@@ -15,5 +15,5 @@ REFWASM="$SCRATCH/asn1/art/new-c.wasm"
 NATIVENEW="$SCRATCH/asn1/run/new"              # native C ABI, same source
 NODEROWS="$SCRATCH/asn1/wrun/new-c-node-trap"  # Node, round 4's new-c.wasm
 export RUSTUP_HOME="$SCRATCH/rustup" CARGO_HOME="$SCRATCH/cargo198" RUSTUP_TOOLCHAIN=1.98.1
-export PATH="$SCRATCH/tools/bin:$PATH"          # wasm-tools 1.259.0, wasm-opt (binaryen 132)
+export PATH="$SCRATCH/tools/bin:$PATH"          # wasm-tools 1.264.0, wasm-opt (binaryen 132)
 mkdir -p "$ART" "$S/run" "$S/src"

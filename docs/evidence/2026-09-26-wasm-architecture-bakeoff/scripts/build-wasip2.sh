@@ -1,7 +1,7 @@
 #!/bin/sh
 # Route D, the standard way: the component guest (component/guest, world
 # aprv-wasi) built for Rust's wasm32-wasip2 target, AWS-LC compiled by
-# wasi-sdk 34 for wasm32-wasip2 through aws-lc-sys. rustc links it with
+# wasi-sdk 35 for wasm32-wasip2 through aws-lc-sys. rustc links it with
 # wasm-component-ld straight into a component. No adapter, no stub file.
 #   scripts/build-wasip2.sh <name>
 set -eu
