@@ -5,8 +5,9 @@
 # cargo-cyclonedx, schemathesis, symfony/process, Spring Boot, Maven,
 # build and setuptools); age in install-age.sh; palantir-java-format in
 # the poms; bun, deno, workerd and the npm overrides in the node
-# manifests; rustup in
-# tools/reproduce/Dockerfile; and every image a workflow or composite
+# manifests; rustup in tools/reproduce/Dockerfile; Jazzer, PHP-Fuzzer and
+# atheris in the fuzz scripts; the cross linkers in
+# tools/cross/requirements.txt; and every image a workflow or composite
 # action pins by digest. The header of tools/toolchain-watch.mjs lists
 # each with its source.
 # tools/toolchain-watch.mjs compares each against upstream (a release or a

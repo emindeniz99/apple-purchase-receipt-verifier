@@ -48,6 +48,7 @@ test('reads every other pin from the files that hold it', () => {
     'cbindgen', 'spectral-cli', 'Gradle', 'rustup', 'symfony/process', 'schemathesis', 'zizmor', 'ty',
     'cargo-deny', 'cargo-fuzz', 'cargo-cyclonedx', 'Maven', 'build', 'setuptools', 'Spring Boot', 'bun',
     'deno', 'workerd', 'minimatch', 'sharp', 'ws', 'uv', 'age', 'palantir-java-format',
+    'Jazzer', 'PHP-Fuzzer', 'atheris', 'ziglang', 'cargo-zigbuild', 'cargo-xwin', 'ninja',
   ]);
   for (const version of Object.values(others)) assert.match(version, /^\d+(\.\d+)+$/);
   const cbindgen = OTHER_PINS[0];
@@ -100,12 +101,26 @@ test('reads the pins whose shape a regex could misread', () => {
   assert.throws(() => readPin(cyclonedxLocked, pin('cargo-cyclonedx')), /pins cargo-cyclonedx at 0\.5\.9 and 0\.5\.10/);
 });
 
+test('watches every package tools/cross/requirements.txt pins', () => {
+  // Dependabot leaves that file out, so a package added to it without a pin
+  // here would have no updater at all.
+  const file = 'tools/cross/requirements.txt';
+  const listed = [...read(file).matchAll(/^([A-Za-z0-9._-]+)\s*==/gm)].map((m) => m[1]);
+  assert.deepEqual(listed, OTHER_PINS.filter((p) => p.file === file).map((p) => p.name));
+  // A name in the header comment is not a pin.
+  const text = `# ziglang==0.17.0 is what the spike measured\nziglang==0.17.1 --hash=sha256:${'d'.repeat(64)}\n`;
+  assert.equal(readPin(text, pin('ziglang')), '0.17.1');
+});
+
 test('a use that names no version fails the run', () => {
   assert.throws(
     () => readPin('      - run: cargo install cargo-deny --locked\n      - run: cargo install cargo-deny --locked --version 0.20.2\n', pin('cargo-deny')),
     /runs cargo-deny 2 times and names its version 1 times/,
   );
   assert.throws(() => readPin('      - run: uvx zizmor .github/workflows/\n', pin('zizmor')), /pins no zizmor/);
+  // `--with atheris` alone would install whatever came out minutes ago.
+  assert.throws(() => readPin('uv run --with atheris python\n', pin('atheris')), /pins no atheris/);
+  assert.throws(() => readPin('uv run --with atheris==3.1.0 a\nuv run --with atheris b\n', pin('atheris')), /runs atheris 2 times and names its version 1 times/);
 });
 
 test('every setup-uv step names the same uv version', () => {
@@ -259,6 +274,7 @@ const SOURCES = [
   [/\/WebAssembly\/wasi-sdk\//, 'wasi-sdk'],
   [/\/openssl\/openssl\//, 'OpenSSL'],
   [/\/FiloSottile\/age\//, 'age'],
+  [/\/nikic\/PHP-Fuzzer\//, 'PHP-Fuzzer'],
   [/\/crates\/wit-bindgen-cli\//, 'wit-bindgen'],
   [/\/crates\/([^/]+)\/versions$/, 1],
   [/registry\.npmjs\.org\/(.+)$/, 1],
@@ -267,10 +283,11 @@ const SOURCES = [
   [/apache\/maven\/apache-maven\//, 'Maven'],
   [/spring-boot-dependencies\//, 'Spring Boot'],
   [/palantir-java-format\//, 'palantir-java-format'],
+  [/com\/code-intelligence\/jazzer\//, 'Jazzer'],
   [/services\.gradle\.org/, 'Gradle'],
   [/static\.rust-lang\.org\/rustup\//, 'rustup'],
 ];
-const GITHUB_TAG = { 'wasi-sdk': 'wasi-sdk-', OpenSSL: 'openssl-', age: 'v' };
+const GITHUB_TAG = { 'wasi-sdk': 'wasi-sdk-', OpenSSL: 'openssl-', age: 'v', 'PHP-Fuzzer': 'v' };
 
 function upstream({ releases, moved = {}, fail, githubDown = false }) {
   const respond = (body, headers = {}) => ({
@@ -397,6 +414,12 @@ test('exit 1 names each pin behind with its file, and ignores what is too young 
       'palantir-java-format': [['2.999.0', 8], [others['palantir-java-format'], 30]],
       uv: [['9.9.9', 20], [others.uv, 30]],
       workerd: [['1.29991231.1', 1], [others.workerd, 30]],
+      Jazzer: [['99.0.0', 9], [others.Jazzer, 30]],
+      'PHP-Fuzzer': [['99.0.0', 8], [others['PHP-Fuzzer'], 30]],
+      atheris: [['99.0.0', 2], [others.atheris, 30]],
+      // A post-release re-uploads its own version; it is not a newer one.
+      ziglang: [[`${others.ziglang}.post0`, 30], [others.ziglang, 30]],
+      'cargo-xwin': [['99.0.0', 12], [others['cargo-xwin'], 30]],
     },
     moved: {
       [`swift:${swift.tag}`]: [D('9'), 10],
@@ -411,13 +434,16 @@ test('exit 1 names each pin behind with its file, and ignores what is too young 
   has(`.github/workflows/ci.yml: cbindgen ${others.cbindgen} -> 99.0.0 (released ${ago(10).slice(0, 10)})`);
   has(`.github/workflows/release.yml: Maven ${others.Maven} -> ${mavenMajor}.${mavenMinor}.99 (released ${ago(9).slice(0, 10)})`);
   has(`java/pom.xml, java-wasm/pom.xml, java-bench/pom.xml: palantir-java-format ${others['palantir-java-format']} -> 2.999.0 (released ${ago(8).slice(0, 10)})`);
+  has(`java/fuzz/run.sh: Jazzer ${others.Jazzer} -> 99.0.0 (released ${ago(9).slice(0, 10)})`);
+  has(`php/fuzz/run.sh: PHP-Fuzzer ${others['PHP-Fuzzer']} -> 99.0.0 (released ${ago(8).slice(0, 10)})`);
+  has(`tools/cross/requirements.txt: cargo-xwin ${others['cargo-xwin']} -> 99.0.0 (released ${ago(12).slice(0, 10)})`);
   // uv names every workflow that runs setup-uv.
   const uvLine = lines.find((l) => l.includes(`: uv ${others.uv} -> 9.9.9 `));
   assert.ok(uvLine?.startsWith('.github/workflows/') && uvLine.includes('.github/workflows/ci.yml, '), r.out);
   assert.ok(lines.some((l) => l.startsWith(`${swift.files.join(', ')}: swift:${swift.tag} ${swift.digest.slice(0, 19)} -> ${D('9')} (pushed `)), r.out);
   assert.ok(lines.some((l) => l.includes(`ghcr.io/astral-sh/uv:${uv.tag}`) && l.endsWith('(age unknown: the registry gives no push time)')), r.out);
-  assert.equal(lines.length, 7, r.out);
-  assert.doesNotMatch(r.out, /: (OpenSSL|spectral-cli|Gradle|symfony\/process|workerd) |eclipse-temurin|rustup/);
+  assert.equal(lines.length, 10, r.out);
+  assert.doesNotMatch(r.out, /: (OpenSSL|spectral-cli|Gradle|symfony\/process|workerd|atheris|ziglang) |eclipse-temurin|rustup/);
 });
 
 test('GitHub releases come from releases.atom when the API refuses', async () => {

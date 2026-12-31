@@ -367,6 +367,9 @@ carrying those fixes on 2026-12-22, so their pins stay.
 | 2026-12-31 | 2026-09-27-python-runtime-final | `scripts/versions.sh` | wasm-tools path from the bake-off's `fetch-tools.sh` | `1.259.0` | `1.264.0` | the path exists after `fetch-tools.sh`; the script not run |
 | 2026-12-31 | 2026-09-29-canonical-abi-final | `scripts/env.sh`, `build.sh`, `versions.sh`, `README.md` | wasi-sdk | `34.0` | `35.0` | `build.sh` builds the core module and wasm-tools 1.264.0 makes the component; `jco.sh tests node` prints the lines `results/tests-jco.txt` records for Node; the corpus and the other hosts not run |
 | 2026-12-31 | 2026-09-29-canonical-abi-spike | `scripts/env.sh`, `build.sh`, `README.md` | wasi-sdk | `34.0` | `35.0` | `build.sh v1 cabi checked` builds the three modules and both components; `jco.sh tests` prints the lines `results/tests-jco.txt` records, timings aside; the corpus and the other hosts not run |
+| 2026-12-31 | 2026-10-31-cross-build-spike | `tools/cross/requirements.txt` | ziglang (PyPI) | `0.17.0` | `0.17.1` | built with cargo-zigbuild, row below |
+| 2026-12-31 | 2026-10-31-cross-build-spike | `tools/cross/requirements.txt` | cargo-zigbuild (PyPI) | `0.24.0` | `0.25.1` | `tools/cross/build.sh` for aarch64-unknown-linux-musl, x86_64-pc-windows-gnu and aarch64-apple-darwin (below) |
+| 2026-12-31 | 2026-10-31-cross-build-spike | `tools/cross/requirements.txt` | cargo-xwin (PyPI) | `0.23.1` | `0.25.0` | `tools/cross/build.sh` for x86_64-pc-windows-msvc: the server and its tests; the C ABI fails, as it does with 0.23.1 (below) |
 
 The 2026-12-25 round took releases published before 2026-12-18T08:30Z and
 covers the tools that scripts download, too. The guests were built with
@@ -460,6 +463,30 @@ and `arm64-native.sh` in `2026-09-27-python-runtime-final` insist on. It
 did not with wasi-sdk 34 either (tried here with the other pins of today):
 the `openssl` crate moved on 2026-12-09, and the module records build
 paths. Those three scripts need the measured module.
+
+A second pass that day moved the cross linkers, which every round before
+had left alone: 0.17.0 of ziglang is yanked on PyPI ("partial upload due to
+hitting a PyPI limit"). `ninja` stays at 1.13.2, its newest. The pass took
+releases published before 2026-12-24T20:00Z and built the current tree
+(Rust 1.101.0, Wasmtime 52.0.1) with two jobs, on the machine above with
+Clang and LLD 18.1.3. One `precompile.sh` run wrote the four `.ccwasm`
+files. Everything `build.sh` builds came out for the three zig targets.
+`inspect.sh` reads the same headers as the spike recorded: the macOS
+minimum of 11.0, the signature, the stack reserve and the linked libraries.
+The arm64 musl server ran under QEMU 8.2.2 and passed all 575 expressible
+cases through the CLI and over HTTP. For HTTP, `cases.py` had to open a new
+connection per request, because the emulated run outlasts the server's 30 s
+keep-alive. Nothing ran on macOS or Windows, and whether Apple's linker now
+takes the zig-built `.dylib`, which it refused in the spike, was not
+checked.
+
+cargo-xwin fetched the MSVC CRT and Windows SDK in 16 m 3 s and built the
+server and its tests. The C ABI still does not build for MSVC. The error is
+a new one, `Directory given with --prefix MUST be absolute` from OpenSSL's
+`Configure VC-WIN64A` under a Unix perl, and cargo-xwin 0.23.1 gives the
+same one on this tree.
+
+`tools/toolchain-watch.mjs` now reports newer releases of these four pins.
 
 ## Where this stops holding
 

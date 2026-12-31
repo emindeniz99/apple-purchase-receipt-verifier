@@ -15,12 +15,14 @@
 # directory of the entry together.
 #
 # Every manifest that pins a third-party version has an entry below, with
-# one deliberate exception: tools/cross/requirements.txt holds the wheels
-# the 2026-10-31 cross-build spike measured
-# (docs/evidence/2026-10-31-cross-build-spike.md), only that spike's
-# parked workflow installs from it, and a bump would make its rerun
-# install something the spike never measured. Give it a pip entry if a
-# live workflow starts to use it.
+# one deliberate exception: tools/cross/requirements.txt, the cross linkers
+# of the 2026-10-31 cross-build spike
+# (docs/evidence/2026-10-31-cross-build-spike.md). Only that spike's parked
+# workflow installs from it, so every check on a pull request that moves it
+# would pass without building anything with the new version.
+# toolchain-watch.yml reports its newer releases instead, and a move is
+# built by hand with tools/cross/build.sh. Give it a pip entry if a live
+# workflow starts to use it.
 version: 2
 updates:
   # `/` covers .github/workflows (and a root action.yml, which this
