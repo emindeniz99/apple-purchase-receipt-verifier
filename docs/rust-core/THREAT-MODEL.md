@@ -295,8 +295,8 @@ directory can plant code the next Python process runs
 - **Downloaded server binaries** move trust to our release process; the
   pin inside the jar or the Composer package is what makes a replaced
   GitHub asset fail.
-- **Temurin 8 builds end in late 2026.** The Java 8 CI leg moves to Zulu
-  or Corretto; until then Java 8 security depends on the JVM vendor.
+- **Java 8 security depends on the consumer's JVM vendor.** The Java 8 CI
+  legs run on Corretto 8 (owner, 2026-12-31).
 
 [swift]: ../evidence/2026-09-26-swift-wasmkit.md
 [endive]: ../evidence/2026-09-26-endive-build-time-jvm.md

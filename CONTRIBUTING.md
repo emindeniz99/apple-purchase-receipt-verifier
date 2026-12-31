@@ -130,7 +130,7 @@ repeat it. Run it after any change under a wrapper's sources.
 
 Each wrapper's README has its own section on the suite and its extra
 legs (Node's runtimes and browsers, .NET's netstandard2.0 floor, Java's
-Temurin 8 server-engine leg). Each package also carries a one-command
+server-engine leg on Corretto 8). Each package also carries a one-command
 parity run over the corpora of generated receipts (1,179 rows and 5,000
 mutants), which compares every answer byte for byte with the module's own
 rows; PORTS.md names the script. It runs no suite: the suites run in

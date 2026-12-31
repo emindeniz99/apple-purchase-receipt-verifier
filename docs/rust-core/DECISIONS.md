@@ -1606,8 +1606,9 @@ takes a per-call time.
   since it shares the artifact's POM and dependencies.
 - **CI:** the shared cases against the main artifact and against both engines
   of `-wasm`; the `java-runtime-8` leg runs the server engine on real
-  Temurin 8. Temurin 8 builds end in late 2026; the leg moves to Zulu or
-  Corretto 8 by then.
+  Corretto 8 (on Temurin 8 until 2026-12-31; owner). The reason first given
+  here, that Temurin 8 builds end in late 2026, was wrong: Adoptium lists
+  them until at least December 2032.
 - **Rejected for Java 8,** with measured reasons in the rejected table:
   every in-process native binding (over JNA, JNI or FFM), the other JVM
   Wasm runtimes (wasmtime4j, wasmtime-java, Chicory's runtime compiler and
@@ -1751,7 +1752,7 @@ Ruby 3.3; .NET netstandard2.0, tested on net8+; Node 20; Go as today; PHP
 8.2. SUPPORT-MATRIX.md lists what each floor rests on. Two moves against
 0.7.0: Swift from 6.1 and macOS 13 to 6.3 and macOS 15, because WasmKit
 0.4.0 declares them ([Swift WasmKit][swift]); and the Java 8 CI leg moves
-from Temurin to Zulu or Corretto before Temurin 8 builds end. Go moved
+from Temurin to Zulu or Corretto (Corretto since 2026-12-31). Go moved
 from 1.22 to 1.25 on 2026-09-30 (owner), because wazero 1.12 needs it.
 
 **2026-09-30 (owner).** A floor moves only when a dependency, a security

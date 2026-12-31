@@ -120,9 +120,10 @@ and 3.11 and 3.15 on Linux arm64, macOS arm64 (`macos-wrappers`) and Windows x86
 
 Dates are Oracle's. Eclipse Temurin and other vendors keep 8, 11 and 17 in
 support for longer; the floor stays regardless. `java-vendors` runs the
-suite on 8, 21 and 25 of every other HotSpot vendor setup-java ships
-(`.github/workflows/java-vendors.yml` lists them) on every push to main
-and nightly; a pull request runs Corretto 8 and GraalVM 25 only.
+suite on 8, 21 and 25 of every other HotSpot vendor setup-java ships, and
+on Temurin 8 (`.github/workflows/java-vendors.yml` lists them), on every
+push to main and nightly; a pull request runs Temurin 8 and GraalVM 25
+only.
 
 | Line | Type | Status | Ends | CI |
 |---|---|---|---|---|
@@ -134,8 +135,8 @@ and nightly; a pull request runs Corretto 8 and GraalVM 25 only.
 | 27 | feature | active | 2027-03-31 | `java`, `java-wasm-endive` |
 
 Java 28 ships 2027-03-17 and replaces 27 as the feature-release leg.
-Temurin's Java 8 builds end in late 2026; the two Java 8 legs move to Zulu 8
-or Corretto 8 before then (an owner decision, BOOTSTRAP.md).
+The two Java 8 legs run on Corretto 8 (owner, 2026-12-31). Temurin's Java 8
+builds do not end: Adoptium lists them until at least December 2032.
 `java-wasm-consumers` runs `jvm-interop` and the Spring Boot smoke on the
 `-wasm` artifact, and `java-classpath-guard` proves the `-wasm` artifact
 fails fast with the main one beside it and Gradle refuses both.
@@ -328,7 +329,6 @@ release's `SHA256SUMS`, or uses `executable()` or `url()` (ROADMAP.md).
 
 | When | Change | Where |
 |---|---|---|
-| Late 2026 | the Java 8 legs move from Temurin 8 to Zulu 8 or Corretto 8 | ci.yml `java-runtime-8`, `java-wasm-runtime-8` |
 | December 2026 | Ruby 4.1 joins `ruby:` | ci.yml `ruby` job |
 | February 2027 | Go 1.28 joins `go:` | ci.yml `go` job |
 | March 2027 | Java 28 replaces 27 in `jdk:` | ci.yml `java` and `java-wasm-endive` jobs |

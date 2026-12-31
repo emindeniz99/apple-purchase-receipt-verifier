@@ -386,17 +386,6 @@ RubyGems, crates.io, NuGet and the Go proxy have no monthly cap, so they
 add no pressure of their own — but a fix in any one of them still spends a
 Central release.
 
-## The Java 8 CI distribution — an owner decision
-
-Temurin's Java 8 builds end in late 2026. Two CI jobs run on a real Java 8
-JVM, `java-runtime-8` (the main artifact) and `java-wasm-runtime-8` (the
-`-wasm` server engine), and the Java 8 floor is only a tested claim while
-they do.
-
-1. Choose Zulu 8 or Corretto 8.
-2. Move both jobs to it before Temurin's last Java 8 build, and say so in
-   SUPPORT-MATRIX.md.
-
 ## The corpus archive
 
 The nightly `corpus` job runs every package's parity check over the
