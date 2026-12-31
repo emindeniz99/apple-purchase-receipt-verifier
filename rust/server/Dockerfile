@@ -29,7 +29,7 @@
 # again and image-age-check may report its age as unknown. Checked by hand
 # as that warning asks: seven days old on 2026-12-08, and the index fetched
 # by digest hashes to this pin and sets RUST_VERSION=1.100.1.
-FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS build
 ARG COMPONENT_SHA256
 ARG TARGETARCH
 WORKDIR /src
