@@ -40,7 +40,8 @@ a one-time setup each, below); the Cloudflare token the Workers example's
 deploy needs; crates.io, never published, on purpose; the
 `-wasm` Maven artifact, held until the owner flips
 `APRV_PUBLISH_JAVA_WASM`; one owner decision that is not a registry, the
-Maven Central release count; and the one-time setup for fuzz findings and OSS-Fuzz.
+Maven Central release count; and the one-time setup for fuzz findings
+and OSS-Fuzz.
 
 ## RubyGems
 
