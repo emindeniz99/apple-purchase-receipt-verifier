@@ -3,14 +3,14 @@
   Spring Boot smoke test for the Java port.
 
   A consumer on Spring Boot 4 imports the Boot BOM, which pins Jackson 2 to
-  its own version (2.21.x for Boot 4.0) and puts Jackson 3 (tools.jackson)
-  on the classpath beside it. This project proves the verifier still
-  resolves, wires as Spring beans and returns the right verdict through
-  every entry point under exactly those conditions. CI runs it for each
-  supported Boot line on Java 17, 21 and 25.
+  its own version (2.21.x for Boot 4.1 and 4.2) and puts Jackson 3
+  (tools.jackson) on the classpath beside it. This project proves the
+  verifier still resolves, wires as Spring beans and returns the right
+  verdict through every entry point under exactly those conditions. CI
+  runs it for each supported Boot line on Java 17, 21 and 25.
 
   The BOM is imported rather than used as a parent so the Boot line is a
-  property: -Dspring-boot.version=4.1.4. It is deliberately NOT a module of
+  property: -Dspring-boot.version=4.2.1. It is deliberately NOT a module of
   ../../pom.xml, so the BOM governs versions the way it does in a real
   application. Install the library first
   (mvn -f ../../pom.xml install -DskipTests), then run
@@ -27,7 +27,7 @@
     <!-- The oldest supported Boot line. CI runs it as it stands (the
          "pom" leg), so Dependabot's patch bumps reach CI, and passes
          -Dspring-boot.version for each newer line. -->
-    <spring-boot.version>4.0.11</spring-boot.version>
+    <spring-boot.version>4.1.4</spring-boot.version>
     <!-- Overridden by CI from ../../pom.xml; see the comment above. -->
     <verifier.version>0.0.0-set-me</verifier.version>
     <!-- The artifact under test: the main one, or its alternative

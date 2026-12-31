@@ -51,7 +51,7 @@ Gradle:
 ext['jackson-bom.version'] = '2.16.2'
 ```
 
-Every Boot line in open-source support, 4.0 and 4.1, already manages a
+Every Boot line in open-source support, 4.1 and 4.2, already manages a
 newer Jackson 2 and needs nothing.
 
 ## Quick start

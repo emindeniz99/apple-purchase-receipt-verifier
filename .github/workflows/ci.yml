@@ -512,9 +512,8 @@ jobs:
   # library's Jackson 2 pin with its own and adds Jackson 3 (tools.jackson)
   # beside it. The sample wires the verifiers as beans and pushes one
   # genuine input through every entry point on exactly that classpath. One
-  # leg per supported Boot line (endoflife.date/spring-boot: 4.0 until
-  # 2026-12-31, 4.1 until 2027-07-31, 4.2 since 2026-11) on every Java
-  # LTS Boot 4 accepts;
+  # leg per supported Boot line (endoflife.date/spring-boot: 4.1 until
+  # 2027-07-31, 4.2 until 2027-12-31) on every Java LTS Boot 4 accepts;
   # the Boot line is a Maven property, so a new line is one entry here.
   # "pom" is the oldest line at the patch the sample's pom pins, which
   # Dependabot moves; a newer line is named here by its patch and passed
@@ -528,7 +527,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        boot: ["pom", "4.1.4", "4.2.1"]
+        boot: ["pom", "4.2.1"]
         jdk: ["17", "21", "25"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -2738,9 +2737,9 @@ jobs:
           trap 'kill "$p1" "$p2" 2>/dev/null || true; cat serve1.log serve2.log' EXIT
           up 18080
           up 18081
-          uvx --from schemathesis==4.36.4 schemathesis run http://127.0.0.1:18080/openapi.json \
+          uvx --from schemathesis==4.36.5 schemathesis run http://127.0.0.1:18080/openapi.json \
             --checks all --max-examples 50 --workers 1
-          uvx --from schemathesis==4.36.4 schemathesis run http://127.0.0.1:18081/openapi.json \
+          uvx --from schemathesis==4.36.5 schemathesis run http://127.0.0.1:18081/openapi.json \
             --checks all --max-examples 30 --workers 1 -H "X-Aprv-Token: $token"
 
   # The Docker image both ways it is built: from source (the Dockerfile's
@@ -2914,7 +2913,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [jvm-interop, boot-pom, boot-4.1.4, boot-4.2.1]
+        consumer: [jvm-interop, boot-pom, boot-4.2.1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3308,9 +3307,8 @@ jobs:
         working-directory: python
       # ty, Astral's type checker, is ADVISORY: mypy above is the gate.
       #
-      # Scoped to the package rather than the whole port. There it reports
-      # one diagnostic (1.4.0 and 1.5.0): `resources.files(__package__)` in
-      # _host.py, whose argument is typed `str | None`. Over tests/ it reports
+      # Scoped to the package rather than the whole port. There it is clean
+      # (1.5.0). Over tests/ it reports
       # one false positive: test_endpoint_environment_is_the_typed_enum
       # passes deliberately wrong types to assert the constructor rejects
       # them, and ty honours only `# ty: ignore`, never the
