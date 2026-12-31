@@ -223,7 +223,7 @@ DECISIONS.md R34, amended 2026-10-02; R42).
 - **Every host runs every case, as one test each,** as every port does
   today. A runner also asserts that every case id in the file ran.
 - **The Java `-wasm` artifact runs them once per engine:** Endive, and the
-  server engine (on Temurin 8 in the `java-runtime-8` leg, and on a
+  server engine (on Java 8 in the `java-wasm-runtime-8` leg, and on a
   current JDK).
 - **The main Java artifact runs them** as it does today; with the core
   running them too, a case both pass is where the two implementations

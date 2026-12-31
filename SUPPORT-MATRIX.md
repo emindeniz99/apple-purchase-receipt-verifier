@@ -245,7 +245,7 @@ not run is listed without a job.
 |---|---|---|
 | Java main | any Java 8+ JVM | Linux JDK 8 to 27; distroless images (`java-distroless`) |
 | Java `-wasm`, Endive | any Java 11+ JVM; one jar for every platform | Linux JDK 11 to 27 |
-| Java `-wasm`, server engine | Linux x86_64 and aarch64 through the classifier jars; macOS x86_64 and arm64 and Windows x86_64 and arm64 through the GitHub Release; anywhere through `url()` or `executable()` | Linux x86_64 on Temurin 8 and a current JDK |
+| Java `-wasm`, server engine | Linux x86_64 and aarch64 through the classifier jars; macOS x86_64 and arm64 and Windows x86_64 and arm64 through the GitHub Release; anywhere through `url()` or `executable()` | Linux x86_64 on Corretto 8 and a current JDK |
 | npm | Node 20+, Bun, Deno, Cloudflare Workers (workerd), Vercel Edge, Chromium, Firefox, WebKit | every runtime listed, in `node-runtimes` and `node-browsers` |
 | Go | the platforms wazero supports; `CGO_ENABLED=0`, `FROM scratch` | Linux, macOS, Windows; cross-builds for darwin amd64 and arm64, windows amd64, linux arm64; an empty chroot |
 | PyPI | where wasmtime-py ships a wheel: manylinux and musllinux x86_64 and aarch64, macOS x86_64 and arm64, Windows x86_64 and arm64 | all of those |
