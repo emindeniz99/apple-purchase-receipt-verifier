@@ -2,7 +2,7 @@
 
 # Lint and type tooling, deliberately kept out of the test Gemfile: rubocop and
 # steep raise their own Ruby floors faster than this library does, and a tool
-# that cannot run on Ruby 3.1 must not be able to fail the 3.1 matrix leg.
+# that cannot run on Ruby 3.3 must not be able to fail the 3.3 matrix leg.
 source "https://rubygems.org"
 
 gem "rake", "~> 13.0"

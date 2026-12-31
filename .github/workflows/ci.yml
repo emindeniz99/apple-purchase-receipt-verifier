@@ -1435,7 +1435,7 @@ jobs:
 
   # Lint and types on one modern Ruby, deliberately outside the matrix:
   # RuboCop and Steep raise their own Ruby floors faster than this library
-  # does, and a tool that cannot run on 3.1 must not be able to fail the 3.1
+  # does, and a tool that cannot run on 3.3 must not be able to fail the 3.3
   # leg. They have their own bundle, ruby/gemfiles/tools/Gemfile, named so
   # that Dependabot's bundler ecosystem finds it.
   ruby-tools:
@@ -1920,7 +1920,7 @@ jobs:
   # the whole point of that matrix is that the library installs nothing. Its
   # dependency lives in ruby/gemfiles/fuzz/Gemfile for the same reason the
   # linters live in gemfiles/tools/ — a tool that needs clang must not be able
-  # to fail the Ruby 3.1 leg.
+  # to fail the Ruby 3.3 leg.
   #
   # clang is pinned to 18 with its matching libclang-rt: ruzzy links
   # libclang_rt.fuzzer_no_main.a and libclang_rt.asan.a out of the compiler's

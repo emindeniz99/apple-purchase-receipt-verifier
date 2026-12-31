@@ -132,6 +132,18 @@ roots apply. `packaging_test.rb` still refuses any `certs/` or
 | `one-implementation` | nothing: `ruby/lib` has no allowlist entry and no hit. |
 
 
+## Bundler (2026-12-31)
+
+The three lock files name Bundler 4.1.4 under `BUNDLED WITH`, and
+`ruby/setup-ruby` installs the version it finds there. Bundler 4 needs Ruby
+3.2, below the 3.3 floor. The locks carry its `CHECKSUMS` section
+(`bundle lock --add-checksums`), so an install stops when a gem does not match
+its entry. Dependabot's source has a Bundler 4 helper for such a lock,
+although its page of supported ecosystems still lists v2 only. It keeps the
+`BUNDLED WITH` version it finds, so a newer Bundler is a change by hand, in
+all three locks together: `bundle update --bundler=<version>`. The gem is
+built by RubyGems and ships no lock file, so its users see none of this.
+
 ## Wasmtime advisories (2026-12-31)
 
 The newest `wasmtime` gem is 50.0.0 (2026-10-28), which embeds the crates of
