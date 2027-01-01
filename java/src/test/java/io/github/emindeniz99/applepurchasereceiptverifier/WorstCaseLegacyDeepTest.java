@@ -178,7 +178,12 @@ class WorstCaseLegacyDeepTest {
     }
 
     private static Date yearOut() {
-        return new Date(System.currentTimeMillis() + 365L * 86_400_000);
+        return daysFromNow(365);
+    }
+
+    /** Relative to the clock: a chain with fixed dates starts or ends being valid one day. */
+    private static Date daysFromNow(long days) {
+        return new Date(System.currentTimeMillis() + days * 86_400_000L);
     }
 
     private static BigInteger nextSerial() {
@@ -373,8 +378,8 @@ class WorstCaseLegacyDeepTest {
 
     @Test
     void developerCertWithoutSigningMarkerCannotForge() throws Exception {
-        Date past = iso("2026-01-01T00:00:00Z");
-        Date future = iso("2027-01-01T00:00:00Z");
+        Date past = daysFromNow(-1);
+        Date future = yearOut();
         TestPki noLeafMarker = TestPki.receipt(past, future, false, true);
         refused(
                 "developer-cert-without-signing-marker",
@@ -481,7 +486,7 @@ class WorstCaseLegacyDeepTest {
 
     @Test
     void notYetValidChainIsRefused() throws Exception {
-        TestPki future = TestPki.receipt(iso("2027-01-01T00:00:00Z"), iso("2030-01-01T00:00:00Z"));
+        TestPki future = TestPki.receipt(daysFromNow(365), daysFromNow(4 * 365));
         Verifier v = Verifier.create(
                 Config.builder().roots(Collections.singleton(future.root)).build());
         refused(

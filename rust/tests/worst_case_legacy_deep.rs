@@ -206,6 +206,12 @@ fn endpoint_body(verifier: &Verifier, body: &str) -> i64 {
     pki::status_of(&verifier.verify_receipt_endpoint(Environment::Sandbox, body))
 }
 
+/// Relative to the clock: a chain with fixed dates starts or ends being
+/// valid one day.
+fn days_from_now(days: i64) -> i64 {
+    now_ms() + days * 86_400_000
+}
+
 /// Mirrors `controlMyAppleShapedPkiVerifies`, both controls.
 #[test]
 fn control_my_apple_shaped_pki_verifies() {
@@ -219,10 +225,7 @@ fn control_my_apple_shaped_pki_verifies() {
 /// either.
 #[test]
 fn developer_cert_without_signing_marker_cannot_forge() {
-    let (past, future) = (
-        parse_rfc3339("2026-01-01T00:00:00Z"),
-        parse_rfc3339("2027-01-01T00:00:00Z"),
-    );
+    let (past, future) = (days_from_now(-1), days_from_now(365));
     for (what, leaf_marker, wwdr_marker) in [
         ("developer-cert-without-signing-marker", false, true),
         ("wwdr-intermediate-without-marker", true, false),
@@ -372,15 +375,10 @@ fn expired_chain_without_a_creation_date_is_judged_at_the_clock_and_refused() {
     );
 }
 
-/// Mirrors `notYetValidChainIsRefused`: a chain valid from 2027.
+/// Mirrors `notYetValidChainIsRefused`: a chain valid from next year.
 #[test]
 fn not_yet_valid_chain_is_refused() {
-    let future = Pki::receipt_with(
-        parse_rfc3339("2027-01-01T00:00:00Z"),
-        parse_rfc3339("2030-01-01T00:00:00Z"),
-        true,
-        true,
-    );
+    let future = Pki::receipt_with(days_from_now(365), days_from_now(4 * 365), true, true);
     refused(
         "not-yet-valid-chain",
         &future.verifier(),
