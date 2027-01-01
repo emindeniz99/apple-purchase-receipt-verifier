@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.14.1](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.14.0...v0.14.1) (2027-01-01)
+
+
+### Code Refactoring
+
+* **python:** name the package without __package__ ([e048ed2](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e048ed25c59d29850c0bd58c8a4f72c1ee5aa793))
+
+
+### Build & Dependencies
+
+* **dotnet:** move wasmtime to 51.0.2 ([9b73f51](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/9b73f516ee3303aed14c937249fcc1d4d4941d86))
+* **java:** move maven-source-plugin to 3.5.0 ([752c990](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/752c990ef47bc18b7e5446c67a200011cb3216b6))
+* **java:** move the spring boot smoke to 4.0.11 ([c738dde](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/c738dde1f9fe1d9594ad497fdbbdf6858e68fd94))
+* **node:** drop the minimatch and tar overrides, move typescript ([9396091](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/93960918f3256eb9dcb5589af2c23fcd8950955b))
+* **node:** move jco to 1.44.0 ([3e282e3](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/3e282e3a7b9af31af88a8e9ce5c2a2dde6f13543))
+* **node:** override minimatch and ws past their new advisories ([e785225](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e785225df7f91f3f808517cd1a86c95b9d2429cc))
+* **node:** run the workerd smoke on 1.20261223.1 ([40ea842](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/40ea84292be66daeac950a87ddb8b8f8773d5691))
+* **php:** move phpstan to 2.4.1 in the lock ([bbd0a4e](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/bbd0a4e8f7687f1190a989712e36063f13f2f47e))
+* **php:** move symfony 7.4.27 and two composer packages in the lock ([8b9e679](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/8b9e679d20b22adcbec9f0d81a730e121871955d))
+* **python:** move mypy, ruff and platformdirs in uv.lock ([e9a9f54](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e9a9f54943f03afeff580bde6f3c37dacc2c2985))
+* **repo:** move the cross linkers and watch what nothing watched ([7e37e29](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/7e37e295879d8d935ad4034c45ee4a08a7e40c54))
+* **ruby:** move drb, csv, json, rbs and strscan in the locks ([b7f9611](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/b7f9611ae3698e3d422e1aa77d6861f95b119180))
+* **ruby:** move json, fileutils and uri in the tools lock ([e0a7fe5](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e0a7fe5cad4835a100f3553afd2a7331ff8208c8))
+* **ruby:** move the lock files to bundler 4.1.4 ([e0b402c](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e0b402cfd8d1a18e801331a429ab9be4ee04959e))
+* **rust:** drop the patched openssl-sys for release 0.9.119 ([2f66202](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/2f662027ad669fd63511b1e9ae26e2a066508646))
+* **rust:** move cc, rustc-hash and jobserver in four locks ([c3d3d50](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/c3d3d505208811b136cf0f7c84bfd622291177e3))
+* **rust:** move the compiler to 1.101.0 ([cd25469](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/cd25469c7edaf588aa461caa6e28e3b11d245196))
+* **rust:** move the server and test hosts to wasmtime 52.0.1 ([e759e7f](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/e759e7f9b04379d4510888cbb575fe3b502906e6))
+* **swift:** move swift-crypto and swift-asn1 in the resolved files ([94dd93f](https://github.com/emindeniz99/apple-purchase-receipt-verifier/commit/94dd93f9eaf8508d6ee91ce1e583daba43db5fc0))
+
 ## [0.14.0](https://github.com/emindeniz99/apple-purchase-receipt-verifier/compare/v0.13.1...v0.14.0) (2026-12-22)
 
 
